@@ -46,4 +46,10 @@
         <item>Après 5 secondes</item>
         <item>Après 10 secondes</item>
     </string-array>
+    <!-- How much of the window the drawn keyboard may take. -->
+    <string-array name="keyboard_size_names">
+        <item>Standard</item>
+        <item>Grand</item>
+        <item>Le plus grand</item>
+    </string-array>
 </resources>

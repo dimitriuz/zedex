@@ -57,6 +57,46 @@ public final class EmulatorLayout extends ViewGroup {
      */
     private static final float PORTRAIT_BELOW = 0.5f;
 
+    /**
+     * The keyboard size setting: 0 standard, 1 large, 2 largest. The area the
+     * keyboard may have never grows - the caps above stay - so the picture
+     * never gets less than it does today; what changes is how much of that
+     * area the keys are allowed to fill.
+     *
+     * Standard is the old rule, a share of the width sideways. Large drops the
+     * share: the keyboard keeps its shape and grows until it meets the full
+     * width or the height cap, whichever comes first. Largest fills that whole
+     * area, the keys stretched to it.
+     *
+     * Measured why each is needed, on a 1240x1080 handheld sideways with the
+     * slim 128K plate: standard gave 769x170, in the middle of the strip; the
+     * full width alone gives 1240x275, still a quarter of the height, because
+     * the slim plate is four and a half times wider than tall; only stretching
+     * reaches the cap. Upright the keyboard is the width of the window already
+     * and stretching is the only way its keys get bigger at all.
+     */
+    private int keyboardSize;
+
+    /** Sideways width share, per size; the first is {@link #LANDSCAPE_WIDE}. */
+    private static final float[] WIDE_AT = { LANDSCAPE_WIDE, 1f, 1f };
+
+    /**
+     * How far the keys may leave their own shape to fill the area, per size,
+     * as the larger scale over the smaller; see SpectrumKeyboardView.setStretch.
+     * Also how much taller than that shape the box may be asked for. 1.7 is
+     * enough for the slim plate to reach the height cap sideways (it needs
+     * 1.65) and short of where the legends stop reading as letters.
+     */
+    private static final float[] STRETCH_AT = { 1f, 1f, 1.7f };
+
+    public void setKeyboardSize(int size) {
+        size = Math.max(0, Math.min(2, size));
+        if (size == keyboardSize) return;
+
+        keyboardSize = size;
+        requestLayout();
+    }
+
     /** Rather less, because this one is over the middle of a game. */
     private static final float FLOATING_ALPHA = 0.55f;
 
@@ -696,7 +736,7 @@ public final class EmulatorLayout extends ViewGroup {
         if (overlayShown) {
             // The same share of the width the keyboard below the picture takes,
             // centred like it - so the keys come out the size they would there.
-            int across = landscapeNow ? Math.round(width * LANDSCAPE_WIDE) : width;
+            int across = landscapeNow ? Math.round(width * WIDE_AT[keyboardSize]) : width;
             int left = (width - across) / 2;
             int right = left + across;
 
@@ -719,7 +759,8 @@ public final class EmulatorLayout extends ViewGroup {
                 right = Math.min(right, besideOnTheRight(width) - gap);
             }
 
-            int tall = Math.min(Math.round((right - left) / overlay.aspect()),
+            int tall = Math.min(Math.round((right - left) / overlay.aspect()
+                                           * STRETCH_AT[keyboardSize]),
                                 Math.round(height * OVERLAY_TALL));
 
             // Upright the controls are under the picture, squarely in the way,
@@ -739,7 +780,7 @@ public final class EmulatorLayout extends ViewGroup {
 
             // Alpha is a draw property, so this is safe here - the same reason
             // the floating joystick sets its own during a measure.
-            overlay.setAlpha(landscapeNow ? OVERLAY_ALPHA : 1f);
+            overlay.setAlpha(idle ? 0f : restingAlpha(overlay));
         }
 
         // Above the pad, or in the corner the pad would have been in. Worked
@@ -1079,8 +1120,8 @@ public final class EmulatorLayout extends ViewGroup {
             // it is only as wide as it is allowed, and the height it asks for
             // follows from that: a box of exactly that height leaves the view's
             // own fitting to centre the picture in it.
-            int across = landscape ? Math.round(width * LANDSCAPE_WIDE) : width;
-            int natural = Math.round(across / aspect);
+            int across = landscape ? Math.round(width * WIDE_AT[keyboardSize]) : width;
+            int natural = Math.round(across / aspect * STRETCH_AT[keyboardSize]);
             float cap = landscape ? LANDSCAPE_BELOW : PORTRAIT_BELOW;
             int keyboardHeight = Math.min(natural, Math.round(height * cap));
             int room = height - keyboardHeight - top;
@@ -1104,6 +1145,13 @@ public final class EmulatorLayout extends ViewGroup {
             screenBox.set(0, top, width, top + Math.max(0, screenHeight));
             keyboardBox.set(0, height - keyboardHeight, width, height);
 
+            // A box the full width with keys allowed to stretch would stretch
+            // them past the share they were given; held to it instead, centred.
+            if (landscape && keyboardSize > 0) {
+                keyboardBox.left = (width - across) / 2;
+                keyboardBox.right = keyboardBox.left + across;
+            }
+
             // Room to miss into around the keys that are hardest to hit.
             if (!landscape) {
                 int pad = Math.round(KEYBOARD_PAD
@@ -1124,10 +1172,32 @@ public final class EmulatorLayout extends ViewGroup {
             post(this::applyOverlayVisibility);
         }
 
+        // The keys stretch only here: on a second screen the box is the
+        // panel's, far taller than any keyboard, and stays letterboxed.
+        float stretch = lent ? 1f : STRETCH_AT[keyboardSize];
+        if (keyboard != null) keyboard.setStretch(stretch);
+        if (overlay != null) overlay.setStretch(stretch);
+
         measurePicture(landscape);
+        placeLights();
+
+        // Upright the lamps go under the picture, in the band above the
+        // keyboard - and a screen nearly as wide as it is tall has no band:
+        // on a 1080x1240 handheld the strip sat across the keyboard's top row.
+        // The picture gives the lamps their height back instead.
+        if (!landscape && keys && lampsTakeRoom()) {
+            int gap = Math.round(BAR_GAP * getResources().getDisplayMetrics().density);
+            int over = lightsBox.bottom + gap - keyboardBox.top;
+
+            if (over > 0) {
+                screenBox.bottom = Math.max(screenBox.top, screenBox.bottom - over);
+                measurePicture(landscape);
+                placeLights();
+            }
+        }
+
         placePlay();
         placeProgress();
-        placeLights();
         placeJoystick(width, height);
         placeKeyButtons();
         placeOverlay(width, height);
@@ -1144,7 +1214,9 @@ public final class EmulatorLayout extends ViewGroup {
         // three key buttons stayed at full strength beside a fire button at
         // half, which read as a heavier ring rather than as a brighter one. The
         // overlay's buttons go with them, sitting where the pad does.
-        float alpha = joystickFloating ? FLOATING_ALPHA : 1f;
+        // And none at all while they have faded for want of a touch: a layout
+        // pass setting them back would undo the fade with nobody touching.
+        float alpha = idle ? 0f : joystickFloating ? FLOATING_ALPHA : 1f;
 
         // The palette goes with the alpha, and for the same reason: floating
         // means the picture is what is behind the control, and the translucent
@@ -1163,6 +1235,7 @@ public final class EmulatorLayout extends ViewGroup {
 
         if (overlayOpen != null) overlayOpen.setAlpha(alpha);
         if (overlayClose != null) overlayClose.setAlpha(alpha);
+        if (overlay != null && idle) overlay.setAlpha(0f);
 
         restyleOverlayButton(overlayOpen, joystickFloating);
         restyleOverlayButton(overlayClose, joystickFloating);
@@ -1641,6 +1714,17 @@ public final class EmulatorLayout extends ViewGroup {
         return views;
     }
 
+    /**
+     * What a faded control comes back to, which is not always opaque: over
+     * the picture the joystick is translucent, and so is the keyboard there
+     * sideways. Coming back at full strength left a floating pad solid over
+     * the game until the next layout happened to put it right.
+     */
+    private float restingAlpha(View view) {
+        if (view == overlay) return landscapeNow ? OVERLAY_ALPHA : 1f;
+        return joystickFloating ? FLOATING_ALPHA : 1f;
+    }
+
     private void goIdle() {
         if (idleAfterMs <= 0 || idle) return;
 
@@ -1663,7 +1747,7 @@ public final class EmulatorLayout extends ViewGroup {
         idle = false;
         for (View view : fading()) {
             view.animate().cancel();
-            view.animate().alpha(1f).setDuration(IDLE_FADE_MS);
+            view.animate().alpha(restingAlpha(view)).setDuration(IDLE_FADE_MS);
         }
         if (tell && onWake != null) onWake.run();
     }

@@ -722,6 +722,7 @@
     <string name="gallery_video">Відео %1$d з %2$d</string>
     <string name="settings_keep_bar">Не ховати швидку панель</string>
     <string name="settings_keep_bar_summary">Інакше зникає через три секунди. З екранним читачем — завжди.</string>
+    <string name="settings_keyboard_size">Розмір клавіатури</string>
     <string name="settings_hide_controls">Ховати керування під час бездіяльності</string>
     <string name="video_rgb">RGB — прямо з машини</string>
     <string name="video_composite">Composite — колір розтікається по горизонталі</string>

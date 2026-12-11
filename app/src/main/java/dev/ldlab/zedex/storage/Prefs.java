@@ -145,6 +145,9 @@ public final class Prefs {
      *  "0" for never. A ListPreference, so a string; read with
      *  {@link #number}. See EmulatorLayout.setIdleAfter. */
     public static final String KEY_HIDE_CONTROLS = "hideControls";
+    /** "0" standard, "1" large, "2" largest; a ListPreference, so a string.
+     *  See EmulatorLayout.setKeyboardSize. */
+    public static final String KEY_KEYBOARD_SIZE = "keyboardSize";
     /**
      * Whether the app opens on the library or on the machine, as it always
      * did. Disabled without a content folder to browse - see

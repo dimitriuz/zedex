@@ -723,6 +723,7 @@
     <string name="gallery_video">Vídeo %1$d de %2$d</string>
     <string name="settings_keep_bar">Manter a barra rápida no ecrã</string>
     <string name="settings_keep_bar_summary">Caso contrário desaparece ao fim de três segundos. Sempre visível com um leitor de ecrã.</string>
+    <string name="settings_keyboard_size">Tamanho do teclado</string>
     <string name="settings_hide_controls">Ocultar os controlos em repouso</string>
     <string name="video_rgb">RGB — diretamente da máquina</string>
     <string name="video_composite">Composto — a cor escorre para os lados</string>

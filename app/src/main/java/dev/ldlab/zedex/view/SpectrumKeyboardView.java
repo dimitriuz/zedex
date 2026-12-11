@@ -199,7 +199,30 @@ public class SpectrumKeyboardView extends View {
 
     private final Rect destination = new Rect();
     private final RectF highlight = new RectF();
-    private float scale = 1f;
+    private float scale = 1f;        // across; the smaller of the two
+    private float scaleX = 1f;
+    private float scaleY = 1f;
+
+    /**
+     * How far the keys may be pulled out of the machine's own shape to fill
+     * their box, as the larger scale over the smaller: 1 keeps the shape and
+     * letterboxes, as it always did. Set by the layout from the keyboard size
+     * setting. A box much flatter or taller than the keyboard would otherwise
+     * leave it small in the middle of it - a nearly square handheld sideways,
+     * any phone upright - and a key a little wider than it was drawn is still
+     * the key it was, where one a quarter the size is not. Capped, because
+     * past about one and a half the legends stop reading as letters.
+     */
+    private float stretch = 1f;
+
+    public void setStretch(float most) {
+        if (most < 1f) most = 1f;
+        if (stretch == most) return;
+
+        stretch = most;
+        fit(getWidth(), getHeight());
+        invalidate();
+    }
 
     public SpectrumKeyboardView(Context context) {
         this(context, null);
@@ -356,11 +379,17 @@ public class SpectrumKeyboardView extends View {
     private void fit(int width, int height) {
         if (!skin.drawn() || width <= 0 || height <= 0) return;
 
-        scale = Math.min(width / (float) sourceWidth,
-                         height / (float) sourceHeight);
+        // Each way as far as the box goes, then the longer pulled back until
+        // the two are no further apart than the stretch allows. At 1 that is
+        // the old uniform fit exactly.
+        scaleX = width / (float) sourceWidth;
+        scaleY = height / (float) sourceHeight;
+        if (scaleX > scaleY * stretch) scaleX = scaleY * stretch;
+        if (scaleY > scaleX * stretch) scaleY = scaleX * stretch;
+        scale = Math.min(scaleX, scaleY);
 
-        int drawWidth = Math.round(sourceWidth * scale);
-        int drawHeight = Math.round(sourceHeight * scale);
+        int drawWidth = Math.round(sourceWidth * scaleX);
+        int drawHeight = Math.round(sourceHeight * scaleY);
         int top = bottom ? height - drawHeight : (height - drawHeight) / 2;
 
         destination.set((width - drawWidth) / 2, top,
@@ -405,10 +434,10 @@ public class SpectrumKeyboardView extends View {
             for (Key key : row.keys) {
                 if (!key.pressed && !key.latched) continue;
 
-                highlight.set(destination.left + key.image.left * scale,
-                              destination.top + key.image.top * scale,
-                              destination.left + key.image.right * scale,
-                              destination.top + key.image.bottom * scale);
+                highlight.set(destination.left + key.image.left * scaleX,
+                              destination.top + key.image.top * scaleY,
+                              destination.left + key.image.right * scaleX,
+                              destination.top + key.image.bottom * scaleY);
                 canvas.drawRoundRect(highlight, corner, corner,
                                      key.latched ? latchedPaint : pressedPaint);
             }
@@ -440,8 +469,8 @@ public class SpectrumKeyboardView extends View {
     private Key keyAt(float x, float y) {
         if (!skin.drawn() || scale <= 0) return null;
 
-        int imageX = Math.round((x - destination.left) / scale);
-        int imageY = Math.round((y - destination.top) / scale);
+        int imageX = Math.round((x - destination.left) / scaleX);
+        int imageY = Math.round((y - destination.top) / scaleY);
 
         for (Row row : rows) {
             for (Key key : row.keys) {
@@ -613,10 +642,10 @@ public class SpectrumKeyboardView extends View {
         int x = location[0] + destination.left;
         int y = location[1] + destination.top;
 
-        out.set(x + Math.round(key.image.left * scale),
-                y + Math.round(key.image.top * scale),
-                x + Math.round(key.image.right * scale),
-                y + Math.round(key.image.bottom * scale));
+        out.set(x + Math.round(key.image.left * scaleX),
+                y + Math.round(key.image.top * scaleY),
+                x + Math.round(key.image.right * scaleX),
+                y + Math.round(key.image.bottom * scaleY));
     }
 
     private final AccessibilityNodeProvider provider = new AccessibilityNodeProvider() {

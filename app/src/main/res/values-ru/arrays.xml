@@ -50,4 +50,10 @@
         <item>Через 5 секунд</item>
         <item>Через 10 секунд</item>
     </string-array>
+    <!-- How much of the window the drawn keyboard may take. -->
+    <string-array name="keyboard_size_names">
+        <item>Обычный</item>
+        <item>Крупный</item>
+        <item>Самый крупный</item>
+    </string-array>
 </resources>

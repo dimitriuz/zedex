@@ -717,6 +717,7 @@
     <string name="gallery_video">Video %1$d di %2$d</string>
     <string name="settings_keep_bar">Mantieni la barra rapida sullo schermo</string>
     <string name="settings_keep_bar_summary">Altrimenti svanisce dopo tre secondi. Sempre attiva con screen reader.</string>
+    <string name="settings_keyboard_size">Dimensione della tastiera</string>
     <string name="settings_hide_controls">Nascondi i comandi se inattivi</string>
     <string name="video_rgb">RGB — diretto dalla macchina</string>
     <string name="video_composite">Composite — il colore sbava di lato</string>

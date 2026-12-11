@@ -115,6 +115,8 @@ key carries its keyword, symbol-shift character, colour and extended-mode token,
 in the colours the machine printed them in. Two fingers give a shifted key; hold
 a shift for 400ms and it latches until tapped again. Your own input method is
 there too as a fifth choice.
+*Settings › Controls › Keyboard size* makes the keys bigger: Large takes the
+full width, Largest also stretches them to fill the room under the picture.
 
 <a href="docs/screenshots/keyboard-48k.jpg"><img src="docs/screenshots/keyboard-48k.jpg" width="400" alt="The rubber 48K, every legend in its own colour"></a>
 <a href="docs/screenshots/keyboard-128k.jpg"><img src="docs/screenshots/keyboard-128k.jpg" width="400" alt="The 128K plate"></a>

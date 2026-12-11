@@ -1720,6 +1720,9 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
     private void applyHideControls() {
         if (layout == null) return;
 
+        // Here for the same reason: read on the way back from Settings.
+        layout.setKeyboardSize(Prefs.number(preferences, Prefs.KEY_KEYBOARD_SIZE, 0));
+
         long seconds = Prefs.number(preferences, Prefs.KEY_HIDE_CONTROLS, 0);
 
         layout.setIdleAfter(seconds * 1000, () -> {

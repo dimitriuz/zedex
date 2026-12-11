@@ -46,4 +46,10 @@
         <item>Po 5 sekundách</item>
         <item>Po 10 sekundách</item>
     </string-array>
+    <!-- How much of the window the drawn keyboard may take. -->
+    <string-array name="keyboard_size_names">
+        <item>Standardní</item>
+        <item>Velká</item>
+        <item>Největší</item>
+    </string-array>
 </resources>

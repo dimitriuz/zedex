@@ -722,6 +722,7 @@
     <string name="gallery_video">Video %1$d z %2$d</string>
     <string name="settings_keep_bar">Nechat rychlý panel zobrazený</string>
     <string name="settings_keep_bar_summary">Jinak zmizí po třech sekundách. Se čtečkou obrazovky vždy zobrazen.</string>
+    <string name="settings_keyboard_size">Velikost klávesnice</string>
     <string name="settings_hide_controls">Skrýt ovládání při nečinnosti</string>
     <string name="video_rgb">RGB — přímo z počítače</string>
     <string name="video_composite">Composite — barva se rozpíjí do stran</string>
