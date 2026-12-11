@@ -43,6 +43,7 @@ import dev.ldlab.zedex.update.Updater;
 import dev.ldlab.zedex.view.ActivityLights;
 import dev.ldlab.zedex.view.EmulatorLayout;
 import dev.ldlab.zedex.view.JoystickView;
+import dev.ldlab.zedex.view.RzxProgress;
 import dev.ldlab.zedex.view.MenuDrawer;
 import dev.ldlab.zedex.view.QuickBar;
 import dev.ldlab.zedex.view.Rows;
@@ -569,6 +570,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
                                               () -> layout.setOverlayShown(false));
         children.lights = lights;
         children.play = playButton;
+        children.progress = new RzxProgress(this);
         children.panel = roms.view();
         children.bar = quickBar;
         children.drawer = menu;

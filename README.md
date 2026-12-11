@@ -171,6 +171,7 @@ file identifies itself, and the machine switches when the media needs one — a
 `.dsk` brings up a +3, a `.trd` a Beta-equipped machine.
 
 - Opens files handed over by other apps
+- A bar along the foot of the picture shows how far an RZX recording has played
 - Fast tape loading: off, safe (ROM loaders), or turbo (custom loaders too)
 - Writes tapes and disks out, or back over the file they came from
 - Recent files: the last ten

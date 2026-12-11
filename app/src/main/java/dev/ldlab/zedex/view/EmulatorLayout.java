@@ -127,6 +127,7 @@ public final class EmulatorLayout extends ViewGroup {
     private final Rect fireBox = new Rect();
     private final Rect lightsBox = new Rect();
     private final Rect playBox = new Rect();
+    private final Rect progressBox = new Rect();
 
     /** The three key buttons in the arc beside fire, in profile order. */
     private final Rect[] keyBoxes = { new Rect(), new Rect(), new Rect() };
@@ -148,6 +149,7 @@ public final class EmulatorLayout extends ViewGroup {
     private final Rect picture = new Rect();
 
     private View screen;
+    private View progress;
     private View panel;
     private QuickBar menu;
     private View drawer;
@@ -308,6 +310,8 @@ public final class EmulatorLayout extends ViewGroup {
         public View overlayClose;
         public ActivityLights lights;
         public View play;
+        /** Optional: a layout without one simply has no RZX bar. */
+        public View progress;
         public View panel;
         public QuickBar bar;
         public View drawer;
@@ -339,6 +343,7 @@ public final class EmulatorLayout extends ViewGroup {
         this.lights = lights;
         this.play = play;
         this.panel = panel;
+        this.progress = children.progress;
         this.menu = children.bar;
         this.drawer = children.drawer;
 
@@ -347,6 +352,7 @@ public final class EmulatorLayout extends ViewGroup {
         // joystick, which sits over the picture when it has to.
         List<View> all = new ArrayList<>();
         all.add(screen);
+        if (progress != null) all.add(progress);
         all.add(keyboard);
         all.add(system);
         all.add(pad);
@@ -1120,6 +1126,7 @@ public final class EmulatorLayout extends ViewGroup {
 
         measurePicture(landscape);
         placePlay();
+        placeProgress();
         placeLights();
         placeJoystick(width, height);
         placeKeyButtons();
@@ -1232,6 +1239,20 @@ public final class EmulatorLayout extends ViewGroup {
         playBox.set(picture.centerX() - size / 2, picture.centerY() - size / 2,
                     picture.centerX() - size / 2 + size,
                     picture.centerY() - size / 2 + size);
+    }
+
+    /**
+     * The RZX bar runs along the foot of the picture, inside it: under it in
+     * portrait is where the lamps and the controls go, and a bar about the
+     * recording belongs on the recording.
+     */
+    private void placeProgress() {
+        progressBox.setEmpty();
+        if (!here(progress) || picture.isEmpty()) return;
+
+        int tall = RzxProgress.thickness(getContext());
+        progressBox.set(picture.left, picture.bottom - tall,
+                        picture.right, picture.bottom);
     }
 
     /**
@@ -1594,6 +1615,7 @@ public final class EmulatorLayout extends ViewGroup {
         measureChild(drawer, panelBox);
         measureChild(lights, lightsBox);
         measureChild(play, playBox);
+        measureChild(progress, progressBox);
         measureChild(menu, menuBox);
 
         setMeasuredDimension(width, height);
@@ -1649,6 +1671,7 @@ public final class EmulatorLayout extends ViewGroup {
         placeChild(overlayClose, overlayCloseBox);
         placeChild(lights, lightsBox);
         placeChild(play, playBox);
+        placeChild(progress, progressBox);
         placeChild(panel, panelBox);
         placeChild(menu, menuBox);
         placeChild(drawer, panelBox);

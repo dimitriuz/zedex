@@ -336,6 +336,13 @@ public final class FuseNative {
     public static native boolean tapeRecording();
 
     /**
+     * How far an RZX playback has got, in thousandths, or -1 when none is
+     * playing. Counted in frames as Fuse plays them, from the once-a-frame
+     * snapshot, so it lags by a frame and reads true at any speed.
+     */
+    public static native int rzxProgress();
+
+    /**
      * Whether writing the tape out as a .tap would drop blocks. libspectrum's
      * .tap writer carries ROM, turbo and pure-data blocks only, and steps over
      * everything else - including the RLE pulse block that <em>every</em>

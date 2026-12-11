@@ -27,6 +27,7 @@
 
 /* Set here, cleared in android_state.c once the list is rebuilt. */
 extern int androidstate_tape_changed;
+extern int androidstate_rzx_changed;
 
 #include "display.h"
 #include "event.h"
@@ -638,6 +639,10 @@ drain_commands( void )
          the same number of blocks and both be at the start, so the browser's
          list cannot tell by looking. */
       androidstate_tape_changed = 1;
+      /* Or a recording, freed and replaced by one that may well have been
+         given the same address - which the progress count would read as the
+         old playback carrying on. */
+      androidstate_rzx_changed = 1;
       break;
     case COMMAND_SET_OPTION:
       run_set_option( command.a, command.b );
