@@ -2201,6 +2201,18 @@ public class SettingsActivity extends AppCompatActivity
                 });
             }
 
+            Preference clearRecents = findPreference("clearRecents");
+            if (clearRecents != null) {
+                clearRecents.setOnPreferenceClickListener(preference -> {
+                    dev.ldlab.zedex.storage.Recents.clear(
+                            getActivity().getContentResolver(),
+                            getPreferenceManager().getSharedPreferences());
+                    Toast.makeText(getActivity(), R.string.settings_clear_recents_done,
+                                   Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
+
             // The order a game's details show its pictures in. Arrows, like
             // the scraper order above, and for the same reasons.
             Preference pictureOrder = findPreference(Prefs.KEY_LIBRARY_PICTURE_ORDER);

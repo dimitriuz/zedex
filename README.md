@@ -182,7 +182,7 @@ file identifies itself, and the machine switches when the media needs one — a
   between, backwards starts the recording again, a few seconds either way
 - Fast tape loading: off, safe (ROM loaders), or turbo (custom loaders too)
 - Writes tapes and disks out, or back over the file they came from
-- Recent files: the last ten
+- Recent files: the last ten; Settings › Library › Clear the recent files list empties it
 - A demo tape in your tapes folder — the first run says where
 - The machine ROMs and Interface 1's are put there for you, and kept in the
   app's own storage instead if that folder ever cannot hold them

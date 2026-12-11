@@ -617,6 +617,9 @@
     <string name="settings_library_names_summary">Zeigt den von ES-DE gescrapten Namen in der Liste und behält den Dateinamen in der Detailansicht</string>
     <string name="settings_group_library_media">Medien</string>
     <string name="settings_library_picture_order">Reihenfolge der Bilder in den Details</string>
+    <string name="settings_clear_recents">Liste der zuletzt geöffneten Dateien leeren</string>
+    <string name="settings_clear_recents_summary">Leert „Zuletzt geöffnet“ im ☰-Menü. Die Dateien selbst bleiben unberührt.</string>
+    <string name="settings_clear_recents_done">Liste geleert</string>
     <string name="library_picture_first_cover">Cover</string>
     <string name="settings_library_video_autoplay">Video automatisch abspielen</string>
     <string name="settings_library_video_autoplay_summary">Wechselt einige Sekunden nach der Auswahl eines Spiels automatisch zum gescrapten Video. Ausgeschaltet lässt es sich weiterhin per Wischen erreichen.</string>

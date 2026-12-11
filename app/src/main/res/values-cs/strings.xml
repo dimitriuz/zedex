@@ -617,6 +617,9 @@
     <string name="settings_library_names_summary">V seznamu zobrazí jméno, které scraplo ES-DE, a název souboru ponechá v panelu podrobností</string>
     <string name="settings_group_library_media">Média</string>
     <string name="settings_library_picture_order">Pořadí obrázků v podrobnostech</string>
+    <string name="settings_clear_recents">Vymazat seznam nedávných souborů</string>
+    <string name="settings_clear_recents_summary">Vyprázdní Otevřít nedávné v nabídce ☰. Samotné soubory zůstanou.</string>
+    <string name="settings_clear_recents_done">Nedávné soubory vymazány</string>
     <string name="library_picture_first_cover">Obal</string>
     <string name="settings_library_video_autoplay">Automatické přehrávání videa</string>
     <string name="settings_library_video_autoplay_summary">Několik sekund po výběru hry automaticky přejde na scrapované video. Když je vypnuté, video je stále dostupné přejetím.</string>

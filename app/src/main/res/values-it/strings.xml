@@ -617,6 +617,9 @@
     <string name="settings_library_names_summary">Mostra nell\'elenco il nome che ES-DE ha scrapato, e mantiene il nome del file nel pannello dei dettagli</string>
     <string name="settings_group_library_media">Media</string>
     <string name="settings_library_picture_order">Ordine delle immagini nei dettagli</string>
+    <string name="settings_clear_recents">Svuota l\'elenco dei file recenti</string>
+    <string name="settings_clear_recents_summary">Svuota «Apri recente» nel menu ☰. I file non vengono toccati.</string>
+    <string name="settings_clear_recents_done">Elenco svuotato</string>
     <string name="library_picture_first_cover">Copertina</string>
     <string name="settings_library_video_autoplay">Riproduzione automatica del video</string>
     <string name="settings_library_video_autoplay_summary">Passa automaticamente al video scrapato pochi secondi dopo aver selezionato un gioco. Disattivato, resta comunque raggiungibile scorrendo.</string>

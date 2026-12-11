@@ -78,6 +78,10 @@
             android:title="@string/settings_library_names"
             android:summary="@string/settings_library_names_summary"
             android:defaultValue="true" />
+        <Preference
+            android:key="clearRecents"
+            android:title="@string/settings_clear_recents"
+            android:summary="@string/settings_clear_recents_summary" />
     </PreferenceCategory>
 
     <!--

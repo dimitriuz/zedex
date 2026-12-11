@@ -617,6 +617,9 @@
     <string name="settings_library_names_summary">Muestra en la lista el nombre que ES-DE scrapeó, y conserva el nombre de archivo en el panel de detalles</string>
     <string name="settings_group_library_media">Multimedia</string>
     <string name="settings_library_picture_order">Orden de las imágenes en los detalles</string>
+    <string name="settings_clear_recents">Borrar la lista de archivos recientes</string>
+    <string name="settings_clear_recents_summary">Vacía «Abrir reciente» del menú ☰. Los archivos no se tocan.</string>
+    <string name="settings_clear_recents_done">Lista borrada</string>
     <string name="library_picture_first_cover">Portada</string>
     <string name="settings_library_video_autoplay">Reproducir vídeo automáticamente</string>
     <string name="settings_library_video_autoplay_summary">Cambia automáticamente al vídeo scrapeado unos segundos después de seleccionar un juego. Desactivado, sigue estando ahí para deslizar hasta él.</string>

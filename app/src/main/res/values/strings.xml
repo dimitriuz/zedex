@@ -702,6 +702,9 @@
     <string name="settings_library_names_summary">Show the name ES-DE scraped in the list, and keep the filename in the details pane</string>
     <string name="settings_group_library_media">Media</string>
     <string name="settings_library_picture_order">Picture order in the details</string>
+    <string name="settings_clear_recents">Clear the recent files list</string>
+    <string name="settings_clear_recents_summary">Empties Open recent in the ☰ menu. The files themselves are not touched.</string>
+    <string name="settings_clear_recents_done">Recent files cleared</string>
     <string name="library_picture_first_cover">Cover</string>
     <string name="settings_library_video_autoplay">Autoplay video</string>
     <string name="settings_library_video_autoplay_summary">Move to a scraped video a few seconds after selecting a game. Off, it is still there to swipe to.</string>
