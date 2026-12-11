@@ -780,7 +780,7 @@ public final class EmulatorLayout extends ViewGroup {
 
             // Alpha is a draw property, so this is safe here - the same reason
             // the floating joystick sets its own during a measure.
-            overlay.setAlpha(idle ? 0f : restingAlpha(overlay));
+            overlay.setAlpha(restingAlpha(overlay) * idleFactor);
         }
 
         // Above the pad, or in the corner the pad would have been in. Worked
@@ -1214,9 +1214,12 @@ public final class EmulatorLayout extends ViewGroup {
         // three key buttons stayed at full strength beside a fire button at
         // half, which read as a heavier ring rather than as a brighter one. The
         // overlay's buttons go with them, sitting where the pad does.
-        // And none at all while they have faded for want of a touch: a layout
-        // pass setting them back would undo the fade with nobody touching.
-        float alpha = idle ? 0f : joystickFloating ? FLOATING_ALPHA : 1f;
+        // Times how far they have faded for want of a touch. One number owns
+        // that, so this pass and the fade agree: when the fade was an animator
+        // on the same property, a layout pass in the middle of it set the
+        // alpha straight and the animator then carried on from its own start,
+        // and the controls blinked as they came back.
+        float alpha = (joystickFloating ? FLOATING_ALPHA : 1f) * idleFactor;
 
         // The palette goes with the alpha, and for the same reason: floating
         // means the picture is what is behind the control, and the translucent
@@ -1235,7 +1238,6 @@ public final class EmulatorLayout extends ViewGroup {
 
         if (overlayOpen != null) overlayOpen.setAlpha(alpha);
         if (overlayClose != null) overlayClose.setAlpha(alpha);
-        if (overlay != null && idle) overlay.setAlpha(0f);
 
         restyleOverlayButton(overlayOpen, joystickFloating);
         restyleOverlayButton(overlayClose, joystickFloating);
@@ -1738,17 +1740,39 @@ public final class EmulatorLayout extends ViewGroup {
         }
 
         idle = true;
-        for (View view : fading()) {
-            view.animate().alpha(0f).setDuration(IDLE_FADE_MS);
-        }
+        fadeTo(0f);
+    }
+
+    /** How far faded the controls are: 1 not at all, 0 gone. */
+    private float idleFactor = 1f;
+
+    private android.animation.ValueAnimator idleFade;
+
+    /**
+     * Moves {@link #idleFactor} to where it is going, applying it to every
+     * faded control on each step. The only thing that changes their alpha for
+     * this reason, and {@link #arrange} multiplies by it, so neither can
+     * undo the other.
+     */
+    private void fadeTo(float target) {
+        if (idleFade != null) idleFade.cancel();
+
+        idleFade = android.animation.ValueAnimator.ofFloat(idleFactor, target);
+        idleFade.setDuration(IDLE_FADE_MS);
+        idleFade.addUpdateListener(animation -> {
+            idleFactor = (Float) animation.getAnimatedValue();
+            applyIdleFactor();
+        });
+        idleFade.start();
+    }
+
+    private void applyIdleFactor() {
+        for (View view : fading()) view.setAlpha(restingAlpha(view) * idleFactor);
     }
 
     private void wake(boolean tell) {
         idle = false;
-        for (View view : fading()) {
-            view.animate().cancel();
-            view.animate().alpha(restingAlpha(view)).setDuration(IDLE_FADE_MS);
-        }
+        fadeTo(1f);
         if (tell && onWake != null) onWake.run();
     }
 
