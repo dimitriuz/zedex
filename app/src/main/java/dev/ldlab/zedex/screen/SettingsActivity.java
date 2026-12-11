@@ -1528,7 +1528,13 @@ public class SettingsActivity extends AppCompatActivity
 
                 skins.setEntries(names);
                 skins.setEntryValues(values);
-                if (skins.getValue() == null) skins.setValue(all[0].value);
+                // What the keyboard already shows when nothing has been chosen,
+                // and not the first in the list: this writes the preference, so
+                // the first one - the 48K rubber - silently replaced the 128K
+                // slim that was on screen, just by opening this tab.
+                if (skins.getValue() == null) {
+                    skins.setValue(SpectrumKeyboardView.Skin.of(null).value);
+                }
             }
 
             // The same, for the video signal: the list used to be two arrays
