@@ -22,6 +22,12 @@ ROMs themselves. See
 <http://groups.google.com/group/comp.sys.amstrad.8bit/msg/c092cc4d4943131e>
 for more details.
 
+if1-1.rom
+if1-2.rom
+
+The ZX Interface 1 ROMs, editions 1 and 2. Sinclair Research code, now
+copyright Amstrad, so the above statement applies to them as well.
+
 tc2068-0.rom
 tc2068-1.rom
 
