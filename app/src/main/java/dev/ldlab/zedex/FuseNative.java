@@ -336,11 +336,22 @@ public final class FuseNative {
     public static native boolean tapeRecording();
 
     /**
-     * How far an RZX playback has got, in thousandths, or -1 when none is
-     * playing. Counted in frames as Fuse plays them, from the once-a-frame
-     * snapshot, so it lags by a frame and reads true at any speed.
+     * Where an RZX playback has got: {frames played, frames in all, frames a
+     * second times 1000}, or null when none is playing. Counted in frames as
+     * Fuse plays them, from the once-a-frame snapshot, so it lags by a frame
+     * and reads true at any speed - and divided by the rate it is time, which
+     * is what a person wants to read.
      */
-    public static native int rzxProgress();
+    public static native int[] rzxFrames();
+
+    /**
+     * Plays the recording up to this frame and carries on from there, which
+     * Fuse can only do by running it: forwards the frames still to go, flat
+     * out and silent; backwards by opening the file again and running from the
+     * start. Takes as long as the recording is long, divided by about a
+     * hundred. Resume the machine first - a paused one runs no frames.
+     */
+    public static native void rzxSeek(int frame);
 
     /**
      * Whether writing the tape out as a .tap would drop blocks. libspectrum's

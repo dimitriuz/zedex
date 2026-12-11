@@ -68,7 +68,8 @@ static int tape_needs_tzx;		/* a .tap write would drop blocks */
 static libspectrum_rzx *rzx_counted;
 static long rzx_frames_played;
 static long rzx_frames_total;
-static int rzx_progress_permille = -1;	/* -1: nothing playing */
+static int rzx_playing;			/* 0: nothing playing */
+static long rzx_frame_rate_milli;	/* frames a second, times 1000 */
 
 /* Set by the bridge when it opens a file, which may be a new recording. */
 int androidstate_rzx_changed;
@@ -245,8 +246,19 @@ publish_rzx_progress( void )
   if( !rzx_playback || !rzx ) {
     androidstate_rzx_changed = 0;
     rzx_counted = NULL;
-    rzx_progress_permille = -1;
+    rzx_playing = 0;
     return;
+  }
+
+  rzx_playing = 1;
+
+  /* An RZX frame is one interrupt, so its length is the machine's: 50.08 a
+     second on a 48K, a little different on the others. Asked every frame
+     because it is a divide and a machine change can alter it. */
+  if( machine_current && machine_current->timings.tstates_per_frame ) {
+    rzx_frame_rate_milli =
+      (long)( machine_current->timings.processor_speed * 1000UL /
+              machine_current->timings.tstates_per_frame );
   }
 
   if( rzx != rzx_counted || androidstate_rzx_changed ) {
@@ -267,14 +279,20 @@ publish_rzx_progress( void )
     rzx_frames_played++;
   }
 
-  if( rzx_frames_total <= 0 ) {
-    rzx_progress_permille = 0;
-  } else if( rzx_frames_played >= rzx_frames_total ) {
-    rzx_progress_permille = 1000;
-  } else {
-    rzx_progress_permille =
-      (int)( rzx_frames_played * 1000 / rzx_frames_total );
-  }
+  if( rzx_frames_played > rzx_frames_total ) rzx_frames_played = rzx_frames_total;
+}
+
+/* For the bridge, on the emulation thread, which is where both are written. */
+int
+androidstate_rzx_playing( void )
+{
+  return rzx_playing;
+}
+
+long
+androidstate_rzx_played( void )
+{
+  return rzx_frames_played;
 }
 
 /* Copies everything the UI thread may read. Called once a frame from the
@@ -661,18 +679,28 @@ Java_dev_ldlab_zedex_FuseNative_canTurbo( JNIEnv *env, jclass class )
   return can;
 }
 
-/* How far an RZX playback has got, in thousandths, or -1 when none is
-   playing. From the once-a-frame snapshot; see rzx_frames_played. */
-JNIEXPORT jint JNICALL
-Java_dev_ldlab_zedex_FuseNative_rzxProgress( JNIEnv *env, jclass class )
+/* Where an RZX playback has got: { frames played, frames in all, frames a
+   second times 1000 }, or null when none is playing. From the once-a-frame
+   snapshot; see rzx_frames_played. */
+JNIEXPORT jintArray JNICALL
+Java_dev_ldlab_zedex_FuseNative_rzxFrames( JNIEnv *env, jclass class )
 {
-  jint progress;
+  jint values[ 3 ];
+  int playing;
+  jintArray array;
 
   pthread_mutex_lock( &machine_mutex );
-  progress = rzx_progress_permille;
+  playing = rzx_playing;
+  values[ 0 ] = (jint)rzx_frames_played;
+  values[ 1 ] = (jint)rzx_frames_total;
+  values[ 2 ] = (jint)rzx_frame_rate_milli;
   pthread_mutex_unlock( &machine_mutex );
 
-  return progress;
+  if( !playing ) return NULL;
+
+  array = (*env)->NewIntArray( env, 3 );
+  if( array ) (*env)->SetIntArrayRegion( env, array, 0, 3, values );
+  return array;
 }
 
 JNIEXPORT jint JNICALL

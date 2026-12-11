@@ -189,7 +189,7 @@ public final class EmulatorLayout extends ViewGroup {
     private final Rect picture = new Rect();
 
     private View screen;
-    private View progress;
+    private RzxProgress progress;
     private View panel;
     private QuickBar menu;
     private View drawer;
@@ -351,7 +351,7 @@ public final class EmulatorLayout extends ViewGroup {
         public ActivityLights lights;
         public View play;
         /** Optional: a layout without one simply has no RZX bar. */
-        public View progress;
+        public RzxProgress progress;
         public View panel;
         public QuickBar bar;
         public View drawer;
@@ -1220,6 +1220,7 @@ public final class EmulatorLayout extends ViewGroup {
         // alpha straight and the animator then carried on from its own start,
         // and the controls blinked as they came back.
         float alpha = (joystickFloating ? FLOATING_ALPHA : 1f) * idleFactor;
+        if (progress != null) progress.setRowAlpha(idleFactor);
 
         // The palette goes with the alpha, and for the same reason: floating
         // means the picture is what is behind the control, and the translucent
@@ -1325,7 +1326,7 @@ public final class EmulatorLayout extends ViewGroup {
         progressBox.setEmpty();
         if (!here(progress) || picture.isEmpty()) return;
 
-        int tall = RzxProgress.thickness(getContext());
+        int tall = RzxProgress.height(getContext());
         progressBox.set(picture.left, picture.bottom - tall,
                         picture.right, picture.bottom);
     }
@@ -1768,6 +1769,7 @@ public final class EmulatorLayout extends ViewGroup {
 
     private void applyIdleFactor() {
         for (View view : fading()) view.setAlpha(restingAlpha(view) * idleFactor);
+        if (progress != null) progress.setRowAlpha(idleFactor);
     }
 
     private void wake(boolean tell) {

@@ -228,6 +228,9 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
      * away and coming back; the automatic one does not, and must not undo the
      * user's when it lifts.
      */
+    /** The recording's bar, whose button follows the machine being paused. */
+    private RzxProgress rzxProgress;
+
     private boolean pausedByUser;
     private boolean pausedByAndroid;
 
@@ -570,7 +573,11 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
                                               () -> layout.setOverlayShown(false));
         children.lights = lights;
         children.play = playButton;
-        children.progress = new RzxProgress(this);
+        rzxProgress = new RzxProgress(this);
+        rzxProgress.setOnTogglePause(() -> pause(!isPaused()));
+        // A paused machine runs no frames, so a seek would never get anywhere.
+        rzxProgress.setOnSeek(() -> pause(false));
+        children.progress = rzxProgress;
         children.panel = roms.view();
         children.bar = quickBar;
         children.drawer = menu;
@@ -2014,6 +2021,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         FuseNative.setPaused(paused);
 
         playButton.setVisibility(paused ? View.VISIBLE : View.GONE);
+        if (rzxProgress != null) rzxProgress.setPaused(paused);
     }
 
     // --- joystick -----------------------------------------------------------

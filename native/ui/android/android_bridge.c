@@ -28,6 +28,8 @@
 /* Set here, cleared in android_state.c once the list is rebuilt. */
 extern int androidstate_tape_changed;
 extern int androidstate_rzx_changed;
+int androidstate_rzx_playing( void );
+long androidstate_rzx_played( void );
 
 #include "display.h"
 #include "event.h"
@@ -208,6 +210,7 @@ typedef enum command_type {
   COMMAND_CARD_INSERT,			/* text: path to a card image */
   COMMAND_CARD_COMMIT,
   COMMAND_CARD_EJECT,
+  COMMAND_RZX_SEEK,			/* a: the frame to play up to */
 } command_type;
 
 /* Options the Android UI can set. Values are integers; booleans are 0 or 1. */
@@ -445,6 +448,84 @@ restart_sound( void )
 {
   fuse_emulation_pause();
   fuse_emulation_unpause();
+}
+
+/* --- seeking in an RZX recording ---------------------------------------
+
+   Fuse plays one forward and has no way to jump: the recording is a stream of
+   each frame's input, and the machine only gets to frame N by running the N
+   before it. So a seek is run, not jumped. Forwards it plays the frames still
+   to go flat out; backwards it opens the file again - which puts the machine
+   back where the recording began, snapshot and all - and plays forwards from
+   there.
+
+   Flat out is the speed setting at a number so high the timer is never ahead
+   and so never sleeps, which also switches Fuse's sound off for the duration
+   (it has none outside 50% to 300% - see OPTION_SPEED). The setting the person
+   chose is kept and put back when the frame is reached, or when the recording
+   ends or is replaced, whichever comes first.
+
+   A recording with no snapshot of its own starts from whatever the machine
+   was doing, which opening the file again cannot restore: a backwards seek
+   then lands wherever that happens to be. Most have one. */
+static char rzx_path[ 1024 ];
+static long seek_target = -1;
+static int seek_saved_speed;
+
+#define SEEK_SPEED 10000
+
+static void
+end_seek( void )
+{
+  if( seek_target < 0 ) return;
+
+  seek_target = -1;
+  settings_current.emulation_speed = seek_saved_speed;
+  restart_sound();
+  android_log( "seek done" );
+}
+
+static void
+rzx_seek( long target )
+{
+  long played;
+
+  if( !rzx_path[ 0 ] ) return;
+  if( target < 0 ) target = 0;
+
+  played = androidstate_rzx_playing() ? androidstate_rzx_played() : 0;
+
+  if( !androidstate_rzx_playing() || target < played ) {
+    android_log( "seek back: opening %s again", rzx_path );
+    utils_open_file( rzx_path, tape_can_autoload(), NULL );
+    restore_peripherals();
+    androidstate_rzx_changed = 1;
+    played = 0;
+  }
+
+  if( target <= played ) {
+    end_seek();
+    return;
+  }
+
+  android_log( "seek to frame %ld, from %ld", target, played );
+
+  if( seek_target < 0 ) {
+    seek_saved_speed = settings_current.emulation_speed;
+    settings_current.emulation_speed = SEEK_SPEED;
+    restart_sound();
+  }
+  seek_target = target;
+}
+
+/* Once a frame, after the state is published: has it got there? */
+static void
+check_seek( void )
+{
+  if( seek_target < 0 ) return;
+
+  if( !androidstate_rzx_playing() || androidstate_rzx_played() >= seek_target )
+    end_seek();
 }
 
 static void
@@ -726,8 +807,12 @@ drain_commands( void )
          switching machine first if the media needs one we are not running.
          Autoloading is what makes a tape start on its own. */
       android_log( "opening %s", command.text ? command.text : "(null)" );
+      end_seek();
       if( command.text )
         utils_open_file( command.text, tape_can_autoload(), NULL );
+      /* What a seek opens again, if that is what started. */
+      if( command.text && rzx_playback )
+        snprintf( rzx_path, sizeof( rzx_path ), "%s", command.text );
       /* A snapshot among them unplugs the optional peripherals. */
       restore_peripherals();
       /* Whatever it was, it may have been a tape: two different ones can have
@@ -741,6 +826,9 @@ drain_commands( void )
       break;
     case COMMAND_SET_OPTION:
       run_set_option( command.a, command.b );
+      break;
+    case COMMAND_RZX_SEEK:
+      rzx_seek( command.a );
       break;
     case COMMAND_SAVE_SNAPSHOT:
       /* Run between frames on the emulation thread, so the machine is in a
@@ -980,6 +1068,7 @@ androidbridge_pump_commands( void )
   if( pause_wanted ) run_while_paused();
 
   androidstate_publish();
+  check_seek();
 }
 
 
@@ -1645,6 +1734,12 @@ Java_dev_ldlab_zedex_FuseNative_setUspeech( JNIEnv *env, jclass class,
                                             jboolean on )
 {
   queue_command( COMMAND_SET_OPTION, OPTION_USPEECH, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_rzxSeek( JNIEnv *env, jclass class, jint frame )
+{
+  queue_command( COMMAND_RZX_SEEK, frame, 0 );
 }
 
 JNIEXPORT void JNICALL
