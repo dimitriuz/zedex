@@ -180,6 +180,10 @@ public final class Prefs {
      * LibraryActivity; this screen never reads it back.
      */
     public static final String KEY_LIBRARY_VIDEO_AUTOPLAY = "libraryVideoAutoplay";
+    /** The order a game's details show its pictures in: ES-DE's folder names,
+     *  comma-joined, highest priority first. Absent is the usual order. A
+     *  string, written by screen.PictureOrder; see Artwork.galleryOrder. */
+    public static final String KEY_LIBRARY_PICTURE_ORDER = "libraryPictureOrder";
     /**
      * A ScreenScraper account of the user's own, optional, and the reason it
      * is offered.

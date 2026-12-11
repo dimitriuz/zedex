@@ -165,5 +165,9 @@
             android:title="@string/settings_library_video_autoplay"
             android:summary="@string/settings_library_video_autoplay_summary"
             android:defaultValue="true" />
+        <!-- An order, which no built-in widget expresses: see PictureOrder. -->
+        <Preference
+            android:key="libraryPictureOrder"
+            android:title="@string/settings_library_picture_order" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -2195,6 +2195,30 @@ public class SettingsActivity extends AppCompatActivity
                 });
             }
 
+            // The order a game's details show its pictures in. Arrows, like
+            // the scraper order above, and for the same reasons.
+            Preference pictureOrder = findPreference(Prefs.KEY_LIBRARY_PICTURE_ORDER);
+            if (pictureOrder != null) {
+                android.content.SharedPreferences preferences =
+                        getPreferenceManager().getSharedPreferences();
+                java.util.List<String> order = dev.ldlab.zedex.library.meta.Artwork
+                        .galleryOrder(preferences.getString(
+                                Prefs.KEY_LIBRARY_PICTURE_ORDER, ""));
+
+                java.util.List<String> labels = new java.util.ArrayList<>();
+                for (String folder : order) labels.add(PictureOrder.label(getActivity(), folder));
+                pictureOrder.setSummary(String.join(" › ", labels));
+
+                pictureOrder.setOnPreferenceClickListener(preference -> {
+                    PictureOrder.show(getActivity(), order, chosen -> {
+                        preferences.edit().putString(Prefs.KEY_LIBRARY_PICTURE_ORDER,
+                                                     String.join(",", chosen)).apply();
+                        updateSummaries();
+                    });
+                    return true;
+                });
+            }
+
             Preference scrapeMedia = findPreference(Prefs.KEY_SCRAPE_MEDIA);
             if (scrapeMedia != null) {
                 int chosen = Scrapers.wanted(getActivity()).requests();

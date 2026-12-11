@@ -189,4 +189,27 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+    <!-- The picture folders' names for the details' order (PictureOrder).
+         References, so the words are translated where they already are; the
+         values are ES-DE's folder names, never translated, item for item. -->
+    <string-array name="library_picture_names" translatable="false">
+        <item>@string/library_picture_first_cover</item>
+        <item>@string/scrape_media_screenshots</item>
+        <item>@string/scrape_media_titlescreens</item>
+        <item>@string/scrape_media_backcovers</item>
+        <item>@string/scrape_media_physicalmedia</item>
+        <item>@string/scrape_media_miximages</item>
+        <item>@string/scrape_media_maps</item>
+        <item>@string/scrape_media_adverts</item>
+    </string-array>
+    <string-array name="library_picture_folders" translatable="false">
+        <item>covers</item>
+        <item>screenshots</item>
+        <item>titlescreens</item>
+        <item>backcovers</item>
+        <item>physicalmedia</item>
+        <item>miximages</item>
+        <item>maps</item>
+        <item>adverts</item>
+    </string-array>
 </resources>

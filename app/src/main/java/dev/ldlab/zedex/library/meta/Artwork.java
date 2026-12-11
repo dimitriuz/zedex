@@ -191,13 +191,20 @@ public final class Artwork {
     public static synchronized List<Uri> pictures(Context context, String relativePath) {
         Uri root = freshen(context);
 
+        // The setting changes the order, so it is part of what was cached.
+        String chosen = pictureOrder(context);
+        if (!chosen.equals(galleryOrderCached)) {
+            galleryCache.evictAll();
+            galleryOrderCached = chosen;
+        }
+
         List<Uri> cached = galleryCache.get(relativePath);
         if (cached != null) return cached;
 
         String stem = withoutExtension(relativePath);
         List<Uri> found = new ArrayList<>();
 
-        for (String folder : PICTURE_FOLDERS) {
+        for (String folder : galleryOrder(chosen)) {
             Uri one = inFolder(context, root, folder, stem);
             if (one != null) found.add(one);
         }
@@ -205,6 +212,45 @@ public final class Artwork {
         List<Uri> result = Collections.unmodifiableList(found);
         galleryCache.put(relativePath, result);
         return result;
+    }
+
+    /** The setting the gallery's order was cached for. */
+    private static String galleryOrderCached = "";
+
+    /**
+     * The order a game's details show its pictures in, as the setting has it -
+     * the in-game screenshot before the box, say. The gallery only: every row
+     * and tile still draws {@link #picture}, cover first, because a grid of
+     * screenshots is a grid of mostly black and the cover is what a game is
+     * recognised by at thumbnail size.
+     */
+    private static String pictureOrder(Context context) {
+        String stored = context.getSharedPreferences(
+                        dev.ldlab.zedex.storage.Prefs.PREFS, Context.MODE_PRIVATE)
+                .getString(dev.ldlab.zedex.storage.Prefs.KEY_LIBRARY_PICTURE_ORDER, "");
+        return stored == null ? "" : stored;
+    }
+
+    /**
+     * The picture folders in the order a stored setting names them, comma
+     * separated, then any it leaves out in their usual order. A name that is
+     * not one of them - written by a later version, say - is skipped, so
+     * nothing here can lose a folder or show one twice.
+     */
+    public static List<String> galleryOrder(String stored) {
+        List<String> usual = java.util.Arrays.asList(PICTURE_FOLDERS);
+        List<String> order = new ArrayList<>();
+
+        if (stored != null) {
+            for (String name : stored.split(",")) {
+                String folder = name.trim();
+                if (usual.contains(folder) && !order.contains(folder)) order.add(folder);
+            }
+        }
+        for (String folder : usual) {
+            if (!order.contains(folder)) order.add(folder);
+        }
+        return order;
     }
 
     /** {@code videos/...}; null when there is none. */

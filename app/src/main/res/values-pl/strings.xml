@@ -616,6 +616,8 @@
     <string name="settings_library_names">Pokazuj zeskrapowane nazwy</string>
     <string name="settings_library_names_summary">Pokazuje na liście nazwę zeskrapowaną przez ES-DE, a nazwę pliku zachowuje w panelu szczegółów</string>
     <string name="settings_group_library_media">Multimedia</string>
+    <string name="settings_library_picture_order">Kolejność obrazów w szczegółach</string>
+    <string name="library_picture_first_cover">Okładka</string>
     <string name="settings_library_video_autoplay">Automatyczne odtwarzanie filmu</string>
     <string name="settings_library_video_autoplay_summary">Przechodzi automatycznie do zeskrapowanego filmu kilka sekund po wybraniu gry. Wyłączone, film wciąż można obejrzeć, przesuwając do niego.</string>
 

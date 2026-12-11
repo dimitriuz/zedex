@@ -265,7 +265,8 @@ was afterwards, mid-level and mid-jump.
 
 A page per game holds every picture there is for it — cover, loading screen,
 in-game shot, the cassette or disk itself, a map — plus the video and the
-manual. Manuals come as a PDF or as somebody's typed-up transcription, and the
+manual. *Settings › Library › Picture order in the details* says which come
+first; the rows themselves stay covers. Manuals come as a PDF or as somebody's typed-up transcription, and the
 transcriptions open in the app, monospaced and never re-wrapped, because that
 is the only way the ASCII tables in them survive.
 

@@ -621,6 +621,8 @@
     <string name="settings_library_names">Mostrar os nomes obtidos</string>
     <string name="settings_library_names_summary">Mostrar na lista o nome que o ES-DE obteve, e manter o nome do ficheiro no painel de detalhes</string>
     <string name="settings_group_library_media">Multimédia</string>
+    <string name="settings_library_picture_order">Ordem das imagens nos detalhes</string>
+    <string name="library_picture_first_cover">Capa</string>
     <string name="settings_library_video_autoplay">Reproduzir vídeo automaticamente</string>
     <string name="settings_library_video_autoplay_summary">Passar para um vídeo obtido alguns segundos depois de selecionar um jogo. Desligado, o vídeo continua lá para deslizar até ele.</string>
 
