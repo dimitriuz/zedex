@@ -75,6 +75,9 @@ public final class Prefs {
      * cannot ship; see {@link Storage#missingUspeechRoms}.
      */
     public static final String KEY_USPEECH = "uspeech";
+    /** The Fuller Box and the Melodik, Fuse's own option names; both 48K only. */
+    public static final String KEY_FULLER = "fuller";
+    public static final String KEY_MELODIK = "melodik";
 
     /**
      * Its volume, 0 to 400: past 100 is a boost, since it speaks quietly.

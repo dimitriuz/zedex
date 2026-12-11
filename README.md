@@ -160,6 +160,7 @@ Screenshots as PNG, and recording to GIF or MP4. All three go to
 - Beta 128 and TR-DOS, drives A:–D:, on the Pentagons and the Scorpion
 - The +3 floppy, drives A: and B:
 - DivMMC and a memory card, on any machine
+- Fuller Box and Melodik — an AY chip for the 48K
 - Currah µSpeech, with a volume that goes past 100% — bring its two ROMs
 - Timex SCLD video and its hi-res modes
 - A tape deck that reads, writes and records — for games that save their own way

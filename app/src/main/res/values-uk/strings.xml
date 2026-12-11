@@ -439,6 +439,10 @@
     <string name="settings_ay_stereo">Стереорозділення AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Другий чіп AY. Шість каналів замість трьох, на Pentagon або Scorpion; на інших машинах TurboSound немає, і налаштування нічого не робить.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Чип AY для 48K на власних портах Fuller. Лише 48K; перемикання перезапускає машину.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Чип AY для 48K там само, де він у 128K, — грає більшість музики для 128K. Лише 48K; перемикання перезапускає машину.</string>
     <string name="settings_uspeech">Currah µSpeech</string>
     <string name="settings_uspeech_summary">Синтезатор мовлення, яким говорять деякі ігри. Увімкнення чи вимкнення перезавантажує машину.</string>
     <string name="settings_volume_uspeech">Гучність µSpeech</string>

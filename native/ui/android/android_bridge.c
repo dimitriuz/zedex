@@ -128,11 +128,49 @@ set_uspeech( int on )
 /* The DivMMC is unplugged by the same thing for the same reason, and putting
    it back means the firmware as well as the setting - so that lives with the
    rest of the interface, in android_card.c. */
+/* The two 48K sound boxes: the Fuller Box, an AY at ports 0x3f and 0x5f, and
+   the Melodik, an AY where the 128K keeps its own. A snapshot unplugs them like
+   the mouse, and unlike the uSpeech they have no ROM, so they can be put back
+   straight after the load: what a reset would do for them is clear the AY, and
+   the snapshot has only just been loaded into a machine without one. */
+static int fuller_wanted, melodik_wanted;
+
+static void
+restore_sound_boxes( void )
+{
+  int changed = 0;
+
+  if( fuller_wanted && !settings_current.fuller ) {
+    settings_current.fuller = 1; changed = 1;
+  }
+  if( melodik_wanted && !settings_current.melodik ) {
+    settings_current.melodik = 1; changed = 1;
+  }
+  if( changed ) periph_update();
+}
+
+/* Switched by hand, a hard reset as Fuse's own menus do it: the periph says
+   so, and a game already running never looked for the chip. Only when the
+   change reaches this machine - periph_update() answers whether it did, so
+   on a 128K, where neither box can be fitted, nothing resets. */
+static void
+set_sound_box( int *setting, int *wanted, int on, const char *name )
+{
+  *wanted = on;
+  if( *setting == on ) return;
+
+  android_log( "%s %s", name, on ? "on" : "off" );
+
+  *setting = on;
+  if( periph_update() ) machine_reset( 1 );
+}
+
 static void
 restore_peripherals( void )
 {
   restore_mouse();
   restore_joystick();
+  restore_sound_boxes();
   androidcard_restore();
 }
 
@@ -204,6 +242,8 @@ enum {
   OPTION_TURBO,				/* 7MHz, where the machine had it */
   OPTION_USPEECH,			/* the Currah uSpeech interface */
   OPTION_USPEECH_VOLUME,		/* 0 - 400: it is quiet */
+  OPTION_FULLER,			/* the Fuller Box's AY, 48K only */
+  OPTION_MELODIK,			/* the Melodik's AY, 48K only */
 };
 
 /* The filters' shape, kept here because the settings arrive one at a time and
@@ -478,6 +518,15 @@ run_set_option( int option, int value )
 
   case OPTION_USPEECH:
     set_uspeech( value );
+    break;
+
+  case OPTION_FULLER:
+    set_sound_box( &settings_current.fuller, &fuller_wanted, value, "fuller" );
+    break;
+
+  case OPTION_MELODIK:
+    set_sound_box( &settings_current.melodik, &melodik_wanted, value,
+                   "melodik" );
     break;
 
   case OPTION_USPEECH_VOLUME:
@@ -1596,6 +1645,20 @@ Java_dev_ldlab_zedex_FuseNative_setUspeech( JNIEnv *env, jclass class,
                                             jboolean on )
 {
   queue_command( COMMAND_SET_OPTION, OPTION_USPEECH, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setFuller( JNIEnv *env, jclass class,
+                                           jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_FULLER, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setMelodik( JNIEnv *env, jclass class,
+                                            jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_MELODIK, on ? 1 : 0 );
 }
 
 JNIEXPORT void JNICALL

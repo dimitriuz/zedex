@@ -34,6 +34,16 @@
             android:defaultValue="100"
             android:dependency="sound" />
         <SwitchPreference
+            android:key="fuller"
+            android:title="@string/settings_fuller"
+            android:summary="@string/settings_fuller_summary"
+            android:defaultValue="false" />
+        <SwitchPreference
+            android:key="melodik"
+            android:title="@string/settings_melodik"
+            android:summary="@string/settings_melodik_summary"
+            android:defaultValue="false" />
+        <SwitchPreference
             android:key="uspeech"
             android:title="@string/settings_uspeech"
             android:summary="@string/settings_uspeech_summary"

@@ -493,6 +493,10 @@
     <string name="settings_ay_stereo">AY stereo separation</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">A second AY chip. Six channels instead of three, on a Pentagon or a Scorpion; other machines have no TurboSound and ignore it.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">An AY chip for the 48K, at Fuller\'s own ports. 48K only; switching it resets the machine.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">An AY chip for the 48K, where the 128K has its own — most 128K music plays. 48K only; switching it resets the machine.</string>
     <string name="settings_uspeech">Currah µSpeech</string>
     <string name="settings_uspeech_summary">The speech synthesiser some games talk through. Switching it on or off resets the machine.</string>
     <string name="settings_volume_uspeech">µSpeech volume</string>

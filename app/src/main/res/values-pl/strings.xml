@@ -439,6 +439,10 @@
     <string name="settings_ay_stereo">Rozdzielenie stereo AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Drugi układ AY. Sześć kanałów zamiast trzech, na Pentagonie lub Scorpionie; pozostałe maszyny nie mają TurboSound i go ignorują.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Układ AY dla 48K, na portach Fullera. Tylko 48K; przełączenie resetuje komputer.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Układ AY dla 48K tam, gdzie 128K ma swój — gra większość muzyki ze 128K. Tylko 48K; przełączenie resetuje komputer.</string>
     <string name="settings_uspeech">Currah µSpeech</string>
     <string name="settings_uspeech_summary">Syntezator mowy, przez który mówią niektóre gry. Włączenie lub wyłączenie resetuje maszynę.</string>
     <string name="settings_volume_uspeech">Głośność µSpeech</string>

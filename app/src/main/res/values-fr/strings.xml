@@ -439,6 +439,10 @@
     <string name="settings_ay_stereo">Séparation stéréo de l\'AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Une deuxième puce AY. Six canaux au lieu de trois, sur un Pentagon ou un Scorpion ; les autres machines n\'ont pas de TurboSound et l\'ignorent.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Une puce AY pour le 48K, sur les ports propres à Fuller. 48K seulement ; la changer réinitialise la machine.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Une puce AY pour le 48K, là où le 128K a la sienne — la plupart des musiques 128K jouent. 48K seulement ; la changer réinitialise la machine.</string>
     <string name="settings_uspeech">Currah µSpeech</string>
     <string name="settings_uspeech_summary">Le synthétiseur vocal par lequel certains jeux parlent. L\'activer ou le désactiver réinitialise la machine.</string>
     <string name="settings_volume_uspeech">Volume du µSpeech</string>

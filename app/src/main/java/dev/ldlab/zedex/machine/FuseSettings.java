@@ -139,6 +139,14 @@ public final class FuseSettings {
                 p -> FuseNative.setBeeperVolume(Prefs.number(p, Prefs.KEY_BEEPER_VOLUME, 100)),
                 value(Prefs.KEY_BEEPER_VOLUME, 100, "volume-beeper")),
 
+        new Setting(Prefs.KEY_FULLER,
+                p -> FuseNative.setFuller(p.getBoolean(Prefs.KEY_FULLER, false)),
+                flag(Prefs.KEY_FULLER, false, "fuller")),
+
+        new Setting(Prefs.KEY_MELODIK,
+                p -> FuseNative.setMelodik(p.getBoolean(Prefs.KEY_MELODIK, false)),
+                flag(Prefs.KEY_MELODIK, false, "melodik")),
+
         new Setting(Prefs.KEY_USPEECH,
                 p -> FuseNative.setUspeech(p.getBoolean(Prefs.KEY_USPEECH, false)),
                 flag(Prefs.KEY_USPEECH, false, "uspeech")),

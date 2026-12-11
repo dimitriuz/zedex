@@ -439,6 +439,10 @@
     <string name="settings_ay_stereo">Stereo oddělení AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Druhý čip AY. Šest kanálů místo tří, na Pentagonu nebo Scorpionu; ostatní počítače TurboSound nemají a ignorují jej.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Čip AY pro 48K na vlastních portech Fulleru. Jen 48K; přepnutí resetuje počítač.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Čip AY pro 48K tam, kde ho má 128K — hraje většina hudby pro 128K. Jen 48K; přepnutí resetuje počítač.</string>
     <string name="settings_uspeech">Currah µSpeech</string>
     <string name="settings_uspeech_summary">Řečový syntezátor, kterým mluví některé hry. Zapnutí nebo vypnutí resetuje počítač.</string>
     <string name="settings_volume_uspeech">Hlasitost µSpeech</string>

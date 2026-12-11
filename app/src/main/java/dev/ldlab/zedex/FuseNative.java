@@ -613,6 +613,17 @@ public final class FuseNative {
      */
     public static native void setUspeech(boolean on);
 
+    /**
+     * The Fuller Box and the Melodik, the two 48K add-ons that gave the machine
+     * an AY. Only the 48K family can take either; a change there resets the
+     * machine, elsewhere it waits for a 48K. A snapshot load unplugs them and
+     * the bridge plugs them straight back - they have no ROM to wait for.
+     */
+    public static native void setFuller(boolean on);
+
+    /** See {@link #setFuller}. */
+    public static native void setMelodik(boolean on);
+
     /** µSpeech volume, 0 to 400; restarts Fuse's sound subsystem. */
     public static native void setUspeechVolume(int volume);
 

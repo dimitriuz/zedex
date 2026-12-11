@@ -201,6 +201,8 @@ public final class Machine {
         // The command line plugged it in already; this tells the bridge it is
         // wanted, so a snapshot that unplugs it does not unplug it for good.
         if (preferences.getBoolean(Prefs.KEY_USPEECH, false)) FuseNative.setUspeech(true);
+        if (preferences.getBoolean(Prefs.KEY_FULLER, false)) FuseNative.setFuller(true);
+        if (preferences.getBoolean(Prefs.KEY_MELODIK, false)) FuseNative.setMelodik(true);
     }
 
     private String[] arguments() {
