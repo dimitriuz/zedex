@@ -439,6 +439,18 @@
     <string name="settings_ay_stereo">Séparation stéréo de l\'AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Une deuxième puce AY. Six canaux au lieu de trois, sur un Pentagon ou un Scorpion ; les autres machines n\'ont pas de TurboSound et l\'ignorent.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Une puce AY pour le 48K, sur les ports propres à Fuller. 48K seulement ; la changer réinitialise la machine.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Une puce AY pour le 48K, là où le 128K a la sienne — la plupart des musiques 128K jouent. 48K seulement ; la changer réinitialise la machine.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Le synthétiseur vocal par lequel certains jeux parlent. L\'activer ou le désactiver réinitialise la machine.</string>
+    <string name="settings_volume_uspeech">Volume du µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Au-delà de 100, c\'est une amplification : la puce parle doucement</string>
+    <string name="settings_import_roms">Importer des ROM\u2026</string>
+    <string name="settings_import_roms_summary">Pour une interface, ou vos propres copies — elles remplacent celles de l\'appli du même nom</string>
+    <string name="uspeech_roms_title">Le µSpeech a besoin de ses ROM</string>
+    <string name="uspeech_roms_message">Manquant : %1$s. Zedex n\'a pas le droit de fournir les ROM du µSpeech — importez-les depuis l\'endroit où vous les gardez, et le µSpeech s\'active.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Deux fois le processeur, sur un Pentagon ou un Scorpion. L\'image reste à 50 Hz et la musique garde son tempo ; le jeu fait simplement deux fois plus de travail entre deux images. Les autres machines l\'ignorent.</string>
     <string name="quick_turbo_on">Turbo : activé — 7 MHz</string>
@@ -604,6 +616,11 @@
     <string name="settings_library_names">Afficher les noms scrapés</string>
     <string name="settings_library_names_summary">Affiche dans la liste le nom qu\'ES-DE a scrapé, et garde le nom de fichier dans le panneau de détails</string>
     <string name="settings_group_library_media">Médias</string>
+    <string name="settings_library_picture_order">Ordre des images dans les détails</string>
+    <string name="settings_clear_recents">Vider la liste des fichiers récents</string>
+    <string name="settings_clear_recents_summary">Vide « Ouvrir récent » du menu ☰. Les fichiers eux-mêmes ne sont pas touchés.</string>
+    <string name="settings_clear_recents_done">Liste vidée</string>
+    <string name="library_picture_first_cover">Jaquette</string>
     <string name="settings_library_video_autoplay">Lecture automatique de la vidéo</string>
     <string name="settings_library_video_autoplay_summary">Passe automatiquement à la vidéo scrapée quelques secondes après la sélection d\'un jeu. Désactivé, elle reste accessible en balayant jusqu\'à elle.</string>
 
@@ -705,6 +722,8 @@
     <string name="gallery_video">Vidéo %1$d sur %2$d</string>
     <string name="settings_keep_bar">Garder la barre rapide affichée</string>
     <string name="settings_keep_bar_summary">Sinon elle disparaît après trois secondes. Toujours visible avec un lecteur d’écran.</string>
+    <string name="settings_keyboard_size">Taille du clavier</string>
+    <string name="settings_hide_controls">Masquer les commandes inutilisées</string>
     <string name="video_rgb">RGB — direct depuis la machine</string>
     <string name="video_composite">Composite — la couleur bave sur les côtés</string>
     <string name="video_rf">RF — par la prise d\'antenne</string>

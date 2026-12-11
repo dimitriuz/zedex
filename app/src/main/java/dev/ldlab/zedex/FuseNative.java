@@ -336,6 +336,24 @@ public final class FuseNative {
     public static native boolean tapeRecording();
 
     /**
+     * Where an RZX playback has got: {frames played, frames in all, frames a
+     * second times 1000}, or null when none is playing. Counted in frames as
+     * Fuse plays them, from the once-a-frame snapshot, so it lags by a frame
+     * and reads true at any speed - and divided by the rate it is time, which
+     * is what a person wants to read.
+     */
+    public static native int[] rzxFrames();
+
+    /**
+     * Plays the recording up to this frame and carries on from there, which
+     * Fuse can only do by running it: forwards the frames still to go, flat
+     * out and silent; backwards by opening the file again and running from the
+     * start. Takes as long as the recording is long, divided by about a
+     * hundred. Resume the machine first - a paused one runs no frames.
+     */
+    public static native void rzxSeek(int frame);
+
+    /**
      * Whether writing the tape out as a .tap would drop blocks. libspectrum's
      * .tap writer carries ROM, turbo and pure-data blocks only, and steps over
      * everything else - including the RLE pulse block that <em>every</em>
@@ -597,6 +615,28 @@ public final class FuseNative {
 
     /** Beeper volume, 0 to 100; restarts Fuse's sound subsystem. */
     public static native void setBeeperVolume(int volume);
+
+    /**
+     * The Currah µSpeech, plugged in or out. A change resets the machine, since
+     * Fuse loads the interface's ROM in its reset; without its two ROMs the
+     * reset unplugs it again and says so. A snapshot decides for itself whether
+     * it was there, and the setting comes back at the next reset.
+     */
+    public static native void setUspeech(boolean on);
+
+    /**
+     * The Fuller Box and the Melodik, the two 48K add-ons that gave the machine
+     * an AY. Only the 48K family can take either; a change there resets the
+     * machine, elsewhere it waits for a 48K. A snapshot load unplugs them and
+     * the bridge plugs them straight back - they have no ROM to wait for.
+     */
+    public static native void setFuller(boolean on);
+
+    /** See {@link #setFuller}. */
+    public static native void setMelodik(boolean on);
+
+    /** µSpeech volume, 0 to 400; restarts Fuse's sound subsystem. */
+    public static native void setUspeechVolume(int volume);
 
     /** Writes the machine's state; libspectrum picks the format by extension. */
     public static native void saveSnapshot(String path);

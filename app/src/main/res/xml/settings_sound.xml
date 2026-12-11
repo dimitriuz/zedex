@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
         <SwitchPreference
             android:key="sound"
@@ -32,4 +33,29 @@
             android:entryValues="@array/volume_values"
             android:defaultValue="100"
             android:dependency="sound" />
+        <SwitchPreference
+            android:key="fuller"
+            android:title="@string/settings_fuller"
+            android:summary="@string/settings_fuller_summary"
+            android:defaultValue="false" />
+        <SwitchPreference
+            android:key="melodik"
+            android:title="@string/settings_melodik"
+            android:summary="@string/settings_melodik_summary"
+            android:defaultValue="false" />
+        <SwitchPreference
+            android:key="uspeech"
+            android:title="@string/settings_uspeech"
+            android:summary="@string/settings_uspeech_summary"
+            android:defaultValue="false" />
+        <SeekBarPreference
+            android:key="volumeUspeech"
+            android:title="@string/settings_volume_uspeech"
+            android:summary="@string/settings_volume_uspeech_summary"
+            android:max="400"
+            android:defaultValue="100"
+            app:min="0"
+            app:seekBarIncrement="25"
+            app:showSeekBarValue="true"
+            android:dependency="uspeech" />
 </PreferenceScreen>

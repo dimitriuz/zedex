@@ -43,6 +43,7 @@ import dev.ldlab.zedex.update.Updater;
 import dev.ldlab.zedex.view.ActivityLights;
 import dev.ldlab.zedex.view.EmulatorLayout;
 import dev.ldlab.zedex.view.JoystickView;
+import dev.ldlab.zedex.view.RzxProgress;
 import dev.ldlab.zedex.view.MenuDrawer;
 import dev.ldlab.zedex.view.QuickBar;
 import dev.ldlab.zedex.view.Rows;
@@ -227,6 +228,9 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
      * away and coming back; the automatic one does not, and must not undo the
      * user's when it lifts.
      */
+    /** The recording's bar, whose button follows the machine being paused. */
+    private RzxProgress rzxProgress;
+
     private boolean pausedByUser;
     private boolean pausedByAndroid;
 
@@ -569,6 +573,11 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
                                               () -> layout.setOverlayShown(false));
         children.lights = lights;
         children.play = playButton;
+        rzxProgress = new RzxProgress(this);
+        rzxProgress.setOnTogglePause(() -> pause(!isPaused()));
+        // A paused machine runs no frames, so a seek would never get anywhere.
+        rzxProgress.setOnSeek(() -> pause(false));
+        children.progress = rzxProgress;
         children.panel = roms.view();
         children.bar = quickBar;
         children.drawer = menu;
@@ -986,6 +995,10 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         // with cancel rather than left waiting - see FuseNative.onConfirmSave,
         // which is blocking the emulation thread while it waits.
         FuseNative.setConfirmer(this::askAboutSavingDisk);
+
+        // Settings may have changed how long the controls stay; a setting has
+        // to be applied as well as stored.
+        applyHideControls();
 
         // Back from Settings, which may have changed the language. This screen
         // handles locale changes itself rather than being recreated for them
@@ -1704,6 +1717,31 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
     }
 
     /**
+     * Hands the layout the setting for fading the controls over the picture.
+     * From onResume alone, which follows every onCreate - and in onCreate,
+     * where it was first called, the layout does not exist yet at the point
+     * the picture is wired up, and every launch crashed. onResume also makes
+     * a change in Settings count on the way back. Never while the controls are on a second screen - they are not
+     * over the picture there - and never with touch exploration on.
+     */
+    private void applyHideControls() {
+        if (layout == null) return;
+
+        // Here for the same reason: read on the way back from Settings.
+        layout.setKeyboardSize(Prefs.number(preferences, Prefs.KEY_KEYBOARD_SIZE, 0));
+
+        long seconds = Prefs.number(preferences, Prefs.KEY_HIDE_CONTROLS, 0);
+
+        layout.setIdleAfter(seconds * 1000, () -> {
+            android.view.accessibility.AccessibilityManager accessibility =
+                    (android.view.accessibility.AccessibilityManager)
+                            getSystemService(ACCESSIBILITY_SERVICE);
+            return !panels.inUse()
+                    && (accessibility == null || !accessibility.isTouchExplorationEnabled());
+        }, this::revealQuickBar);
+    }
+
+    /**
      * Gives the picture the whole window, or gives the furniture back.
      *
      * The bar loses its strip and the keyboard and the lamps go away, whichever
@@ -1983,6 +2021,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         FuseNative.setPaused(paused);
 
         playButton.setVisibility(paused ? View.VISIBLE : View.GONE);
+        if (rzxProgress != null) rzxProgress.setPaused(paused);
     }
 
     // --- joystick -----------------------------------------------------------

@@ -39,4 +39,17 @@
         <item>Keiner — nur das Bild, 256×192</item>
     </string-array>
 
+    <!-- How long the controls over the picture stay without a touch. -->
+    <string-array name="hide_controls_names">
+        <item>Nie</item>
+        <item>Nach 3 Sekunden</item>
+        <item>Nach 5 Sekunden</item>
+        <item>Nach 10 Sekunden</item>
+    </string-array>
+    <!-- How much of the window the drawn keyboard may take. -->
+    <string-array name="keyboard_size_names">
+        <item>Standard</item>
+        <item>Groß</item>
+        <item>Am größten</item>
+    </string-array>
 </resources>

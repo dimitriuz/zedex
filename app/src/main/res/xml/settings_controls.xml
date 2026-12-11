@@ -25,12 +25,24 @@
             android:title="@string/settings_auto_hide"
             android:summary="@string/settings_auto_hide_summary"
             android:defaultValue="true" />
+        <ListPreference
+            android:key="hideControls"
+            android:title="@string/settings_hide_controls"
+            android:entries="@array/hide_controls_names"
+            android:entryValues="@array/hide_controls_values"
+            android:defaultValue="0" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_cat_keyboard">
         <ListPreference
             android:key="keyboardSkin"
             android:title="@string/settings_keyboard_type" />
+        <ListPreference
+            android:key="keyboardSize"
+            android:title="@string/settings_keyboard_size"
+            android:entries="@array/keyboard_size_names"
+            android:entryValues="@array/keyboard_size_values"
+            android:defaultValue="0" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_cat_mouse">

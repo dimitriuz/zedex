@@ -27,6 +27,9 @@
 
 /* Set here, cleared in android_state.c once the list is rebuilt. */
 extern int androidstate_tape_changed;
+extern int androidstate_rzx_changed;
+int androidstate_rzx_playing( void );
+long androidstate_rzx_played( void );
 
 #include "display.h"
 #include "event.h"
@@ -91,14 +94,85 @@ restore_joystick( void )
   periph_update();
 }
 
+/* The Currah uSpeech, which a snapshot unplugs too - and plugs in, since
+   Fuse takes its presence from the snapshot - but which cannot simply be put
+   back afterwards like the three above. It has a ROM, and Fuse loads that ROM
+   in its reset; plugged in without one it pages in nothing. So it is not
+   restored on load, which would mean resetting away the snapshot just loaded,
+   but on the next reset or change of machine, which reset anyway. */
+static int uspeech_wanted;
+
+static void
+restore_uspeech( void )
+{
+  if( !uspeech_wanted || settings_current.uspeech ) return;
+
+  settings_current.uspeech = 1;
+  periph_update();
+}
+
+static void
+set_uspeech( int on )
+{
+  uspeech_wanted = on;
+  if( settings_current.uspeech == on ) return;
+
+  android_log( "uspeech %s", on ? "on" : "off" );
+
+  settings_current.uspeech = on;
+  if( periph_update() ) machine_reset( 1 );
+
+  /* The reset turns it back off when either ROM is missing, having said so
+     through ui_error. The app checks for both files before asking; this is
+     for the ones it could not see. */
+}
+
 /* The DivMMC is unplugged by the same thing for the same reason, and putting
    it back means the firmware as well as the setting - so that lives with the
    rest of the interface, in android_card.c. */
+/* The two 48K sound boxes: the Fuller Box, an AY at ports 0x3f and 0x5f, and
+   the Melodik, an AY where the 128K keeps its own. A snapshot unplugs them like
+   the mouse, and unlike the uSpeech they have no ROM, so they can be put back
+   straight after the load: what a reset would do for them is clear the AY, and
+   the snapshot has only just been loaded into a machine without one. */
+static int fuller_wanted, melodik_wanted;
+
+static void
+restore_sound_boxes( void )
+{
+  int changed = 0;
+
+  if( fuller_wanted && !settings_current.fuller ) {
+    settings_current.fuller = 1; changed = 1;
+  }
+  if( melodik_wanted && !settings_current.melodik ) {
+    settings_current.melodik = 1; changed = 1;
+  }
+  if( changed ) periph_update();
+}
+
+/* Switched by hand, a hard reset as Fuse's own menus do it: the periph says
+   so, and a game already running never looked for the chip. Only when the
+   change reaches this machine - periph_update() answers whether it did, so
+   on a 128K, where neither box can be fitted, nothing resets. */
+static void
+set_sound_box( int *setting, int *wanted, int on, const char *name )
+{
+  *wanted = on;
+  if( *setting == on ) return;
+
+  android_log( "%s %s", name, on ? "on" : "off" );
+
+  *setting = on;
+  if( periph_update() ) machine_reset( 1 );
+}
+
 static void
 restore_peripherals( void )
 {
   restore_mouse();
   restore_joystick();
+  restore_sound_boxes();
   androidcard_restore();
 }
 
@@ -136,6 +210,7 @@ typedef enum command_type {
   COMMAND_CARD_INSERT,			/* text: path to a card image */
   COMMAND_CARD_COMMIT,
   COMMAND_CARD_EJECT,
+  COMMAND_RZX_SEEK,			/* a: the frame to play up to */
 } command_type;
 
 /* Options the Android UI can set. Values are integers; booleans are 0 or 1. */
@@ -168,6 +243,10 @@ enum {
   OPTION_DIVMMC,			/* the interface, not the card */
   OPTION_TURBOSOUND,			/* the second AY, where there can be one */
   OPTION_TURBO,				/* 7MHz, where the machine had it */
+  OPTION_USPEECH,			/* the Currah uSpeech interface */
+  OPTION_USPEECH_VOLUME,		/* 0 - 400: it is quiet */
+  OPTION_FULLER,			/* the Fuller Box's AY, 48K only */
+  OPTION_MELODIK,			/* the Melodik's AY, 48K only */
 };
 
 /* The filters' shape, kept here because the settings arrive one at a time and
@@ -326,6 +405,7 @@ run_select_machine( int index )
   if( index < 0 || index >= machine_count ) return;
 
   android_log( "selecting machine %s", machine_types[ index ]->id );
+  restore_uspeech();
   machine_select( machine_types[ index ]->machine );
 }
 
@@ -368,6 +448,84 @@ restart_sound( void )
 {
   fuse_emulation_pause();
   fuse_emulation_unpause();
+}
+
+/* --- seeking in an RZX recording ---------------------------------------
+
+   Fuse plays one forward and has no way to jump: the recording is a stream of
+   each frame's input, and the machine only gets to frame N by running the N
+   before it. So a seek is run, not jumped. Forwards it plays the frames still
+   to go flat out; backwards it opens the file again - which puts the machine
+   back where the recording began, snapshot and all - and plays forwards from
+   there.
+
+   Flat out is the speed setting at a number so high the timer is never ahead
+   and so never sleeps, which also switches Fuse's sound off for the duration
+   (it has none outside 50% to 300% - see OPTION_SPEED). The setting the person
+   chose is kept and put back when the frame is reached, or when the recording
+   ends or is replaced, whichever comes first.
+
+   A recording with no snapshot of its own starts from whatever the machine
+   was doing, which opening the file again cannot restore: a backwards seek
+   then lands wherever that happens to be. Most have one. */
+static char rzx_path[ 1024 ];
+static long seek_target = -1;
+static int seek_saved_speed;
+
+#define SEEK_SPEED 10000
+
+static void
+end_seek( void )
+{
+  if( seek_target < 0 ) return;
+
+  seek_target = -1;
+  settings_current.emulation_speed = seek_saved_speed;
+  restart_sound();
+  android_log( "seek done" );
+}
+
+static void
+rzx_seek( long target )
+{
+  long played;
+
+  if( !rzx_path[ 0 ] ) return;
+  if( target < 0 ) target = 0;
+
+  played = androidstate_rzx_playing() ? androidstate_rzx_played() : 0;
+
+  if( !androidstate_rzx_playing() || target < played ) {
+    android_log( "seek back: opening %s again", rzx_path );
+    utils_open_file( rzx_path, tape_can_autoload(), NULL );
+    restore_peripherals();
+    androidstate_rzx_changed = 1;
+    played = 0;
+  }
+
+  if( target <= played ) {
+    end_seek();
+    return;
+  }
+
+  android_log( "seek to frame %ld, from %ld", target, played );
+
+  if( seek_target < 0 ) {
+    seek_saved_speed = settings_current.emulation_speed;
+    settings_current.emulation_speed = SEEK_SPEED;
+    restart_sound();
+  }
+  seek_target = target;
+}
+
+/* Once a frame, after the state is published: has it got there? */
+static void
+check_seek( void )
+{
+  if( seek_target < 0 ) return;
+
+  if( !androidstate_rzx_playing() || androidstate_rzx_played() >= seek_target )
+    end_seek();
 }
 
 static void
@@ -437,6 +595,24 @@ run_set_option( int option, int value )
     mouse_wanted = value;
     settings_current.kempston_mouse = value;
     periph_update();
+    break;
+
+  case OPTION_USPEECH:
+    set_uspeech( value );
+    break;
+
+  case OPTION_FULLER:
+    set_sound_box( &settings_current.fuller, &fuller_wanted, value, "fuller" );
+    break;
+
+  case OPTION_MELODIK:
+    set_sound_box( &settings_current.melodik, &melodik_wanted, value,
+                   "melodik" );
+    break;
+
+  case OPTION_USPEECH_VOLUME:
+    settings_current.volume_uspeech = value;
+    restart_sound();
     break;
 
   case OPTION_DIVMMC:
@@ -618,6 +794,7 @@ drain_commands( void )
          than its EPROM - which leaves esxDOS running but unable to reach the
          card. See androidcard_insert(). There is only one Reset in this app's
          menu, and it has to be the one that works. */
+      restore_uspeech();
       machine_reset( settings_current.divmmc_enabled );
       break;
     case COMMAND_NMI:
@@ -630,17 +807,28 @@ drain_commands( void )
          switching machine first if the media needs one we are not running.
          Autoloading is what makes a tape start on its own. */
       android_log( "opening %s", command.text ? command.text : "(null)" );
+      end_seek();
       if( command.text )
         utils_open_file( command.text, tape_can_autoload(), NULL );
+      /* What a seek opens again, if that is what started. */
+      if( command.text && rzx_playback )
+        snprintf( rzx_path, sizeof( rzx_path ), "%s", command.text );
       /* A snapshot among them unplugs the optional peripherals. */
       restore_peripherals();
       /* Whatever it was, it may have been a tape: two different ones can have
          the same number of blocks and both be at the start, so the browser's
          list cannot tell by looking. */
       androidstate_tape_changed = 1;
+      /* Or a recording, freed and replaced by one that may well have been
+         given the same address - which the progress count would read as the
+         old playback carrying on. */
+      androidstate_rzx_changed = 1;
       break;
     case COMMAND_SET_OPTION:
       run_set_option( command.a, command.b );
+      break;
+    case COMMAND_RZX_SEEK:
+      rzx_seek( command.a );
       break;
     case COMMAND_SAVE_SNAPSHOT:
       /* Run between frames on the emulation thread, so the machine is in a
@@ -880,6 +1068,7 @@ androidbridge_pump_commands( void )
   if( pause_wanted ) run_while_paused();
 
   androidstate_publish();
+  check_seek();
 }
 
 
@@ -1538,6 +1727,40 @@ Java_dev_ldlab_zedex_FuseNative_setTurboSound( JNIEnv *env, jclass class,
                                                jboolean on )
 {
   queue_command( COMMAND_SET_OPTION, OPTION_TURBOSOUND, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setUspeech( JNIEnv *env, jclass class,
+                                            jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_USPEECH, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_rzxSeek( JNIEnv *env, jclass class, jint frame )
+{
+  queue_command( COMMAND_RZX_SEEK, frame, 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setFuller( JNIEnv *env, jclass class,
+                                           jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_FULLER, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setMelodik( JNIEnv *env, jclass class,
+                                            jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_MELODIK, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setUspeechVolume( JNIEnv *env, jclass class,
+                                                  jint value )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_USPEECH_VOLUME, value );
 }
 
 JNIEXPORT void JNICALL

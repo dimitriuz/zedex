@@ -388,6 +388,36 @@ public final class Storage {
         "trdos.rom", "gluck.rom",
     };
 
+    /**
+     * The Currah µSpeech's two ROMs: the interface's own, and the SP0256's
+     * allophones. Neither is the app's to ship - Currah's and General
+     * Instrument's, with no statement letting anybody pass them on - so they
+     * come from the user, and Fuse quietly unplugs the interface without them.
+     */
+    private static final String[] USPEECH_ROMS = { "uspeech.rom", "sp0256-al2.rom" };
+
+    /** Which of the µSpeech's ROMs Fuse could not read, in that order. */
+    public static List<String> missingUspeechRoms(Context context) {
+        File directory = romsDirectory(context);
+        List<String> missing = new ArrayList<>();
+
+        for (String rom : USPEECH_ROMS) {
+            // Readable and not empty, rather than merely there: see unpackRoms
+            // on a file left behind by an install that is gone.
+            File file = new File(directory, rom);
+            if (!(file.canRead() && file.length() > 0)) missing.add(rom);
+        }
+        return missing;
+    }
+
+    private static boolean isMachineRom(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        for (String rom : MACHINE_ROMS) {
+            if (rom.equals(lower)) return true;
+        }
+        return false;
+    }
+
     /** Which of those are not in the ROM folder, in Fuse's own order. */
     public static List<String> missingRoms(Context context) {
         File directory = romsDirectory(context);
@@ -492,9 +522,16 @@ public final class Storage {
 
             // Something is in the way. Ours to clear if Android will let us;
             // if it will not, this folder is no use for ROMs.
+            //
+            // Unless it is a peripheral's. A machine ROM in the way is a machine
+            // that cannot boot from here, so the folder has to go; an Interface
+            // 1 ROM in the way is one device short, and moving every ROM
+            // private for it would leave behind whatever else of the user's -
+            // a µSpeech ROM, their own copies - is in this folder and working.
             if (target.exists() && !target.delete()) {
                 Log.w(TAG, "cannot replace " + target);
-                return false;
+                if (isMachineRom(name)) return false;
+                continue;
             }
 
             try (InputStream in = context.getAssets().open(name);

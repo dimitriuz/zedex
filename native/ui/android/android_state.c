@@ -27,6 +27,7 @@
 #include "android_internals.h"
 
 #include "machine.h"
+#include "rzx.h"
 #include "settings.h"
 #include "tape.h"
 #include "ui/uimedia.h"
@@ -49,6 +50,29 @@ static int tape_on_machine;
 static int tape_running;
 static int tape_record_on;		/* Fuse's tape_recording, for the menu */
 static int tape_needs_tzx;		/* a .tap write would drop blocks */
+
+/* How far through an RZX playback the machine is, in frames.
+ *
+ * Fuse keeps no count of its own - libspectrum knows where it is, behind an
+ * opaque struct - but publishing runs from ui_event(), which Fuse calls once
+ * per emulated frame and straight after rzx_frame() has consumed that frame's
+ * input. So counting calls while rzx_playback is set counts frames played, at
+ * any emulation speed. The total is every input block's frame count added up
+ * once, when playback starts. A file that skips frames on its own (Fuse's SPIN
+ * compatibility) makes this approximate, which a bar can afford.
+ *
+ * A playback starting is told apart by the file changing under it, or by the
+ * bridge saying it opened something: Fuse can start a second recording without
+ * the flag ever going down between them, and the new one may be allocated
+ * where the old one was freed. */
+static libspectrum_rzx *rzx_counted;
+static long rzx_frames_played;
+static long rzx_frames_total;
+static int rzx_playing;			/* 0: nothing playing */
+static long rzx_frame_rate_milli;	/* frames a second, times 1000 */
+
+/* Set by the bridge when it opens a file, which may be a new recording. */
+int androidstate_rzx_changed;
 
 /* The tape's blocks, for the browser.
  *
@@ -216,6 +240,61 @@ static int drive_list_count;
 static int card_interface;
 static char card_file[ 96 ];
 
+static void
+publish_rzx_progress( void )
+{
+  if( !rzx_playback || !rzx ) {
+    androidstate_rzx_changed = 0;
+    rzx_counted = NULL;
+    rzx_playing = 0;
+    return;
+  }
+
+  rzx_playing = 1;
+
+  /* An RZX frame is one interrupt, so its length is the machine's: 50.08 a
+     second on a 48K, a little different on the others. Asked every frame
+     because it is a divide and a machine change can alter it. */
+  if( machine_current && machine_current->timings.tstates_per_frame ) {
+    rzx_frame_rate_milli =
+      (long)( machine_current->timings.processor_speed * 1000UL /
+              machine_current->timings.tstates_per_frame );
+  }
+
+  if( rzx != rzx_counted || androidstate_rzx_changed ) {
+    libspectrum_rzx_iterator it;
+
+    androidstate_rzx_changed = 0;
+    rzx_counted = rzx;
+    rzx_frames_played = 0;
+    rzx_frames_total = 0;
+
+    for( it = libspectrum_rzx_iterator_begin( rzx ); it;
+         it = libspectrum_rzx_iterator_next( it ) ) {
+      if( libspectrum_rzx_iterator_get_type( it ) ==
+          LIBSPECTRUM_RZX_INPUT_BLOCK )
+        rzx_frames_total += libspectrum_rzx_iterator_get_frames( it );
+    }
+  } else {
+    rzx_frames_played++;
+  }
+
+  if( rzx_frames_played > rzx_frames_total ) rzx_frames_played = rzx_frames_total;
+}
+
+/* For the bridge, on the emulation thread, which is where both are written. */
+int
+androidstate_rzx_playing( void )
+{
+  return rzx_playing;
+}
+
+long
+androidstate_rzx_played( void )
+{
+  return rzx_frames_played;
+}
+
 /* Copies everything the UI thread may read. Called once a frame from the
    pump, on the emulation thread. */
 void
@@ -242,6 +321,7 @@ androidstate_publish( void )
   tape_on_machine = tape_present();
   tape_running = tape_is_playing();
   tape_record_on = tape_recording;
+  publish_rzx_progress();
   publish_tape_needs_tzx();
   publish_tape_blocks();
 
@@ -597,6 +677,30 @@ Java_dev_ldlab_zedex_FuseNative_canTurbo( JNIEnv *env, jclass class )
   pthread_mutex_unlock( &machine_mutex );
 
   return can;
+}
+
+/* Where an RZX playback has got: { frames played, frames in all, frames a
+   second times 1000 }, or null when none is playing. From the once-a-frame
+   snapshot; see rzx_frames_played. */
+JNIEXPORT jintArray JNICALL
+Java_dev_ldlab_zedex_FuseNative_rzxFrames( JNIEnv *env, jclass class )
+{
+  jint values[ 3 ];
+  int playing;
+  jintArray array;
+
+  pthread_mutex_lock( &machine_mutex );
+  playing = rzx_playing;
+  values[ 0 ] = (jint)rzx_frames_played;
+  values[ 1 ] = (jint)rzx_frames_total;
+  values[ 2 ] = (jint)rzx_frame_rate_milli;
+  pthread_mutex_unlock( &machine_mutex );
+
+  if( !playing ) return NULL;
+
+  array = (*env)->NewIntArray( env, 3 );
+  if( array ) (*env)->SetIntArrayRegion( env, array, 0, 3, values );
+  return array;
 }
 
 JNIEXPORT jint JNICALL

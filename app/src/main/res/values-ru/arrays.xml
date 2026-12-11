@@ -43,4 +43,17 @@
         <item>Нет — только картинка, 256×192</item>
     </string-array>
 
+    <!-- How long the controls over the picture stay without a touch. -->
+    <string-array name="hide_controls_names">
+        <item>Никогда</item>
+        <item>Через 3 секунды</item>
+        <item>Через 5 секунд</item>
+        <item>Через 10 секунд</item>
+    </string-array>
+    <!-- How much of the window the drawn keyboard may take. -->
+    <string-array name="keyboard_size_names">
+        <item>Обычный</item>
+        <item>Крупный</item>
+        <item>Самый крупный</item>
+    </string-array>
 </resources>

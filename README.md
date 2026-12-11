@@ -106,6 +106,8 @@ the window, mid-game.
 
 The on-screen joystick is a thumb pad, fire and three key buttons in an arc, put
 where the picture leaves room and laid over it, translucent, when it does not.
+*Settings › Display › Hide controls when idle* fades it after a few seconds
+untouched, for watching a recording; a tap brings it back.
 
 Four keyboards, drawn rather than photographed, so they stay sharp at any size:
 the rubber 48K and the 128K plate, each also slim with the BASIC left off. Every
@@ -113,6 +115,8 @@ key carries its keyword, symbol-shift character, colour and extended-mode token,
 in the colours the machine printed them in. Two fingers give a shifted key; hold
 a shift for 400ms and it latches until tapped again. Your own input method is
 there too as a fifth choice.
+*Settings › Controls › Keyboard size* makes the keys bigger: Large takes the
+full width, Largest also stretches them to fill the room under the picture.
 
 <a href="docs/screenshots/keyboard-48k.jpg"><img src="docs/screenshots/keyboard-48k.jpg" width="400" alt="The rubber 48K, every legend in its own colour"></a>
 <a href="docs/screenshots/keyboard-128k.jpg"><img src="docs/screenshots/keyboard-128k.jpg" width="400" alt="The 128K plate"></a>
@@ -158,6 +162,8 @@ Screenshots as PNG, and recording to GIF or MP4. All three go to
 - Beta 128 and TR-DOS, drives A:–D:, on the Pentagons and the Scorpion
 - The +3 floppy, drives A: and B:
 - DivMMC and a memory card, on any machine
+- Fuller Box and Melodik — an AY chip for the 48K
+- Currah µSpeech, with a volume that goes past 100% — bring its two ROMs
 - Timex SCLD video and its hi-res modes
 - A tape deck that reads, writes and records — for games that save their own way
 - Kempston mouse
@@ -171,12 +177,17 @@ file identifies itself, and the machine switches when the media needs one — a
 `.dsk` brings up a +3, a `.trd` a Beta-equipped machine.
 
 - Opens files handed over by other apps
+- A strip over the foot of the picture shows an RZX recording's time and a pause
+  button; tap or drag along its bar to jump — forwards runs the frames in
+  between, backwards starts the recording again, a few seconds either way
 - Fast tape loading: off, safe (ROM loaders), or turbo (custom loaders too)
 - Writes tapes and disks out, or back over the file they came from
-- Recent files: the last ten
+- Recent files: the last ten; Settings › Library › Clear the recent files list empties it
 - A demo tape in your tapes folder — the first run says where
-- The machine ROMs are put there for you, and kept in the app's own storage
-  instead if that folder ever cannot hold them — nothing to do either way
+- The machine ROMs and Interface 1's are put there for you, and kept in the
+  app's own storage instead if that folder ever cannot hold them
+- *Settings › Machine › Import ROMs…* brings in your own — they replace the
+  app's copy of the same name
 
 <a href="docs/screenshots/settings-tape.jpg"><img src="docs/screenshots/settings-tape.jpg" width="400" alt="Tape settings"></a>
 
@@ -256,7 +267,8 @@ was afterwards, mid-level and mid-jump.
 
 A page per game holds every picture there is for it — cover, loading screen,
 in-game shot, the cassette or disk itself, a map — plus the video and the
-manual. Manuals come as a PDF or as somebody's typed-up transcription, and the
+manual. *Settings › Library › Picture order in the details* says which come
+first; the rows themselves stay covers. Manuals come as a PDF or as somebody's typed-up transcription, and the
 transcriptions open in the app, monospaced and never re-wrapped, because that
 is the only way the ASCII tables in them survive.
 

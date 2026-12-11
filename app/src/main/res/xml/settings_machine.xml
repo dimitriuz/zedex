@@ -22,6 +22,12 @@
             android:title="@string/settings_firmware"
             android:persistent="false" />
 
+        <Preference
+            android:key="importRoms"
+            android:title="@string/settings_import_roms"
+            android:summary="@string/settings_import_roms_summary"
+            android:persistent="false" />
+
         <SwitchPreference
             android:key="turbo"
             android:title="@string/settings_turbo"

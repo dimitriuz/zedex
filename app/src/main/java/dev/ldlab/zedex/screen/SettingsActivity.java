@@ -24,6 +24,7 @@ import dev.ldlab.zedex.library.meta.Meta;
 import dev.ldlab.zedex.library.meta.Metadata;
 import dev.ldlab.zedex.storage.AllFiles;
 import dev.ldlab.zedex.storage.Prefs;
+import dev.ldlab.zedex.storage.RomImport;
 import dev.ldlab.zedex.storage.Storage;
 
 // The settings schema moved to storage.Prefs; these are used bare
@@ -50,6 +51,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
+import androidx.preference.TwoStatePreference;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -217,6 +219,10 @@ public class SettingsActivity extends AppCompatActivity
     private static final int REQUEST_ESDE_TREE = 5;
     private static final int REQUEST_ESDE_MEDIA_TREE = 6;
     private static final int REQUEST_ESDE_FOLDER = 7;
+    private static final int REQUEST_ROMS = 8;
+
+    /** The Machine tab's row for bringing in ROMs of one's own. */
+    private static final String KEY_IMPORT_ROMS = "importRoms";
 
     /** One tab: what it is called, what it looks like, and what is on it. */
     private static final class Tab {
@@ -623,6 +629,36 @@ public class SettingsActivity extends AppCompatActivity
                 });
             }
 
+            Preference importRoms = findPreference(KEY_IMPORT_ROMS);
+            if (importRoms != null) {
+                importRoms.setOnPreferenceClickListener(preference -> {
+                    pickRoms(false);
+                    return true;
+                });
+            }
+
+            // Refused rather than stored and left to fail: Fuse unplugs the
+            // interface again in its reset when a ROM is missing, so a switch
+            // that said on would be a switch that lied - and the reset would
+            // have taken the game with it for nothing.
+            Preference uspeech = findPreference(KEY_USPEECH);
+            if (uspeech != null) {
+                uspeech.setOnPreferenceChangeListener((preference, value) -> {
+                    if (!Boolean.TRUE.equals(value)) return true;
+
+                    // A reversed SP0256 image already in the folder would pass
+                    // the check below and then roar; turn it round first. Two
+                    // 2K files, so the UI thread can afford it.
+                    RomImport.settleAll(Storage.romsDirectory(getActivity()));
+
+                    List<String> missing = Storage.missingUspeechRoms(getActivity());
+                    if (missing.isEmpty()) return true;
+
+                    askForUspeechRoms(missing);
+                    return false;
+                });
+            }
+
             // The Library tab. "esde" above is the App tab's row that adds
             // Zedex to ES-DE's own list of emulators; this one instead reads
             // ES-DE's list of games back - two different rows, both named
@@ -658,6 +694,96 @@ public class SettingsActivity extends AppCompatActivity
                     return true;
                 });
             }
+        }
+
+        /**
+         * Whether the ROMs being picked were asked for by the µSpeech switch,
+         * which then turns itself on once they are all there.
+         */
+        private boolean uspeechAfterImport;
+
+        /** Says which of the µSpeech's ROMs are missing and offers to bring them. */
+        private void askForUspeechRoms(List<String> missing) {
+            Activity activity = getActivity();
+            if (activity == null) return;
+
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.uspeech_roms_title)
+                    .setMessage(getString(R.string.uspeech_roms_message,
+                                          String.join(", ", missing)))
+                    .setPositiveButton(R.string.settings_import_roms,
+                                       (dialog, which) -> pickRoms(true))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        /**
+         * Any number of ROMs, or zips of them, copied into the ROM folder - see
+         * {@link RomImport}. Not only for when one is missing: a ROM of one's
+         * own replaces the app's copy of the same name, and that is the only
+         * way to put one there on a build without All files access.
+         */
+        private void pickRoms(boolean forUspeech) {
+            uspeechAfterImport = forUspeech;
+
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+            try {
+                startActivityForResult(intent, REQUEST_ROMS);
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(getActivity(), R.string.open_failed,
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+
+        private void useRoms(Intent data) {
+            List<Uri> sources = new ArrayList<>();
+
+            if (data.getClipData() != null) {
+                for (int i = 0; i < data.getClipData().getItemCount(); i++) {
+                    sources.add(data.getClipData().getItemAt(i).getUri());
+                }
+            } else if (data.getData() != null) {
+                sources.add(data.getData());
+            }
+
+            if (sources.isEmpty()) return;
+
+            Activity activity = getActivity();
+            if (activity == null) return;
+
+            Context context = activity.getApplicationContext();
+            boolean forUspeech = uspeechAfterImport;
+
+            Work.alone("roms-import", () -> {
+                int copied = RomImport.copy(context, sources);
+                List<String> missing = Storage.missingUspeechRoms(context);
+
+                activity.runOnUiThread(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
+
+                    Toast.makeText(activity, activity.getResources().getQuantityString(
+                            R.plurals.roms_imported, copied, copied),
+                            Toast.LENGTH_SHORT).show();
+
+                    if (!forUspeech || !isAdded()) return;
+
+                    if (!missing.isEmpty()) {
+                        askForUspeechRoms(missing);
+                        return;
+                    }
+
+                    // Written through the preference, so onSharedPreferenceChanged
+                    // pushes it into Fuse like any other switch.
+                    Preference uspeech = findPreference(KEY_USPEECH);
+                    if (uspeech instanceof TwoStatePreference) {
+                        ((TwoStatePreference) uspeech).setChecked(true);
+                    }
+                });
+            });
         }
 
         /**
@@ -1271,6 +1397,13 @@ public class SettingsActivity extends AppCompatActivity
         public void onActivityResult(int request, int result, Intent data) {
             super.onActivityResult(request, result, data);
 
+            // Several files come back as ClipData with no getData() at all, so
+            // this is answered before the check below throws them away.
+            if (request == REQUEST_ROMS) {
+                if (result == Activity.RESULT_OK && data != null) useRoms(data);
+                return;
+            }
+
             if (result != Activity.RESULT_OK || data == null || data.getData() == null) {
                 return;
             }
@@ -1395,7 +1528,13 @@ public class SettingsActivity extends AppCompatActivity
 
                 skins.setEntries(names);
                 skins.setEntryValues(values);
-                if (skins.getValue() == null) skins.setValue(all[0].value);
+                // What the keyboard already shows when nothing has been chosen,
+                // and not the first in the list: this writes the preference, so
+                // the first one - the 48K rubber - silently replaced the 128K
+                // slim that was on screen, just by opening this tab.
+                if (skins.getValue() == null) {
+                    skins.setValue(SpectrumKeyboardView.Skin.of(null).value);
+                }
             }
 
             // The same, for the video signal: the list used to be two arrays
@@ -2062,6 +2201,42 @@ public class SettingsActivity extends AppCompatActivity
                 });
             }
 
+            Preference clearRecents = findPreference("clearRecents");
+            if (clearRecents != null) {
+                clearRecents.setOnPreferenceClickListener(preference -> {
+                    dev.ldlab.zedex.storage.Recents.clear(
+                            getActivity().getContentResolver(),
+                            getPreferenceManager().getSharedPreferences());
+                    Toast.makeText(getActivity(), R.string.settings_clear_recents_done,
+                                   Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
+
+            // The order a game's details show its pictures in. Arrows, like
+            // the scraper order above, and for the same reasons.
+            Preference pictureOrder = findPreference(Prefs.KEY_LIBRARY_PICTURE_ORDER);
+            if (pictureOrder != null) {
+                android.content.SharedPreferences preferences =
+                        getPreferenceManager().getSharedPreferences();
+                java.util.List<String> order = dev.ldlab.zedex.library.meta.Artwork
+                        .galleryOrder(preferences.getString(
+                                Prefs.KEY_LIBRARY_PICTURE_ORDER, ""));
+
+                java.util.List<String> labels = new java.util.ArrayList<>();
+                for (String folder : order) labels.add(PictureOrder.label(getActivity(), folder));
+                pictureOrder.setSummary(String.join(" › ", labels));
+
+                pictureOrder.setOnPreferenceClickListener(preference -> {
+                    PictureOrder.show(getActivity(), order, chosen -> {
+                        preferences.edit().putString(Prefs.KEY_LIBRARY_PICTURE_ORDER,
+                                                     String.join(",", chosen)).apply();
+                        updateSummaries();
+                    });
+                    return true;
+                });
+            }
+
             Preference scrapeMedia = findPreference(Prefs.KEY_SCRAPE_MEDIA);
             if (scrapeMedia != null) {
                 int chosen = Scrapers.wanted(getActivity()).requests();
@@ -2208,7 +2383,9 @@ public class SettingsActivity extends AppCompatActivity
                                              KEY_FILTER_NOISE,
                                              KEY_AY_VOLUME, KEY_BEEPER_VOLUME,
                                              KEY_KEYBOARD_SKIN,
-                                             KEY_MOUSE_SENSITIVITY }) {
+                                             KEY_MOUSE_SENSITIVITY,
+                                             KEY_HIDE_CONTROLS,
+                                             KEY_KEYBOARD_SIZE }) {
                 Preference preference = findPreference(key);
                 if (preference instanceof ListPreference) {
                     CharSequence entry = ((ListPreference) preference).getEntry();

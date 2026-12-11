@@ -439,6 +439,18 @@
     <string name="settings_ay_stereo">Separazione stereo dell\'AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Un secondo chip AY. Sei canali invece di tre, su un Pentagon o uno Scorpion; le altre macchine non hanno il TurboSound e lo ignorano.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Un chip AY per il 48K, sulle porte proprie di Fuller. Solo 48K; cambiarlo resetta la macchina.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Un chip AY per il 48K, dove il 128K ha il suo: suona quasi tutta la musica 128K. Solo 48K; cambiarlo resetta la macchina.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Il sintetizzatore vocale con cui parlano alcuni giochi. Attivarlo o disattivarlo reimposta la macchina.</string>
+    <string name="settings_volume_uspeech">Volume del µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Oltre 100 si amplifica: il chip parla piano</string>
+    <string name="settings_import_roms">Importa ROM\u2026</string>
+    <string name="settings_import_roms_summary">Per un\'interfaccia, o le tue copie — sostituiscono quelle dell\'app con lo stesso nome</string>
+    <string name="uspeech_roms_title">Il µSpeech ha bisogno delle sue ROM</string>
+    <string name="uspeech_roms_message">Manca: %1$s. Zedex non può distribuire le ROM del µSpeech: importale da dove le tieni e il µSpeech si attiva.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Il doppio del processore, su un Pentagon o uno Scorpion. Lo schermo resta a 50 Hz e la musica mantiene il suo tempo; il gioco fa semplicemente il doppio del lavoro fra un fotogramma e l\'altro. Le altre macchine lo ignorano.</string>
     <string name="quick_turbo_on">Turbo: attivo — 7 MHz</string>
@@ -604,6 +616,11 @@
     <string name="settings_library_names">Mostra i nomi scrapati</string>
     <string name="settings_library_names_summary">Mostra nell\'elenco il nome che ES-DE ha scrapato, e mantiene il nome del file nel pannello dei dettagli</string>
     <string name="settings_group_library_media">Media</string>
+    <string name="settings_library_picture_order">Ordine delle immagini nei dettagli</string>
+    <string name="settings_clear_recents">Svuota l\'elenco dei file recenti</string>
+    <string name="settings_clear_recents_summary">Svuota «Apri recente» nel menu ☰. I file non vengono toccati.</string>
+    <string name="settings_clear_recents_done">Elenco svuotato</string>
+    <string name="library_picture_first_cover">Copertina</string>
     <string name="settings_library_video_autoplay">Riproduzione automatica del video</string>
     <string name="settings_library_video_autoplay_summary">Passa automaticamente al video scrapato pochi secondi dopo aver selezionato un gioco. Disattivato, resta comunque raggiungibile scorrendo.</string>
 
@@ -705,6 +722,8 @@
     <string name="gallery_video">Video %1$d di %2$d</string>
     <string name="settings_keep_bar">Mantieni la barra rapida sullo schermo</string>
     <string name="settings_keep_bar_summary">Altrimenti svanisce dopo tre secondi. Sempre attiva con screen reader.</string>
+    <string name="settings_keyboard_size">Dimensione della tastiera</string>
+    <string name="settings_hide_controls">Nascondi i comandi se inattivi</string>
     <string name="video_rgb">RGB — diretto dalla macchina</string>
     <string name="video_composite">Composite — il colore sbava di lato</string>
     <string name="video_rf">RF — dalla presa d\'antenna</string>

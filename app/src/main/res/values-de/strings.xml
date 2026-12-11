@@ -439,6 +439,18 @@
     <string name="settings_ay_stereo">AY-Stereotrennung</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Ein zweiter AY-Chip. Sechs Kanäle statt drei, auf einem Pentagon oder Scorpion; andere Maschinen haben kein TurboSound und ignorieren es.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Ein AY-Chip für den 48K, an Fullers eigenen Ports. Nur 48K; Umschalten setzt die Maschine zurück.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Ein AY-Chip für den 48K, dort, wo der 128K seinen hat — die meiste 128K-Musik spielt. Nur 48K; Umschalten setzt die Maschine zurück.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Der Sprachsynthesizer, durch den manche Spiele sprechen. Ein- oder Ausschalten setzt die Maschine zurück.</string>
+    <string name="settings_volume_uspeech">µSpeech-Lautstärke</string>
+    <string name="settings_volume_uspeech_summary">Über 100 ist eine Verstärkung: Der Chip spricht leise</string>
+    <string name="settings_import_roms">ROMs importieren\u2026</string>
+    <string name="settings_import_roms_summary">Für ein Interface oder eigene Kopien — sie ersetzen gleichnamige ROMs der App</string>
+    <string name="uspeech_roms_title">µSpeech braucht seine ROMs</string>
+    <string name="uspeech_roms_message">Fehlt: %1$s. Zedex darf die ROMs des µSpeech nicht mitliefern — importieren Sie sie von dort, wo Sie sie aufbewahren, und µSpeech wird eingeschaltet.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Doppelter Prozessortakt, auf einem Pentagon oder Scorpion. Das Bild läuft weiter mit 50 Hz und die Musik behält ihr Tempo; das Spiel schafft zwischen zwei Bildern einfach doppelt so viel. Andere Maschinen ignorieren es.</string>
     <string name="quick_turbo_on">Turbo: an — 7 MHz</string>
@@ -604,6 +616,11 @@
     <string name="settings_library_names">Gescrapte Namen anzeigen</string>
     <string name="settings_library_names_summary">Zeigt den von ES-DE gescrapten Namen in der Liste und behält den Dateinamen in der Detailansicht</string>
     <string name="settings_group_library_media">Medien</string>
+    <string name="settings_library_picture_order">Reihenfolge der Bilder in den Details</string>
+    <string name="settings_clear_recents">Liste der zuletzt geöffneten Dateien leeren</string>
+    <string name="settings_clear_recents_summary">Leert „Zuletzt geöffnet“ im ☰-Menü. Die Dateien selbst bleiben unberührt.</string>
+    <string name="settings_clear_recents_done">Liste geleert</string>
+    <string name="library_picture_first_cover">Cover</string>
     <string name="settings_library_video_autoplay">Video automatisch abspielen</string>
     <string name="settings_library_video_autoplay_summary">Wechselt einige Sekunden nach der Auswahl eines Spiels automatisch zum gescrapten Video. Ausgeschaltet lässt es sich weiterhin per Wischen erreichen.</string>
 
@@ -705,6 +722,8 @@
     <string name="gallery_video">Video %1$d von %2$d</string>
     <string name="settings_keep_bar">Schnellleiste eingeblendet lassen</string>
     <string name="settings_keep_bar_summary">Sonst blendet sie nach drei Sekunden aus. Mit Screenreader immer an.</string>
+    <string name="settings_keyboard_size">Tastaturgröße</string>
+    <string name="settings_hide_controls">Steuerung bei Untätigkeit ausblenden</string>
     <string name="video_rgb">RGB — direkt aus der Maschine</string>
     <string name="video_composite">Composite — Farbe läuft seitlich aus</string>
     <string name="video_rf">RF — über die Antennenbuchse</string>

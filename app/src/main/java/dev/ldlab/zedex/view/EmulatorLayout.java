@@ -57,6 +57,55 @@ public final class EmulatorLayout extends ViewGroup {
      */
     private static final float PORTRAIT_BELOW = 0.5f;
 
+    /**
+     * The keyboard size setting: 0 standard, 1 large, 2 largest. The area the
+     * keyboard may have never grows - the caps above stay - so the picture
+     * never gets less than it does today; what changes is how much of that
+     * area the keys are allowed to fill.
+     *
+     * Standard is the old rule, a share of the width sideways. Large drops the
+     * share: the keyboard keeps its shape and grows until it meets the full
+     * width or the height cap, whichever comes first. Largest fills that whole
+     * area, the keys stretched to it.
+     *
+     * Measured why each is needed, on a 1240x1080 handheld sideways with the
+     * slim 128K plate: standard gave 769x170, in the middle of the strip; the
+     * full width alone gives 1240x275, still a quarter of the height, because
+     * the slim plate is four and a half times wider than tall; only stretching
+     * reaches the cap. Upright the keyboard is the width of the window already
+     * and stretching is the only way its keys get bigger at all.
+     */
+    private int keyboardSize;
+
+    /** Sideways width share, per size; the first is {@link #LANDSCAPE_WIDE}. */
+    private static final float[] WIDE_AT = { LANDSCAPE_WIDE, 1f, 1f };
+
+    /**
+     * How far the keys may leave their own shape to fill the area, per size,
+     * as the larger scale over the smaller; see SpectrumKeyboardView.setStretch.
+     * Also how much taller than that shape the box may be asked for. 1.7 is
+     * enough for the slim plate to reach the height cap sideways (it needs
+     * 1.65) and short of where the legends stop reading as letters.
+     */
+    private static final float[] STRETCH_AT = { 1f, 1f, 1.7f };
+
+    /**
+     * Sideways, the share of the window the overlay keyboard may take at the
+     * larger sizes, ignoring the pad and fire: held clear of them it is only
+     * as wide as the gap between, which is the same width whatever size is
+     * asked for - Large came out identical to Standard on a tablet. Covering
+     * them while the keys are up is the price; they are back when it goes.
+     */
+    private static final float[] OVERLAY_WIDE_AT = { 0f, 0.9f, 1f };
+
+    public void setKeyboardSize(int size) {
+        size = Math.max(0, Math.min(2, size));
+        if (size == keyboardSize) return;
+
+        keyboardSize = size;
+        requestLayout();
+    }
+
     /** Rather less, because this one is over the middle of a game. */
     private static final float FLOATING_ALPHA = 0.55f;
 
@@ -127,6 +176,7 @@ public final class EmulatorLayout extends ViewGroup {
     private final Rect fireBox = new Rect();
     private final Rect lightsBox = new Rect();
     private final Rect playBox = new Rect();
+    private final Rect progressBox = new Rect();
 
     /** The three key buttons in the arc beside fire, in profile order. */
     private final Rect[] keyBoxes = { new Rect(), new Rect(), new Rect() };
@@ -148,6 +198,7 @@ public final class EmulatorLayout extends ViewGroup {
     private final Rect picture = new Rect();
 
     private View screen;
+    private RzxProgress progress;
     private View panel;
     private QuickBar menu;
     private View drawer;
@@ -308,6 +359,8 @@ public final class EmulatorLayout extends ViewGroup {
         public View overlayClose;
         public ActivityLights lights;
         public View play;
+        /** Optional: a layout without one simply has no RZX bar. */
+        public RzxProgress progress;
         public View panel;
         public QuickBar bar;
         public View drawer;
@@ -339,6 +392,7 @@ public final class EmulatorLayout extends ViewGroup {
         this.lights = lights;
         this.play = play;
         this.panel = panel;
+        this.progress = children.progress;
         this.menu = children.bar;
         this.drawer = children.drawer;
 
@@ -347,6 +401,7 @@ public final class EmulatorLayout extends ViewGroup {
         // joystick, which sits over the picture when it has to.
         List<View> all = new ArrayList<>();
         all.add(screen);
+        if (progress != null) all.add(progress);
         all.add(keyboard);
         all.add(system);
         all.add(pad);
@@ -690,7 +745,7 @@ public final class EmulatorLayout extends ViewGroup {
         if (overlayShown) {
             // The same share of the width the keyboard below the picture takes,
             // centred like it - so the keys come out the size they would there.
-            int across = landscapeNow ? Math.round(width * LANDSCAPE_WIDE) : width;
+            int across = landscapeNow ? Math.round(width * WIDE_AT[keyboardSize]) : width;
             int left = (width - across) / 2;
             int right = left + across;
 
@@ -708,12 +763,17 @@ public final class EmulatorLayout extends ViewGroup {
              * size. There is room between the controls; there was never room
              * beneath them.
              */
-            if (landscapeNow) {
+            if (landscapeNow && keyboardSize > 0) {
+                int span = Math.round(width * OVERLAY_WIDE_AT[keyboardSize]);
+                left = (width - span) / 2;
+                right = left + span;
+            } else if (landscapeNow) {
                 left = Math.max(left, besideOnTheLeft(width) + gap);
                 right = Math.min(right, besideOnTheRight(width) - gap);
             }
 
-            int tall = Math.min(Math.round((right - left) / overlay.aspect()),
+            int tall = Math.min(Math.round((right - left) / overlay.aspect()
+                                           * STRETCH_AT[keyboardSize]),
                                 Math.round(height * OVERLAY_TALL));
 
             // Upright the controls are under the picture, squarely in the way,
@@ -733,7 +793,7 @@ public final class EmulatorLayout extends ViewGroup {
 
             // Alpha is a draw property, so this is safe here - the same reason
             // the floating joystick sets its own during a measure.
-            overlay.setAlpha(landscapeNow ? OVERLAY_ALPHA : 1f);
+            overlay.setAlpha(restingAlpha(overlay) * idleFactor);
         }
 
         // Above the pad, or in the corner the pad would have been in. Worked
@@ -1073,8 +1133,8 @@ public final class EmulatorLayout extends ViewGroup {
             // it is only as wide as it is allowed, and the height it asks for
             // follows from that: a box of exactly that height leaves the view's
             // own fitting to centre the picture in it.
-            int across = landscape ? Math.round(width * LANDSCAPE_WIDE) : width;
-            int natural = Math.round(across / aspect);
+            int across = landscape ? Math.round(width * WIDE_AT[keyboardSize]) : width;
+            int natural = Math.round(across / aspect * STRETCH_AT[keyboardSize]);
             float cap = landscape ? LANDSCAPE_BELOW : PORTRAIT_BELOW;
             int keyboardHeight = Math.min(natural, Math.round(height * cap));
             int room = height - keyboardHeight - top;
@@ -1098,6 +1158,13 @@ public final class EmulatorLayout extends ViewGroup {
             screenBox.set(0, top, width, top + Math.max(0, screenHeight));
             keyboardBox.set(0, height - keyboardHeight, width, height);
 
+            // A box the full width with keys allowed to stretch would stretch
+            // them past the share they were given; held to it instead, centred.
+            if (landscape && keyboardSize > 0) {
+                keyboardBox.left = (width - across) / 2;
+                keyboardBox.right = keyboardBox.left + across;
+            }
+
             // Room to miss into around the keys that are hardest to hit.
             if (!landscape) {
                 int pad = Math.round(KEYBOARD_PAD
@@ -1118,9 +1185,32 @@ public final class EmulatorLayout extends ViewGroup {
             post(this::applyOverlayVisibility);
         }
 
+        // The keys stretch only here: on a second screen the box is the
+        // panel's, far taller than any keyboard, and stays letterboxed.
+        float stretch = lent ? 1f : STRETCH_AT[keyboardSize];
+        if (keyboard != null) keyboard.setStretch(stretch);
+        if (overlay != null) overlay.setStretch(stretch);
+
         measurePicture(landscape);
-        placePlay();
         placeLights();
+
+        // Upright the lamps go under the picture, in the band above the
+        // keyboard - and a screen nearly as wide as it is tall has no band:
+        // on a 1080x1240 handheld the strip sat across the keyboard's top row.
+        // The picture gives the lamps their height back instead.
+        if (!landscape && keys && lampsTakeRoom()) {
+            int gap = Math.round(BAR_GAP * getResources().getDisplayMetrics().density);
+            int over = lightsBox.bottom + gap - keyboardBox.top;
+
+            if (over > 0) {
+                screenBox.bottom = Math.max(screenBox.top, screenBox.bottom - over);
+                measurePicture(landscape);
+                placeLights();
+            }
+        }
+
+        placePlay();
+        placeProgress();
         placeJoystick(width, height);
         placeKeyButtons();
         placeOverlay(width, height);
@@ -1137,7 +1227,13 @@ public final class EmulatorLayout extends ViewGroup {
         // three key buttons stayed at full strength beside a fire button at
         // half, which read as a heavier ring rather than as a brighter one. The
         // overlay's buttons go with them, sitting where the pad does.
-        float alpha = joystickFloating ? FLOATING_ALPHA : 1f;
+        // Times how far they have faded for want of a touch. One number owns
+        // that, so this pass and the fade agree: when the fade was an animator
+        // on the same property, a layout pass in the middle of it set the
+        // alpha straight and the animator then carried on from its own start,
+        // and the controls blinked as they came back.
+        float alpha = (joystickFloating ? FLOATING_ALPHA : 1f) * idleFactor;
+        if (progress != null) progress.setRowAlpha(idleFactor);
 
         // The palette goes with the alpha, and for the same reason: floating
         // means the picture is what is behind the control, and the translucent
@@ -1232,6 +1328,20 @@ public final class EmulatorLayout extends ViewGroup {
         playBox.set(picture.centerX() - size / 2, picture.centerY() - size / 2,
                     picture.centerX() - size / 2 + size,
                     picture.centerY() - size / 2 + size);
+    }
+
+    /**
+     * The RZX bar runs along the foot of the picture, inside it: under it in
+     * portrait is where the lamps and the controls go, and a bar about the
+     * recording belongs on the recording.
+     */
+    private void placeProgress() {
+        progressBox.setEmpty();
+        if (!here(progress) || picture.isEmpty()) return;
+
+        int tall = RzxProgress.height(getContext());
+        progressBox.set(picture.left, picture.bottom - tall,
+                        picture.right, picture.bottom);
     }
 
     /**
@@ -1557,6 +1667,179 @@ public final class EmulatorLayout extends ViewGroup {
                 centreX - size / 2 + size, centreY - size / 2 + size);
     }
 
+    // --- the controls making way when nobody is touching them --------------
+
+    /** How long the faded controls take to go and to come back. */
+    private static final long IDLE_FADE_MS = 300;
+
+    /** How long after the last finger lifts the controls fade; 0 is never. */
+    private long idleAfterMs;
+
+    /** Whether they are faded out now. */
+    private boolean idle;
+
+    /**
+     * Set from the touch that woke them to its last finger lifting: that
+     * gesture was spent bringing the controls back and goes no further.
+     */
+    private boolean swallowing;
+
+    /** Asked each time, because a screen reader can come on at any moment. */
+    private java.util.function.BooleanSupplier mayIdle = () -> true;
+
+    /** Told when a touch brings them back, so the quick bar comes too. */
+    private Runnable onWake;
+
+    private final Runnable goIdle = this::goIdle;
+
+    /**
+     * Fades the controls that lie over the picture - the joystick, its key
+     * buttons and the keyboard that opens over the picture - after this long
+     * without a finger on the screen, and brings them back on the next touch.
+     * For watching rather than playing: an RZX, a demo. While somebody plays,
+     * every press restarts the clock, so they never go from under a finger.
+     *
+     * Faded, not gone: GONE would move nothing (none of them takes room from
+     * the picture) but would make a press on the empty place fall through to
+     * the picture, and the one thing a touch there must do is bring them back
+     * without also firing or moving. See {@link #dispatchTouchEvent}.
+     */
+    public void setIdleAfter(long ms, java.util.function.BooleanSupplier mayIdle,
+                             Runnable onWake) {
+        idleAfterMs = ms;
+        this.mayIdle = mayIdle;
+        this.onWake = onWake;
+
+        removeCallbacks(goIdle);
+        if (ms <= 0) {
+            if (idle) wake(false);
+            return;
+        }
+        if (!idle) postDelayed(goIdle, ms);
+    }
+
+    /** The children that fade: the ones over the picture a person presses. */
+    private List<View> fading() {
+        List<View> views = new ArrayList<>();
+        if (pad != null) views.add(pad);
+        if (fire != null) views.add(fire);
+        if (keys != null) views.addAll(Arrays.asList(keys));
+        if (overlay != null) views.add(overlay);
+        if (overlayOpen != null) views.add(overlayOpen);
+        if (overlayClose != null) views.add(overlayClose);
+        return views;
+    }
+
+    /**
+     * What a faded control comes back to, which is not always opaque: over
+     * the picture the joystick is translucent, and so is the keyboard there
+     * sideways. Coming back at full strength left a floating pad solid over
+     * the game until the next layout happened to put it right.
+     */
+    private float restingAlpha(View view) {
+        if (view == overlay) return landscapeNow ? OVERLAY_ALPHA : 1f;
+        return joystickFloating ? FLOATING_ALPHA : 1f;
+    }
+
+    private void goIdle() {
+        if (idleAfterMs <= 0 || idle) return;
+
+        // Not while a screen reader is exploring: a control that removes
+        // itself while it is being found is the clearest case there is of
+        // what WCAG's Timing Adjustable is about. Asked again later, since
+        // the answer can change while the app runs.
+        if (!mayIdle.getAsBoolean()) {
+            postDelayed(goIdle, idleAfterMs);
+            return;
+        }
+
+        idle = true;
+        fadeTo(0f);
+    }
+
+    /** How far faded the controls are: 1 not at all, 0 gone. */
+    private float idleFactor = 1f;
+
+    private android.animation.ValueAnimator idleFade;
+
+    /**
+     * Moves {@link #idleFactor} to where it is going, applying it to every
+     * faded control on each step. The only thing that changes their alpha for
+     * this reason, and {@link #arrange} multiplies by it, so neither can
+     * undo the other.
+     */
+    private void fadeTo(float target) {
+        if (idleFade != null) idleFade.cancel();
+
+        idleFade = android.animation.ValueAnimator.ofFloat(idleFactor, target);
+        idleFade.setDuration(IDLE_FADE_MS);
+        idleFade.addUpdateListener(animation -> {
+            idleFactor = (Float) animation.getAnimatedValue();
+            applyIdleFactor();
+        });
+        idleFade.start();
+    }
+
+    private void applyIdleFactor() {
+        for (View view : fading()) view.setAlpha(restingAlpha(view) * idleFactor);
+        if (progress != null) progress.setRowAlpha(idleFactor);
+    }
+
+    private void wake(boolean tell) {
+        idle = false;
+        fadeTo(1f);
+        if (tell && onWake != null) onWake.run();
+    }
+
+    /** The child a touch at this point would land on, as dispatch picks it. */
+    private View topChildAt(float x, float y) {
+        for (int i = getChildCount() - 1; i >= 0; i--) {
+            View child = getChildAt(i);
+            if (child.getVisibility() != VISIBLE) continue;
+            if (x >= child.getLeft() && x < child.getRight()
+                    && y >= child.getTop() && y < child.getBottom()) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Keeps the idle clock, and spends the first touch on faded controls on
+     * bringing them back.
+     *
+     * Here rather than in onInterceptTouchEvent, which a child may ask not to
+     * be called for, and which never sees a gesture whose DOWN no child took:
+     * this sees every event. The clock runs from the last finger lifted, so
+     * a pad held down for a minute never fades out from under the thumb.
+     */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            removeCallbacks(goIdle);
+
+            if (idle) {
+                View target = topChildAt(event.getX(), event.getY());
+                wake(true);
+                if (target != null && fading().contains(target)) swallowing = true;
+            }
+        } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN) {
+            removeCallbacks(goIdle);
+        }
+
+        boolean handled = swallowing || super.dispatchTouchEvent(event);
+
+        if (action == android.view.MotionEvent.ACTION_UP
+                || action == android.view.MotionEvent.ACTION_CANCEL) {
+            swallowing = false;
+            if (idleAfterMs > 0) postDelayed(goIdle, idleAfterMs);
+        }
+
+        return handled;
+    }
+
     /**
      * A touch anywhere but the bar shuts whatever group it has open.
      *
@@ -1594,6 +1877,7 @@ public final class EmulatorLayout extends ViewGroup {
         measureChild(drawer, panelBox);
         measureChild(lights, lightsBox);
         measureChild(play, playBox);
+        measureChild(progress, progressBox);
         measureChild(menu, menuBox);
 
         setMeasuredDimension(width, height);
@@ -1649,6 +1933,7 @@ public final class EmulatorLayout extends ViewGroup {
         placeChild(overlayClose, overlayCloseBox);
         placeChild(lights, lightsBox);
         placeChild(play, playBox);
+        placeChild(progress, progressBox);
         placeChild(panel, panelBox);
         placeChild(menu, menuBox);
         placeChild(drawer, panelBox);

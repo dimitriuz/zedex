@@ -192,6 +192,13 @@ public final class Recents {
         write(preferences, kept);
     }
 
+    /** Empties the list, and lets go of every grant it was holding. */
+    public static void clear(ContentResolver resolver, SharedPreferences preferences) {
+        for (Item item : all(preferences)) release(resolver, item.uri);
+
+        write(preferences, new ArrayList<>());
+    }
+
     /** Whether a row is the one named by {@code uri} and {@code inside}. */
     private static boolean sameEntry(Item item, Uri uri, String inside) {
         return item.uri.equals(uri) && Objects.equals(item.inside, inside);

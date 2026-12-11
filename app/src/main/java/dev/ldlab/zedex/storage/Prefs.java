@@ -68,6 +68,31 @@ public final class Prefs {
      */
     public static final String KEY_TURBO = "turbo";
     public static final String KEY_BEEPER_VOLUME = "volumeBeeper";
+
+    /**
+     * The Currah µSpeech, plugged in. Switching it on resets the machine - Fuse
+     * loads the interface's ROM in its reset - and it needs two ROMs the app
+     * cannot ship; see {@link Storage#missingUspeechRoms}.
+     */
+    public static final String KEY_USPEECH = "uspeech";
+    /** The Fuller Box and the Melodik, Fuse's own option names; both 48K only. */
+    public static final String KEY_FULLER = "fuller";
+    public static final String KEY_MELODIK = "melodik";
+
+    /**
+     * Its volume, 0 to 400: past 100 is a boost, since it speaks quietly.
+     * Written by a slider, so an int, not a string like the other volumes.
+     */
+    public static final String KEY_USPEECH_VOLUME = "volumeUspeech";
+
+    /** The µSpeech volume, read the way its slider writes it. */
+    public static int uspeechVolume(android.content.SharedPreferences preferences) {
+        try {
+            return preferences.getInt(KEY_USPEECH_VOLUME, 100);
+        } catch (ClassCastException e) {
+            return 100;
+        }
+    }
     public static final String KEY_KEEP_SCREEN_ON = "keepScreenOn";
     /**
      * The keyboard, the lamps and the bar on a second display, for a handheld
@@ -116,6 +141,13 @@ public final class Prefs {
      *  EmulatorActivity.keepBarUp. Always on in effect while touch
      *  exploration is, whatever this says. */
     public static final String KEY_KEEP_BAR = "keepBar";
+    /** Seconds without a touch before the controls over the picture fade,
+     *  "0" for never. A ListPreference, so a string; read with
+     *  {@link #number}. See EmulatorLayout.setIdleAfter. */
+    public static final String KEY_HIDE_CONTROLS = "hideControls";
+    /** "0" standard, "1" large, "2" largest; a ListPreference, so a string.
+     *  See EmulatorLayout.setKeyboardSize. */
+    public static final String KEY_KEYBOARD_SIZE = "keyboardSize";
     /**
      * Whether the app opens on the library or on the machine, as it always
      * did. Disabled without a content folder to browse - see
@@ -148,6 +180,10 @@ public final class Prefs {
      * LibraryActivity; this screen never reads it back.
      */
     public static final String KEY_LIBRARY_VIDEO_AUTOPLAY = "libraryVideoAutoplay";
+    /** The order a game's details show its pictures in: ES-DE's folder names,
+     *  comma-joined, highest priority first. Absent is the usual order. A
+     *  string, written by screen.PictureOrder; see Artwork.galleryOrder. */
+    public static final String KEY_LIBRARY_PICTURE_ORDER = "libraryPictureOrder";
     /**
      * A ScreenScraper account of the user's own, optional, and the reason it
      * is offered.

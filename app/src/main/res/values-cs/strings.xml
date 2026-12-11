@@ -439,6 +439,18 @@
     <string name="settings_ay_stereo">Stereo oddělení AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Druhý čip AY. Šest kanálů místo tří, na Pentagonu nebo Scorpionu; ostatní počítače TurboSound nemají a ignorují jej.</string>
+    <string name="settings_fuller">Fuller Box</string>
+    <string name="settings_fuller_summary">Čip AY pro 48K na vlastních portech Fulleru. Jen 48K; přepnutí resetuje počítač.</string>
+    <string name="settings_melodik">Melodik</string>
+    <string name="settings_melodik_summary">Čip AY pro 48K tam, kde ho má 128K — hraje většina hudby pro 128K. Jen 48K; přepnutí resetuje počítač.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Řečový syntezátor, kterým mluví některé hry. Zapnutí nebo vypnutí resetuje počítač.</string>
+    <string name="settings_volume_uspeech">Hlasitost µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Nad 100 je zesílení: čip mluví potichu</string>
+    <string name="settings_import_roms">Importovat ROM\u2026</string>
+    <string name="settings_import_roms_summary">Pro rozhraní, nebo vlastní kopie — nahradí stejnojmenné ROM aplikace</string>
+    <string name="uspeech_roms_title">µSpeech potřebuje své ROM</string>
+    <string name="uspeech_roms_message">Chybí: %1$s. Zedex nesmí ROM pro µSpeech dodávat — importujte je odkudkoli, kde je máte, a µSpeech se zapne.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Dvojnásobný procesor, na Pentagonu nebo Scorpionu. Obraz stále běží na 50 Hz a hudba si drží tempo; hra jen stihne mezi snímky dvakrát tolik. Ostatní počítače to ignorují.</string>
     <string name="quick_turbo_on">Turbo: zapnuto — 7 MHz</string>
@@ -604,6 +616,11 @@
     <string name="settings_library_names">Zobrazovat scrapovaná jména</string>
     <string name="settings_library_names_summary">V seznamu zobrazí jméno, které scraplo ES-DE, a název souboru ponechá v panelu podrobností</string>
     <string name="settings_group_library_media">Média</string>
+    <string name="settings_library_picture_order">Pořadí obrázků v podrobnostech</string>
+    <string name="settings_clear_recents">Vymazat seznam nedávných souborů</string>
+    <string name="settings_clear_recents_summary">Vyprázdní Otevřít nedávné v nabídce ☰. Samotné soubory zůstanou.</string>
+    <string name="settings_clear_recents_done">Nedávné soubory vymazány</string>
+    <string name="library_picture_first_cover">Obal</string>
     <string name="settings_library_video_autoplay">Automatické přehrávání videa</string>
     <string name="settings_library_video_autoplay_summary">Několik sekund po výběru hry automaticky přejde na scrapované video. Když je vypnuté, video je stále dostupné přejetím.</string>
 
@@ -710,6 +727,8 @@
     <string name="gallery_video">Video %1$d z %2$d</string>
     <string name="settings_keep_bar">Nechat rychlý panel zobrazený</string>
     <string name="settings_keep_bar_summary">Jinak zmizí po třech sekundách. Se čtečkou obrazovky vždy zobrazen.</string>
+    <string name="settings_keyboard_size">Velikost klávesnice</string>
+    <string name="settings_hide_controls">Skrýt ovládání při nečinnosti</string>
     <string name="video_rgb">RGB — přímo z počítače</string>
     <string name="video_composite">Composite — barva se rozpíjí do stran</string>
     <string name="video_rf">RF — přes antenní vstup</string>
