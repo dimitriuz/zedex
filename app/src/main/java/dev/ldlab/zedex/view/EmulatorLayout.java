@@ -89,6 +89,15 @@ public final class EmulatorLayout extends ViewGroup {
      */
     private static final float[] STRETCH_AT = { 1f, 1f, 1.7f };
 
+    /**
+     * Sideways, the share of the window the overlay keyboard may take at the
+     * larger sizes, ignoring the pad and fire: held clear of them it is only
+     * as wide as the gap between, which is the same width whatever size is
+     * asked for - Large came out identical to Standard on a tablet. Covering
+     * them while the keys are up is the price; they are back when it goes.
+     */
+    private static final float[] OVERLAY_WIDE_AT = { 0f, 0.9f, 1f };
+
     public void setKeyboardSize(int size) {
         size = Math.max(0, Math.min(2, size));
         if (size == keyboardSize) return;
@@ -754,7 +763,11 @@ public final class EmulatorLayout extends ViewGroup {
              * size. There is room between the controls; there was never room
              * beneath them.
              */
-            if (landscapeNow) {
+            if (landscapeNow && keyboardSize > 0) {
+                int span = Math.round(width * OVERLAY_WIDE_AT[keyboardSize]);
+                left = (width - span) / 2;
+                right = left + span;
+            } else if (landscapeNow) {
                 left = Math.max(left, besideOnTheLeft(width) + gap);
                 right = Math.min(right, besideOnTheRight(width) - gap);
             }
