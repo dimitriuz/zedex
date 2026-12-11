@@ -106,6 +106,8 @@ the window, mid-game.
 
 The on-screen joystick is a thumb pad, fire and three key buttons in an arc, put
 where the picture leaves room and laid over it, translucent, when it does not.
+*Settings › Display › Hide controls when idle* fades it after a few seconds
+untouched, for watching a recording; a tap brings it back.
 
 Four keyboards, drawn rather than photographed, so they stay sharp at any size:
 the rubber 48K and the 128K plate, each also slim with the BASIC left off. Every

@@ -1578,6 +1578,145 @@ public final class EmulatorLayout extends ViewGroup {
                 centreX - size / 2 + size, centreY - size / 2 + size);
     }
 
+    // --- the controls making way when nobody is touching them --------------
+
+    /** How long the faded controls take to go and to come back. */
+    private static final long IDLE_FADE_MS = 300;
+
+    /** How long after the last finger lifts the controls fade; 0 is never. */
+    private long idleAfterMs;
+
+    /** Whether they are faded out now. */
+    private boolean idle;
+
+    /**
+     * Set from the touch that woke them to its last finger lifting: that
+     * gesture was spent bringing the controls back and goes no further.
+     */
+    private boolean swallowing;
+
+    /** Asked each time, because a screen reader can come on at any moment. */
+    private java.util.function.BooleanSupplier mayIdle = () -> true;
+
+    /** Told when a touch brings them back, so the quick bar comes too. */
+    private Runnable onWake;
+
+    private final Runnable goIdle = this::goIdle;
+
+    /**
+     * Fades the controls that lie over the picture - the joystick, its key
+     * buttons and the keyboard that opens over the picture - after this long
+     * without a finger on the screen, and brings them back on the next touch.
+     * For watching rather than playing: an RZX, a demo. While somebody plays,
+     * every press restarts the clock, so they never go from under a finger.
+     *
+     * Faded, not gone: GONE would move nothing (none of them takes room from
+     * the picture) but would make a press on the empty place fall through to
+     * the picture, and the one thing a touch there must do is bring them back
+     * without also firing or moving. See {@link #dispatchTouchEvent}.
+     */
+    public void setIdleAfter(long ms, java.util.function.BooleanSupplier mayIdle,
+                             Runnable onWake) {
+        idleAfterMs = ms;
+        this.mayIdle = mayIdle;
+        this.onWake = onWake;
+
+        removeCallbacks(goIdle);
+        if (ms <= 0) {
+            if (idle) wake(false);
+            return;
+        }
+        if (!idle) postDelayed(goIdle, ms);
+    }
+
+    /** The children that fade: the ones over the picture a person presses. */
+    private List<View> fading() {
+        List<View> views = new ArrayList<>();
+        if (pad != null) views.add(pad);
+        if (fire != null) views.add(fire);
+        if (keys != null) views.addAll(Arrays.asList(keys));
+        if (overlay != null) views.add(overlay);
+        if (overlayOpen != null) views.add(overlayOpen);
+        if (overlayClose != null) views.add(overlayClose);
+        return views;
+    }
+
+    private void goIdle() {
+        if (idleAfterMs <= 0 || idle) return;
+
+        // Not while a screen reader is exploring: a control that removes
+        // itself while it is being found is the clearest case there is of
+        // what WCAG's Timing Adjustable is about. Asked again later, since
+        // the answer can change while the app runs.
+        if (!mayIdle.getAsBoolean()) {
+            postDelayed(goIdle, idleAfterMs);
+            return;
+        }
+
+        idle = true;
+        for (View view : fading()) {
+            view.animate().alpha(0f).setDuration(IDLE_FADE_MS);
+        }
+    }
+
+    private void wake(boolean tell) {
+        idle = false;
+        for (View view : fading()) {
+            view.animate().cancel();
+            view.animate().alpha(1f).setDuration(IDLE_FADE_MS);
+        }
+        if (tell && onWake != null) onWake.run();
+    }
+
+    /** The child a touch at this point would land on, as dispatch picks it. */
+    private View topChildAt(float x, float y) {
+        for (int i = getChildCount() - 1; i >= 0; i--) {
+            View child = getChildAt(i);
+            if (child.getVisibility() != VISIBLE) continue;
+            if (x >= child.getLeft() && x < child.getRight()
+                    && y >= child.getTop() && y < child.getBottom()) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Keeps the idle clock, and spends the first touch on faded controls on
+     * bringing them back.
+     *
+     * Here rather than in onInterceptTouchEvent, which a child may ask not to
+     * be called for, and which never sees a gesture whose DOWN no child took:
+     * this sees every event. The clock runs from the last finger lifted, so
+     * a pad held down for a minute never fades out from under the thumb.
+     */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            removeCallbacks(goIdle);
+
+            if (idle) {
+                View target = topChildAt(event.getX(), event.getY());
+                wake(true);
+                if (target != null && fading().contains(target)) swallowing = true;
+            }
+        } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN) {
+            removeCallbacks(goIdle);
+        }
+
+        boolean handled = swallowing || super.dispatchTouchEvent(event);
+
+        if (action == android.view.MotionEvent.ACTION_UP
+                || action == android.view.MotionEvent.ACTION_CANCEL) {
+            swallowing = false;
+            if (idleAfterMs > 0) postDelayed(goIdle, idleAfterMs);
+        }
+
+        return handled;
+    }
+
     /**
      * A touch anywhere but the bar shuts whatever group it has open.
      *

@@ -989,6 +989,10 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         // which is blocking the emulation thread while it waits.
         FuseNative.setConfirmer(this::askAboutSavingDisk);
 
+        // Settings may have changed how long the controls stay; a setting has
+        // to be applied as well as stored.
+        applyHideControls();
+
         // Back from Settings, which may have changed the language. This screen
         // handles locale changes itself rather than being recreated for them
         // - see android:configChanges in the manifest - and its menus and
@@ -1703,6 +1707,28 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
 
     private boolean fullscreen() {
         return preferences.getBoolean(Prefs.KEY_FULLSCREEN, false);
+    }
+
+    /**
+     * Hands the layout the setting for fading the controls over the picture.
+     * From onResume alone, which follows every onCreate - and in onCreate,
+     * where it was first called, the layout does not exist yet at the point
+     * the picture is wired up, and every launch crashed. onResume also makes
+     * a change in Settings count on the way back. Never while the controls are on a second screen - they are not
+     * over the picture there - and never with touch exploration on.
+     */
+    private void applyHideControls() {
+        if (layout == null) return;
+
+        long seconds = Prefs.number(preferences, Prefs.KEY_HIDE_CONTROLS, 0);
+
+        layout.setIdleAfter(seconds * 1000, () -> {
+            android.view.accessibility.AccessibilityManager accessibility =
+                    (android.view.accessibility.AccessibilityManager)
+                            getSystemService(ACCESSIBILITY_SERVICE);
+            return !panels.inUse()
+                    && (accessibility == null || !accessibility.isTouchExplorationEnabled());
+        }, this::revealQuickBar);
     }
 
     /**

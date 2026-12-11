@@ -138,6 +138,10 @@ public final class Prefs {
      *  EmulatorActivity.keepBarUp. Always on in effect while touch
      *  exploration is, whatever this says. */
     public static final String KEY_KEEP_BAR = "keepBar";
+    /** Seconds without a touch before the controls over the picture fade,
+     *  "0" for never. A ListPreference, so a string; read with
+     *  {@link #number}. See EmulatorLayout.setIdleAfter. */
+    public static final String KEY_HIDE_CONTROLS = "hideControls";
     /**
      * Whether the app opens on the library or on the machine, as it always
      * did. Disabled without a content folder to browse - see

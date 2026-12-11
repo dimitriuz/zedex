@@ -39,4 +39,11 @@
         <item>Brak — tylko obraz, 256×192</item>
     </string-array>
 
+    <!-- How long the controls over the picture stay without a touch. -->
+    <string-array name="hide_controls_names">
+        <item>Nigdy</item>
+        <item>Po 3 sekundach</item>
+        <item>Po 5 sekundach</item>
+        <item>Po 10 sekundach</item>
+    </string-array>
 </resources>

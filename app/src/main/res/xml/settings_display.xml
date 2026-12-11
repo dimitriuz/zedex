@@ -113,6 +113,12 @@
             android:title="@string/settings_keep_bar"
             android:summary="@string/settings_keep_bar_summary"
             android:defaultValue="false" />
+        <ListPreference
+            android:key="hideControls"
+            android:title="@string/settings_hide_controls"
+            android:entries="@array/hide_controls_names"
+            android:entryValues="@array/hide_controls_values"
+            android:defaultValue="0" />
         <SwitchPreference
             android:key="secondScreen"
             android:title="@string/settings_second_screen"

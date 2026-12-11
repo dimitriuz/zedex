@@ -18,6 +18,10 @@ one part of the app that needs setting up before it works.
 A strip of icons across the top of the window, either way up. It fades after
 three seconds — **tap the picture to bring it back**.
 
+*Settings › Display › Hide controls when idle* does the same for the joystick
+and the keyboard button, after 3, 5 or 10 seconds without a touch. The first
+tap only brings them back, so it never fires or moves anything by accident.
+
 <a href="screenshots/quick_bar.jpg"><img src="screenshots/quick_bar.jpg" width="400" alt="The quick bar with a group open"></a>
 
 Six of the icons are *groups*: they open a short list of words underneath

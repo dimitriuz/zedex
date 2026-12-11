@@ -2341,7 +2341,8 @@ public class SettingsActivity extends AppCompatActivity
                                              KEY_FILTER_NOISE,
                                              KEY_AY_VOLUME, KEY_BEEPER_VOLUME,
                                              KEY_KEYBOARD_SKIN,
-                                             KEY_MOUSE_SENSITIVITY }) {
+                                             KEY_MOUSE_SENSITIVITY,
+                                             KEY_HIDE_CONTROLS }) {
                 Preference preference = findPreference(key);
                 if (preference instanceof ListPreference) {
                     CharSequence entry = ((ListPreference) preference).getEntry();
