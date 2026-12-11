@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zedex <zedex@invalid>
+Date: Fri, 11 Dec 2026 16:43:30 +0100
+Subject: [PATCH 4/4] uSpeech: let its volume go past 100%
+
+---
+ sound/source_synths.c | 29 +++++++++++++++++++++++++----
+ 1 file changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/sound/source_synths.c b/sound/source_synths.c
+index 1d877ae..ee8c369 100644
+--- a/sound/source_synths.c
++++ b/sound/source_synths.c
+@@ -29,16 +29,36 @@ source_volume( int volume )
+   return volume / 100.0;
+ }
+ 
++/* The uSpeech may go past 100%. Its SP0256 speaks in 8-bit samples well
++   below full scale, so beside the beeper and the AY it is hard to hear at
++   all; the blip buffer clamps what it hands out, so the worst a boost can do
++   is clip. */
++#define USPEECH_VOLUME_MAX 400
++
++static double
++boosted_volume( int volume )
++{
++  if( volume < 0 ) return 0.0;
++  if( volume > USPEECH_VOLUME_MAX ) volume = USPEECH_VOLUME_MAX;
++  return volume / 100.0;
++}
++
+ static Blip_Synth *
+-source_synth_init( Blip_Buffer *output, int volume )
++source_synth_init_at( Blip_Buffer *output, double volume )
+ {
+   Blip_Synth *synth = new_Blip_Synth();
+-  blip_synth_set_volume( synth, source_volume( volume ) );
++  blip_synth_set_volume( synth, volume );
+   blip_synth_set_output( synth, output );
+   blip_synth_set_treble_eq( synth, 0.0 );
+   return synth;
+ }
+ 
++static Blip_Synth *
++source_synth_init( Blip_Buffer *output, int volume )
++{
++  return source_synth_init_at( output, source_volume( volume ) );
++}
++
+ void
+ source_synths_init( Blip_Buffer *left, Blip_Buffer *right, int stereo,
+                     int specdrum_volume, int covox_volume,
+@@ -46,13 +66,14 @@ source_synths_init( Blip_Buffer *left, Blip_Buffer *right, int stereo,
+ {
+   left_specdrum = source_synth_init( left, specdrum_volume );
+   left_covox = source_synth_init( left, covox_volume );
+-  left_sp0256 = source_synth_init( left, uspeech_volume );
++  left_sp0256 = source_synth_init_at( left, boosted_volume( uspeech_volume ) );
+ 
+   right_specdrum = right_covox = right_sp0256 = NULL;
+   if( !stereo ) return;
+   right_specdrum = source_synth_init( right, specdrum_volume );
+   right_covox = source_synth_init( right, covox_volume );
+-  right_sp0256 = source_synth_init( right, uspeech_volume );
++  right_sp0256 = source_synth_init_at( right,
++                                       boosted_volume( uspeech_volume ) );
+ }
+ 
+ void

@@ -493,6 +493,14 @@
     <string name="settings_ay_stereo">AY stereo separation</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">A second AY chip. Six channels instead of three, on a Pentagon or a Scorpion; other machines have no TurboSound and ignore it.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">The speech synthesiser some games talk through. Switching it on or off resets the machine.</string>
+    <string name="settings_volume_uspeech">µSpeech volume</string>
+    <string name="settings_volume_uspeech_summary">Past 100 is a boost: the chip speaks quietly</string>
+    <string name="settings_import_roms">Import ROMs\u2026</string>
+    <string name="settings_import_roms_summary">For an interface, or your own copies — they replace the app\'s of the same name</string>
+    <string name="uspeech_roms_title">µSpeech needs its ROMs</string>
+    <string name="uspeech_roms_message">Missing: %1$s. Zedex is not allowed to ship the µSpeech\'s ROMs — import them from wherever you keep them, and µSpeech switches on.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Twice the processor, on a Pentagon or a Scorpion. The screen still runs at 50 Hz and the music keeps its tempo; the game simply gets twice as much done between frames. Other machines ignore it.</string>
     <string name="quick_turbo_on">Turbo: on — 7 MHz</string>

@@ -92,6 +92,39 @@ restore_joystick( void )
   periph_update();
 }
 
+/* The Currah uSpeech, which a snapshot unplugs too - and plugs in, since
+   Fuse takes its presence from the snapshot - but which cannot simply be put
+   back afterwards like the three above. It has a ROM, and Fuse loads that ROM
+   in its reset; plugged in without one it pages in nothing. So it is not
+   restored on load, which would mean resetting away the snapshot just loaded,
+   but on the next reset or change of machine, which reset anyway. */
+static int uspeech_wanted;
+
+static void
+restore_uspeech( void )
+{
+  if( !uspeech_wanted || settings_current.uspeech ) return;
+
+  settings_current.uspeech = 1;
+  periph_update();
+}
+
+static void
+set_uspeech( int on )
+{
+  uspeech_wanted = on;
+  if( settings_current.uspeech == on ) return;
+
+  android_log( "uspeech %s", on ? "on" : "off" );
+
+  settings_current.uspeech = on;
+  if( periph_update() ) machine_reset( 1 );
+
+  /* The reset turns it back off when either ROM is missing, having said so
+     through ui_error. The app checks for both files before asking; this is
+     for the ones it could not see. */
+}
+
 /* The DivMMC is unplugged by the same thing for the same reason, and putting
    it back means the firmware as well as the setting - so that lives with the
    rest of the interface, in android_card.c. */
@@ -169,6 +202,8 @@ enum {
   OPTION_DIVMMC,			/* the interface, not the card */
   OPTION_TURBOSOUND,			/* the second AY, where there can be one */
   OPTION_TURBO,				/* 7MHz, where the machine had it */
+  OPTION_USPEECH,			/* the Currah uSpeech interface */
+  OPTION_USPEECH_VOLUME,		/* 0 - 400: it is quiet */
 };
 
 /* The filters' shape, kept here because the settings arrive one at a time and
@@ -327,6 +362,7 @@ run_select_machine( int index )
   if( index < 0 || index >= machine_count ) return;
 
   android_log( "selecting machine %s", machine_types[ index ]->id );
+  restore_uspeech();
   machine_select( machine_types[ index ]->machine );
 }
 
@@ -438,6 +474,15 @@ run_set_option( int option, int value )
     mouse_wanted = value;
     settings_current.kempston_mouse = value;
     periph_update();
+    break;
+
+  case OPTION_USPEECH:
+    set_uspeech( value );
+    break;
+
+  case OPTION_USPEECH_VOLUME:
+    settings_current.volume_uspeech = value;
+    restart_sound();
     break;
 
   case OPTION_DIVMMC:
@@ -619,6 +664,7 @@ drain_commands( void )
          than its EPROM - which leaves esxDOS running but unable to reach the
          card. See androidcard_insert(). There is only one Reset in this app's
          menu, and it has to be the one that works. */
+      restore_uspeech();
       machine_reset( settings_current.divmmc_enabled );
       break;
     case COMMAND_NMI:
@@ -1543,6 +1589,20 @@ Java_dev_ldlab_zedex_FuseNative_setTurboSound( JNIEnv *env, jclass class,
                                                jboolean on )
 {
   queue_command( COMMAND_SET_OPTION, OPTION_TURBOSOUND, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setUspeech( JNIEnv *env, jclass class,
+                                            jboolean on )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_USPEECH, on ? 1 : 0 );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setUspeechVolume( JNIEnv *env, jclass class,
+                                                  jint value )
+{
+  queue_command( COMMAND_SET_OPTION, OPTION_USPEECH_VOLUME, value );
 }
 
 JNIEXPORT void JNICALL

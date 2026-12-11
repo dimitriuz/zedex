@@ -605,6 +605,17 @@ public final class FuseNative {
     /** Beeper volume, 0 to 100; restarts Fuse's sound subsystem. */
     public static native void setBeeperVolume(int volume);
 
+    /**
+     * The Currah µSpeech, plugged in or out. A change resets the machine, since
+     * Fuse loads the interface's ROM in its reset; without its two ROMs the
+     * reset unplugs it again and says so. A snapshot decides for itself whether
+     * it was there, and the setting comes back at the next reset.
+     */
+    public static native void setUspeech(boolean on);
+
+    /** µSpeech volume, 0 to 400; restarts Fuse's sound subsystem. */
+    public static native void setUspeechVolume(int volume);
+
     /** Writes the machine's state; libspectrum picks the format by extension. */
     public static native void saveSnapshot(String path);
 

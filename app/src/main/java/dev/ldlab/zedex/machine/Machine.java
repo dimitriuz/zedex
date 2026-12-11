@@ -198,6 +198,9 @@ public final class Machine {
         FuseSettings.applyFilter(preferences);
         Picture.applyScale(activity, preferences);
         startDivmmc();
+        // The command line plugged it in already; this tells the bridge it is
+        // wanted, so a snapshot that unplugs it does not unplug it for good.
+        if (preferences.getBoolean(Prefs.KEY_USPEECH, false)) FuseNative.setUspeech(true);
     }
 
     private String[] arguments() {

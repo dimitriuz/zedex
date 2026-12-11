@@ -158,6 +158,7 @@ Screenshots as PNG, and recording to GIF or MP4. All three go to
 - Beta 128 and TR-DOS, drives A:–D:, on the Pentagons and the Scorpion
 - The +3 floppy, drives A: and B:
 - DivMMC and a memory card, on any machine
+- Currah µSpeech, with a volume that goes past 100% — bring its two ROMs
 - Timex SCLD video and its hi-res modes
 - A tape deck that reads, writes and records — for games that save their own way
 - Kempston mouse
@@ -176,8 +177,10 @@ file identifies itself, and the machine switches when the media needs one — a
 - Writes tapes and disks out, or back over the file they came from
 - Recent files: the last ten
 - A demo tape in your tapes folder — the first run says where
-- The machine ROMs are put there for you, and kept in the app's own storage
-  instead if that folder ever cannot hold them — nothing to do either way
+- The machine ROMs and Interface 1's are put there for you, and kept in the
+  app's own storage instead if that folder ever cannot hold them
+- *Settings › Machine › Import ROMs…* brings in your own — they replace the
+  app's copy of the same name
 
 <a href="docs/screenshots/settings-tape.jpg"><img src="docs/screenshots/settings-tape.jpg" width="400" alt="Tape settings"></a>
 

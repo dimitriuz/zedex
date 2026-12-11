@@ -388,6 +388,28 @@ public final class Storage {
         "trdos.rom", "gluck.rom",
     };
 
+    /**
+     * The Currah µSpeech's two ROMs: the interface's own, and the SP0256's
+     * allophones. Neither is the app's to ship - Currah's and General
+     * Instrument's, with no statement letting anybody pass them on - so they
+     * come from the user, and Fuse quietly unplugs the interface without them.
+     */
+    private static final String[] USPEECH_ROMS = { "uspeech.rom", "sp0256-al2.rom" };
+
+    /** Which of the µSpeech's ROMs Fuse could not read, in that order. */
+    public static List<String> missingUspeechRoms(Context context) {
+        File directory = romsDirectory(context);
+        List<String> missing = new ArrayList<>();
+
+        for (String rom : USPEECH_ROMS) {
+            // Readable and not empty, rather than merely there: see unpackRoms
+            // on a file left behind by an install that is gone.
+            File file = new File(directory, rom);
+            if (!(file.canRead() && file.length() > 0)) missing.add(rom);
+        }
+        return missing;
+    }
+
     private static boolean isMachineRom(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         for (String rom : MACHINE_ROMS) {

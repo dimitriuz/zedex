@@ -439,6 +439,14 @@
     <string name="settings_ay_stereo">Stereo oddělení AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Druhý čip AY. Šest kanálů místo tří, na Pentagonu nebo Scorpionu; ostatní počítače TurboSound nemají a ignorují jej.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Řečový syntezátor, kterým mluví některé hry. Zapnutí nebo vypnutí resetuje počítač.</string>
+    <string name="settings_volume_uspeech">Hlasitost µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Nad 100 je zesílení: čip mluví potichu</string>
+    <string name="settings_import_roms">Importovat ROM\u2026</string>
+    <string name="settings_import_roms_summary">Pro rozhraní, nebo vlastní kopie — nahradí stejnojmenné ROM aplikace</string>
+    <string name="uspeech_roms_title">µSpeech potřebuje své ROM</string>
+    <string name="uspeech_roms_message">Chybí: %1$s. Zedex nesmí ROM pro µSpeech dodávat — importujte je odkudkoli, kde je máte, a µSpeech se zapne.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Dvojnásobný procesor, na Pentagonu nebo Scorpionu. Obraz stále běží na 50 Hz a hudba si drží tempo; hra jen stihne mezi snímky dvakrát tolik. Ostatní počítače to ignorují.</string>
     <string name="quick_turbo_on">Turbo: zapnuto — 7 MHz</string>

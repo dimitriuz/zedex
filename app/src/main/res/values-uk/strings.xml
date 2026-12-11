@@ -439,6 +439,14 @@
     <string name="settings_ay_stereo">Стереорозділення AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Другий чіп AY. Шість каналів замість трьох, на Pentagon або Scorpion; на інших машинах TurboSound немає, і налаштування нічого не робить.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Синтезатор мовлення, яким говорять деякі ігри. Увімкнення чи вимкнення перезавантажує машину.</string>
+    <string name="settings_volume_uspeech">Гучність µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Понад 100 — підсилення: чип говорить тихо</string>
+    <string name="settings_import_roms">Імпорт ПЗП\u2026</string>
+    <string name="settings_import_roms_summary">Для інтерфейсу або власні копії — замінюють однойменні ПЗП застосунку</string>
+    <string name="uspeech_roms_title">µSpeech потрібні його ПЗП</string>
+    <string name="uspeech_roms_message">Бракує: %1$s. Zedex не має права розповсюджувати ПЗП µSpeech — імпортуйте їх звідти, де вони у вас зберігаються, і µSpeech увімкнеться.</string>
     <string name="settings_turbo">Турбо — 7 МГц</string>
     <string name="settings_turbo_summary">Удвічі швидший процесор, на Pentagon або Scorpion. Екран так само 50 Гц, і музика зберігає темп; гра просто встигає вдвічі більше між кадрами. Інші машини це ігнорують.</string>
     <string name="quick_turbo_on">Турбо: увімк — 7 МГц</string>

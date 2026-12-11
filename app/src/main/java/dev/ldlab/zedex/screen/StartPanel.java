@@ -7,6 +7,7 @@ import dev.ldlab.zedex.EmulatorActivity;
 import dev.ldlab.zedex.ZedexApplication;
 import dev.ldlab.zedex.R;
 import dev.ldlab.zedex.storage.AllFiles;
+import dev.ldlab.zedex.storage.RomImport;
 import dev.ldlab.zedex.storage.Storage;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -22,7 +23,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -33,9 +33,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * The screen the app shows when there are no ROMs to run a machine with.
@@ -74,12 +71,6 @@ public final class StartPanel {
     }
 
     private static final String TAG = "Zedex";
-
-    /** What a ROM is called, whatever else is in the folder beside it. */
-    private static final String ROM_SUFFIX = ".rom";
-
-    /** A downloaded set arrives as one of these, so it is unpacked in place. */
-    private static final String ZIP_SUFFIX = ".zip";
 
     /** A downloaded set unpacks into a folder or two, not a deep tree. */
     private static final int ROM_SEARCH_DEPTH = 3;
@@ -437,7 +428,7 @@ public final class StartPanel {
         IOException failure = null;
 
         try (InputStream in = new FileInputStream(zip)) {
-            unpackRoms(in, directory, copied);
+            RomImport.unpack(in, directory, copied);
         } catch (IOException e) {
             failure = e;
             Log.e(TAG, "cannot unpack the downloaded set", e);
@@ -481,57 +472,10 @@ public final class StartPanel {
     }
 
     /** A zip of ROMs, as archive.org hands them out, opened from a document. */
-    private int unpackRoms(Uri source, File directory) {
-        int[] copied = { 0 };
-
-        try (InputStream in = activity.getContentResolver().openInputStream(source)) {
-            if (in == null) return 0;
-            unpackRoms(in, directory, copied);
-        } catch (IOException | SecurityException e) {
-            // Whatever landed before this stays: the caller reports the count,
-            // and a half-unpacked set is still worth more than none.
-            Log.e(TAG, "cannot unpack " + source, e);
-        }
-
-        return copied[0];
-    }
-
     /** What to put in front of a person when an exception is all there is. */
     private static String reason(Throwable e) {
         String message = e.getMessage();
         return message != null && !message.isEmpty() ? message : e.toString();
-    }
-
-    /**
-     * Takes the ROMs out of a zip and ignores everything else in it.
-     *
-     * {@code copied[0]} counts as it goes rather than being returned, so a
-     * caller that catches out of here still knows how many arrived.
-     */
-    private int unpackRoms(InputStream source, File directory, int[] copied)
-            throws IOException {
-
-        try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(source))) {
-            ZipEntry entry;
-
-            while ((entry = zip.getNextEntry()) != null) {
-                if (entry.isDirectory()) continue;
-
-                // The last component only. Entries carry directories, and a
-                // crafted one can carry ../ as easily.
-                String name = new File(entry.getName()).getName();
-                if (!name.toLowerCase(Locale.ROOT).endsWith(ROM_SUFFIX)) continue;
-
-                try (OutputStream out = new FileOutputStream(new File(directory, name))) {
-                    byte[] buffer = new byte[64 * 1024];
-                    int read;
-                    while ((read = zip.read(buffer)) != -1) out.write(buffer, 0, read);
-                }
-                copied[0]++;
-            }
-        }
-
-        return copied[0];
     }
 
     /**
@@ -639,8 +583,7 @@ public final class StartPanel {
                 // still a folder of ROMs as far as the user is concerned. Only
                 // its .rom entries are taken, so an unrelated zip costs
                 // nothing but the time to look inside it.
-                String lower = name.toLowerCase(Locale.ROOT);
-                if (lower.endsWith(ROM_SUFFIX) || lower.endsWith(ZIP_SUFFIX)) {
+                if (RomImport.looksLikeRoms(name)) {
                     found.add(DocumentsContract.buildDocumentUriUsingTree(tree, id));
                 }
             }
@@ -652,34 +595,7 @@ public final class StartPanel {
 
     /** Copies chosen files into the roms folder, then tries to start again. */
     private void copyRoms(List<Uri> sources) {
-        File directory = Storage.romsDirectory(activity);
-        directory.mkdirs();
-
-        int copied = 0;
-        for (Uri source : sources) {
-            String name = Storage.displayName(activity, source);
-
-            // A set downloaded from archive.org is a zip; unpack it rather
-            // than making the user find an extractor first.
-            if (name.toLowerCase(Locale.ROOT).endsWith(ZIP_SUFFIX)) {
-                copied += unpackRoms(source, directory);
-                continue;
-            }
-
-            File target = new File(directory, name);
-
-            try (InputStream in = activity.getContentResolver().openInputStream(source);
-                 OutputStream out = new FileOutputStream(target)) {
-                if (in == null) continue;
-
-                byte[] buffer = new byte[64 * 1024];
-                int read;
-                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-                copied++;
-            } catch (IOException | SecurityException e) {
-                Log.e(TAG, "cannot import " + source, e);
-            }
-        }
+        int copied = RomImport.copy(activity, sources);
 
         reportRoms(copied);
     }

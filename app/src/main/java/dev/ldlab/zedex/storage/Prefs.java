@@ -68,6 +68,28 @@ public final class Prefs {
      */
     public static final String KEY_TURBO = "turbo";
     public static final String KEY_BEEPER_VOLUME = "volumeBeeper";
+
+    /**
+     * The Currah µSpeech, plugged in. Switching it on resets the machine - Fuse
+     * loads the interface's ROM in its reset - and it needs two ROMs the app
+     * cannot ship; see {@link Storage#missingUspeechRoms}.
+     */
+    public static final String KEY_USPEECH = "uspeech";
+
+    /**
+     * Its volume, 0 to 400: past 100 is a boost, since it speaks quietly.
+     * Written by a slider, so an int, not a string like the other volumes.
+     */
+    public static final String KEY_USPEECH_VOLUME = "volumeUspeech";
+
+    /** The µSpeech volume, read the way its slider writes it. */
+    public static int uspeechVolume(android.content.SharedPreferences preferences) {
+        try {
+            return preferences.getInt(KEY_USPEECH_VOLUME, 100);
+        } catch (ClassCastException e) {
+            return 100;
+        }
+    }
     public static final String KEY_KEEP_SCREEN_ON = "keepScreenOn";
     /**
      * The keyboard, the lamps and the bar on a second display, for a handheld

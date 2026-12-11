@@ -139,6 +139,19 @@ public final class FuseSettings {
                 p -> FuseNative.setBeeperVolume(Prefs.number(p, Prefs.KEY_BEEPER_VOLUME, 100)),
                 value(Prefs.KEY_BEEPER_VOLUME, 100, "volume-beeper")),
 
+        new Setting(Prefs.KEY_USPEECH,
+                p -> FuseNative.setUspeech(p.getBoolean(Prefs.KEY_USPEECH, false)),
+                flag(Prefs.KEY_USPEECH, false, "uspeech")),
+
+        // A slider, so an int - unlike the other volumes, which are lists and
+        // strings. Prefs.number would throw on it and answer the fallback.
+        new Setting(Prefs.KEY_USPEECH_VOLUME,
+                p -> FuseNative.setUspeechVolume(Prefs.uspeechVolume(p)),
+                (p, out) -> {
+                    out.add("--volume-uspeech");
+                    out.add(String.valueOf(Prefs.uspeechVolume(p)));
+                }),
+
         new Setting(Prefs.KEY_AY_STEREO,
                 p -> FuseNative.setAyStereo(Stereo.of(p).value),
                 (p, out) -> {

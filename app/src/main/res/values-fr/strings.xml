@@ -439,6 +439,14 @@
     <string name="settings_ay_stereo">Séparation stéréo de l\'AY</string>
     <string name="settings_turbosound">TurboSound</string>
     <string name="settings_turbosound_summary">Une deuxième puce AY. Six canaux au lieu de trois, sur un Pentagon ou un Scorpion ; les autres machines n\'ont pas de TurboSound et l\'ignorent.</string>
+    <string name="settings_uspeech">Currah µSpeech</string>
+    <string name="settings_uspeech_summary">Le synthétiseur vocal par lequel certains jeux parlent. L\'activer ou le désactiver réinitialise la machine.</string>
+    <string name="settings_volume_uspeech">Volume du µSpeech</string>
+    <string name="settings_volume_uspeech_summary">Au-delà de 100, c\'est une amplification : la puce parle doucement</string>
+    <string name="settings_import_roms">Importer des ROM\u2026</string>
+    <string name="settings_import_roms_summary">Pour une interface, ou vos propres copies — elles remplacent celles de l\'appli du même nom</string>
+    <string name="uspeech_roms_title">Le µSpeech a besoin de ses ROM</string>
+    <string name="uspeech_roms_message">Manquant : %1$s. Zedex n\'a pas le droit de fournir les ROM du µSpeech — importez-les depuis l\'endroit où vous les gardez, et le µSpeech s\'active.</string>
     <string name="settings_turbo">Turbo — 7 MHz</string>
     <string name="settings_turbo_summary">Deux fois le processeur, sur un Pentagon ou un Scorpion. L\'image reste à 50 Hz et la musique garde son tempo ; le jeu fait simplement deux fois plus de travail entre deux images. Les autres machines l\'ignorent.</string>
     <string name="quick_turbo_on">Turbo : activé — 7 MHz</string>
