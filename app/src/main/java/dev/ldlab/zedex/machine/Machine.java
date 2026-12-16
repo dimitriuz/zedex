@@ -418,30 +418,140 @@ public final class Machine {
         FuseNative.setSpeed(on ? FAST_FORWARD : speed());
     }
 
-    /** The next speed up or down the settings' own list. */
+    /**
+     * The next speed up or down the settings' own list.
+     *
+     * By value and not by position: a custom 140% sits between two entries of
+     * the list, and "the entry it equals, else the first" sent the next press
+     * up from 140 back to 25.
+     */
     public void stepSpeed(int direction) {
         String[] values = activity.getResources()
                 .getStringArray(R.array.speed_values);
-        String current = preferences.getString(Prefs.KEY_SPEED, "100");
+        int current = speed();
+        int next = -1;
 
-        int at = 0;
-        for (int i = 0; i < values.length; i++) {
-            if (values[i].equals(current)) at = i;
+        for (String text : values) {
+            int value = Integer.parseInt(text);
+
+            if (direction > 0 && value > current && (next < 0 || value < next)) next = value;
+            if (direction < 0 && value < current && (next < 0 || value > next)) next = value;
         }
+        if (next < 0) return;
 
-        int next = Math.max(0, Math.min(values.length - 1, at + direction));
-        if (next == at) return;
+        setSpeed(next);
+    }
 
-        preferences.edit()
-                .putString(Prefs.KEY_SPEED, values[next]).apply();
-        FuseNative.setSpeed(Integer.parseInt(values[next]));
+    /** The slowest and fastest a person may ask for; 500 is fast forward's own. */
+    public static final int SPEED_MIN = 10;
+    public static final int SPEED_MAX = 1000;
 
-        host.note(R.string.hotkey_speed, values[next]);
+    /**
+     * Sets the speed, as the setting and as the machine runs now.
+     *
+     * Written as a string because the settings page's list stores one and
+     * {@code Prefs.number} reads one; a custom value is therefore just a value
+     * the list happens not to name. While fast forward is held the machine
+     * stays at its own speed and the setting is what it returns to.
+     */
+    public void setSpeed(int percent) {
+        int speed = Math.max(SPEED_MIN, Math.min(SPEED_MAX, percent));
+
+        preferences.edit().putString(Prefs.KEY_SPEED, String.valueOf(speed)).apply();
+        if (!fastForwarding) FuseNative.setSpeed(speed);
+
+        host.note(R.string.hotkey_speed, String.valueOf(speed));
+    }
+
+    /** What the speed is now, for a row that says so. */
+    public int currentSpeed() {
+        return speed();
+    }
+
+    /**
+     * Choosing a speed: the list's own entries, then one of your own.
+     *
+     * A page rather than a dialog for the reason every choice here is: it is
+     * part of the sheet and appears wherever the sheet is, second screen
+     * included. The custom line is for what the list leaves out - an RZX that
+     * plays a little slow wants 120, not a choice between 100 and 200.
+     */
+    public MenuDrawer.Page speedPage() {
+        return page -> {
+            String[] names = activity.getResources().getStringArray(R.array.speed_names);
+            String[] values = activity.getResources().getStringArray(R.array.speed_values);
+            int now = speed();
+
+            for (int i = 0; i < values.length; i++) {
+                int value = Integer.parseInt(values[i]);
+
+                page.addChoice(names[i], value == now, () -> setSpeed(value));
+            }
+
+            page.addRule();
+
+            android.widget.EditText input = page.addField(
+                    activity.getString(R.string.speed_custom_hint, SPEED_MIN, SPEED_MAX),
+                    "", android.text.InputType.TYPE_CLASS_NUMBER);
+
+            page.addItem(activity.getString(R.string.speed_custom_apply),
+                         R.drawable.ic_fast_forward, () -> {
+                int value;
+
+                try {
+                    value = Integer.parseInt(input.getText().toString().trim());
+                } catch (NumberFormatException e) {
+                    value = -1;
+                }
+
+                if (value < SPEED_MIN || value > SPEED_MAX) {
+                    host.note(R.string.speed_custom_bad, SPEED_MIN, SPEED_MAX);
+                    return;
+                }
+
+                setSpeed(value);
+            });
+        };
     }
 
     private int speed() {
         return Prefs.number(
                 preferences, Prefs.KEY_SPEED, 100);
+    }
+
+    // --- fast loading --------------------------------------------------------
+
+    /** The loader setting in one or two words, for a row. */
+    public String loaderName() {
+        switch (Loader.levelOf(preferences)) {
+            case 0:  return activity.getString(R.string.loader_short_off);
+            case 1:  return activity.getString(R.string.loader_short_safe);
+            default: return activity.getString(R.string.loader_short_turbo);
+        }
+    }
+
+    /**
+     * Off, safe or turbo, without going to Settings.
+     *
+     * Settings pushes the same value into Fuse the same way, so the two cannot
+     * disagree; this is for the moment of watching a particular loader at its
+     * own pace and putting it back afterwards.
+     */
+    public MenuDrawer.Page loaderPage() {
+        return page -> {
+            String[] names = activity.getResources().getStringArray(R.array.loader_names);
+            int now = Loader.levelOf(preferences);
+
+            for (int level = 0; level < Loader.levels() && level < names.length; level++) {
+                int chosen = level;
+
+                page.addChoice(names[level], level == now, () -> {
+                    Loader.store(preferences, chosen);
+                    FuseNative.setLoaderAcceleration(chosen);
+                    host.note(R.string.quick_loader, loaderName());
+                });
+            }
+        };
     }
 
     // --- ending it -----------------------------------------------------------

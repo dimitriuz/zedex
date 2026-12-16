@@ -2393,6 +2393,10 @@ public class SettingsActivity extends AppCompatActivity
                     // a per cent sign in the entry has to be escaped.
                     if (entry != null) {
                         preference.setSummary(entry.toString().replace("%", "%%"));
+                    } else if (KEY_SPEED.equals(key)) {
+                        // A speed typed into the menu is a value the list does
+                        // not name, and would otherwise show no summary at all.
+                        preference.setSummary(((ListPreference) preference).getValue() + "%%");
                     }
                 }
             }

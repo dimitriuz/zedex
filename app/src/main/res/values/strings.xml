@@ -509,6 +509,20 @@
     <string name="settings_turbo_summary">Twice the processor, on a Pentagon or a Scorpion. The screen still runs at 50 Hz and the music keeps its tempo; the game simply gets twice as much done between frames. Other machines ignore it.</string>
     <string name="quick_turbo_on">Turbo: on — 7 MHz</string>
     <string name="quick_turbo_off">Turbo: off — 3.5 MHz</string>
+    <!-- %1$s is a percentage, 25 or 140: the machine's speed now. -->
+    <string name="quick_speed">Speed: %1$s%%</string>
+    <string name="speed_custom_hint">Custom speed, %1$d to %2$d per cent</string>
+    <string name="speed_custom_apply">Set this speed</string>
+    <string name="speed_custom_bad">A speed is a number from %1$d to %2$d</string>
+    <!-- %1$s is how the tape loaders are sped up now: Off, Safe or Turbo. -->
+    <string name="quick_loader">Fast loading: %1$s</string>
+    <string name="loader_short_off">Off</string>
+    <string name="loader_short_safe">Safe</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <!-- %1$s is how long the controls stay without a touch: Never, After 5 seconds… -->
+    <string name="quick_hide_controls">Hide when idle: %1$s</string>
+    <!-- %1$s is the keyboard's size: Standard, Large or Largest. -->
+    <string name="quick_keyboard_size">Keyboard size: %1$s</string>
     <string name="turbo_on">Turbo on — 7 MHz</string>
     <string name="turbo_off">Turbo off — 3.5 MHz</string>
     <string name="settings_volume_beeper">Beeper volume</string>

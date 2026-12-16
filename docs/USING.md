@@ -63,6 +63,8 @@ launch only — drops off the list instead of sitting there failing.
 | <img src="icons/reset.svg" width="16"> | **Reset** | asks first |
 | <img src="icons/bolt.svg" width="16"> | **NMI** | the magic button. No confirmation — half of what it is for is pressing it at a particular moment |
 | <img src="icons/turbo.svg" width="16"> | **Turbo: on — 7 MHz** | the Pentagons and the Scorpion only. Takes effect between one frame and the next |
+| <img src="icons/fast_forward.svg" width="16"> | **Speed: 100%** | under a line. Says the speed now and opens the list — 25 to 500% — and a line to type your own, 10 to 1000, for a recording that plays a little slow. The same setting as *Settings › Machine*, and the controller's speed hotkeys step through it from wherever it is |
+| <img src="icons/tape.svg" width="16"> | **Fast loading: Turbo** | off, safe or turbo, for watching one particular loader at its own pace and putting it back afterwards. Takes effect at once |
 
 ## <img src="icons/camera.svg" width="20" align="top"> Capture…
 
@@ -89,7 +91,9 @@ The joystick, the keyboard and the mouse, without leaving the game.
 
 The last four say what is set now and open the full list; the bar has no room
 for eight joystick interfaces. ☰ *Controls…* reaches the same lists, and the
-controller hotkeys besides.
+controller hotkeys besides. Two settings that used to be in *Settings › Controls*
+alone are there too: *Hide when idle* under *Joystick…* and *Keyboard size*
+under *Keyboard…*.
 
 ## <img src="icons/display.svg" width="20" align="top"> Display…
 

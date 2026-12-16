@@ -42,4 +42,21 @@ public final class Loader {
 
         return LEVELS.length - 1;
     }
+
+    /**
+     * Stores a level in the words the settings page and Fuse's own start-up
+     * both read. The setting's list and this agree because both go through
+     * {@link #LEVELS}; a level outside it is ignored rather than clamped, since
+     * a wrong one means a caller has lost track of the list.
+     */
+    public static void store(SharedPreferences preferences, int level) {
+        if (level < 0 || level >= LEVELS.length) return;
+
+        preferences.edit().putString(Prefs.KEY_LOADER, LEVELS[level]).apply();
+    }
+
+    /** How many levels there are, in the order {@link #levelOf} numbers them. */
+    public static int levels() {
+        return LEVELS.length;
+    }
 }

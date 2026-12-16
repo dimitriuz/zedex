@@ -200,6 +200,60 @@ public final class ControlsUi {
         sheet.addItem(text(R.string.joystick_auto_hide,
                            text(autoHide() ? R.string.on : R.string.off)),
                       R.drawable.ic_hide, () -> setAutoHide(!autoHide()));
+
+        // The same setting Settings › Controls has, here so a pad that is in
+        // the way of the picture can be put away without leaving the game.
+        sheet.addSubmenu(text(R.string.quick_hide_controls,
+                              choiceName(R.array.hide_controls_names,
+                                         R.array.hide_controls_values,
+                                         Prefs.KEY_HIDE_CONTROLS, "0")),
+                         text(R.string.settings_hide_controls),
+                         R.drawable.ic_hide,
+                         choicePage(R.array.hide_controls_names,
+                                    R.array.hide_controls_values,
+                                    Prefs.KEY_HIDE_CONTROLS, "0"));
+    }
+
+    /** Told when a choice here changes something the activity applies itself. */
+    private Runnable onLayoutChoice = () -> { };
+
+    public void setOnLayoutChoice(Runnable action) {
+        onLayoutChoice = action;
+    }
+
+    /** The entry of a settings list that the stored value selects, or the first. */
+    private String choiceName(int namesArray, int valuesArray, String key, String fallback) {
+        String[] names = activity.getResources().getStringArray(namesArray);
+        String[] values = activity.getResources().getStringArray(valuesArray);
+        String now = String.valueOf(Prefs.number(preferences, key, Integer.parseInt(fallback)));
+
+        for (int i = 0; i < values.length && i < names.length; i++) {
+            if (values[i].equals(now)) return names[i];
+        }
+        return names.length > 0 ? names[0] : now;
+    }
+
+    /**
+     * A page that is a settings list: the same names and values Settings shows,
+     * written to the same key, so the two screens are one setting.
+     */
+    private MenuDrawer.Page choicePage(int namesArray, int valuesArray,
+                                       String key, String fallback) {
+        return page -> {
+            String[] names = activity.getResources().getStringArray(namesArray);
+            String[] values = activity.getResources().getStringArray(valuesArray);
+            String now = String.valueOf(
+                    Prefs.number(preferences, key, Integer.parseInt(fallback)));
+
+            for (int i = 0; i < values.length && i < names.length; i++) {
+                String value = values[i];
+
+                page.addChoice(names[i], value.equals(now), () -> {
+                    preferences.edit().putString(key, value).apply();
+                    onLayoutChoice.run();
+                });
+            }
+        };
     }
 
     public void showJoystick(boolean shown) {
@@ -543,6 +597,15 @@ public final class ControlsUi {
         sheet.addSubmenu(text(R.string.keyboard_skin, text(keyboardSkin().title)),
                          text(R.string.keyboard_skin_title),
                          R.drawable.ic_picture, keyboardSkinPage());
+        sheet.addSubmenu(text(R.string.quick_keyboard_size,
+                              choiceName(R.array.keyboard_size_names,
+                                         R.array.keyboard_size_values,
+                                         Prefs.KEY_KEYBOARD_SIZE, "0")),
+                         text(R.string.settings_keyboard_size),
+                         R.drawable.ic_keyboard,
+                         choicePage(R.array.keyboard_size_names,
+                                    R.array.keyboard_size_values,
+                                    Prefs.KEY_KEYBOARD_SIZE, "0"));
 
         // Said here because here is where the skin is chosen. What it types
         // still reaches the machine - the panel's window is what the input
