@@ -1449,6 +1449,11 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         rows.item(R.drawable.ic_fast_forward,
                   getString(R.string.quick_speed, String.valueOf(machine.currentSpeed())),
                   () -> menu.go(getString(R.string.settings_speed), machine.speedPage()));
+        rows.item(R.drawable.ic_fast_forward,
+                  getString(R.string.quick_fast_forward,
+                            String.valueOf(machine.fastForwardSpeed())),
+                  () -> menu.go(getString(R.string.settings_fast_forward),
+                                machine.fastForwardPage()));
         rows.item(R.drawable.ic_tape,
                   getString(R.string.quick_loader, machine.loaderName()),
                   () -> menu.go(getString(R.string.settings_loader), machine.loaderPage()));

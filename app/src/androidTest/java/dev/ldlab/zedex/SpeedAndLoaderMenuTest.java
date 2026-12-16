@@ -33,6 +33,7 @@ public class SpeedAndLoaderMenuTest {
     private String loader;
     private String hide;
     private String size;
+    private String fastForward;
 
     @Before
     public void setUp() {
@@ -43,6 +44,7 @@ public class SpeedAndLoaderMenuTest {
         loader = preferences.getString(Prefs.KEY_LOADER, null);
         hide = preferences.getString(Prefs.KEY_HIDE_CONTROLS, null);
         size = preferences.getString(Prefs.KEY_KEYBOARD_SIZE, null);
+        fastForward = preferences.getString(Prefs.KEY_FAST_FORWARD, null);
 
         // Known starting points, written before the launch so the rows read them.
         preferences.edit()
@@ -50,6 +52,7 @@ public class SpeedAndLoaderMenuTest {
                 .putString(Prefs.KEY_LOADER, "turbo")
                 .putString(Prefs.KEY_HIDE_CONTROLS, "0")
                 .putString(Prefs.KEY_KEYBOARD_SIZE, "0")
+                .putString(Prefs.KEY_FAST_FORWARD, "500")
                 .commit();
 
         emulator.launch();
@@ -64,6 +67,7 @@ public class SpeedAndLoaderMenuTest {
         put(edit, Prefs.KEY_LOADER, loader);
         put(edit, Prefs.KEY_HIDE_CONTROLS, hide);
         put(edit, Prefs.KEY_KEYBOARD_SIZE, size);
+        put(edit, Prefs.KEY_FAST_FORWARD, fastForward);
         edit.commit();
     }
 
@@ -116,5 +120,15 @@ public class SpeedAndLoaderMenuTest {
 
         emulator.menu("Controls", "Keyboard", "Keyboard size: Standard", "Large");
         assertEquals("1", preferences.getString(Prefs.KEY_KEYBOARD_SIZE, null));
+    }
+
+    /** Fast forward was a fixed 500; now it is a setting, reachable from here. */
+    @Test
+    public void fastForwardSpeedCanBeChosenFromTheMenu() {
+        emulator.menu("Machine", "Fast forward: 500%", "200%");
+        assertEquals("200", preferences.getString(Prefs.KEY_FAST_FORWARD, null));
+
+        emulator.menu("Machine");
+        emulator.tap("Fast forward: 200%");
     }
 }

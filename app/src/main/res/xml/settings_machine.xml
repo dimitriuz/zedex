@@ -40,4 +40,10 @@
             android:entries="@array/speed_names"
             android:entryValues="@array/speed_values"
             android:defaultValue="100" />
+        <ListPreference
+            android:key="fastForwardSpeed"
+            android:title="@string/settings_fast_forward"
+            android:entries="@array/fast_forward_names"
+            android:entryValues="@array/fast_forward_values"
+            android:defaultValue="500" />
 </PreferenceScreen>

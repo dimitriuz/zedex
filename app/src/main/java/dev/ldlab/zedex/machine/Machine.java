@@ -76,6 +76,9 @@ public final class Machine {
     /** What holding fast forward runs at, in per cent of a real Spectrum. */
     private static final int FAST_FORWARD = 500;
 
+    /** The fastest the hold may be set to, however it was written. */
+    private static final int FAST_FORWARD_MAX = 5000;
+
     /**
      * How long to let the recorder finish its file before going anyway.
      *
@@ -415,7 +418,7 @@ public final class Machine {
         if (fastForwarding == on) return;
         fastForwarding = on;
 
-        FuseNative.setSpeed(on ? FAST_FORWARD : speed());
+        FuseNative.setSpeed(on ? fastForwardSpeed() : speed());
     }
 
     /**
@@ -461,6 +464,34 @@ public final class Machine {
         if (!fastForwarding) FuseNative.setSpeed(speed);
 
         host.note(R.string.hotkey_speed, String.valueOf(speed));
+    }
+
+    /** How fast the hold runs: the setting, 500 until somebody changes it. */
+    public int fastForwardSpeed() {
+        int stored = Prefs.number(preferences, Prefs.KEY_FAST_FORWARD, FAST_FORWARD);
+
+        return Math.max(SPEED_MIN, Math.min(FAST_FORWARD_MAX, stored));
+    }
+
+    /**
+     * The list Settings has, as a page. Takes effect at the next hold - a
+     * speed changed under a finger that is already down would be a surprise.
+     */
+    public MenuDrawer.Page fastForwardPage() {
+        return page -> {
+            String[] names = activity.getResources().getStringArray(R.array.fast_forward_names);
+            String[] values = activity.getResources().getStringArray(R.array.fast_forward_values);
+            int now = fastForwardSpeed();
+
+            for (int i = 0; i < values.length; i++) {
+                String value = values[i];
+
+                page.addChoice(names[i], Integer.parseInt(value) == now, () -> {
+                    preferences.edit().putString(Prefs.KEY_FAST_FORWARD, value).apply();
+                    host.note(R.string.quick_fast_forward, value);
+                });
+            }
+        };
     }
 
     /** What the speed is now, for a row that says so. */

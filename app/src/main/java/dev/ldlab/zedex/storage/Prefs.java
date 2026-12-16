@@ -49,6 +49,8 @@ public final class Prefs {
 
     public static final String KEY_BW_TV = "bwTv";
     public static final String KEY_SPEED = "speed";
+    /** How fast the fast-forward hold runs, per cent; 500 until changed. */
+    public static final String KEY_FAST_FORWARD = "fastForwardSpeed";
     public static final String KEY_BORDER = "border";
     public static final String KEY_MOUSE = "kempstonMouse";
     public static final String KEY_MOUSE_SENSITIVITY = "mouseSensitivity";

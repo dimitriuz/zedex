@@ -113,7 +113,7 @@ moment.
 
 | | | |
 | --- | --- | --- |
-| <img src="icons/fast_forward.svg" width="16"> | **Fast forward — hold** | 500%, silent, and only while held |
+| <img src="icons/fast_forward.svg" width="16"> | **Fast forward — hold** | 500% unless you change it (*Settings › Machine*, or the *Fast forward* row under *Machine…*), silent, and only while held |
 | <img src="icons/fullscreen.svg" width="16"> | **Fullscreen** | nothing but the picture and your thumbs |
 | <img src="icons/info.svg" width="16"> | **Game details** | the game's page. Not shown for a game the store cannot name — a tape from a file manager, or an entry inside a zip |
 | <img src="icons/menu.svg" width="16"> | **Menu** | ☰, below |

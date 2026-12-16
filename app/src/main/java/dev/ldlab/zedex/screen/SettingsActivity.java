@@ -2370,7 +2370,7 @@ public class SettingsActivity extends AppCompatActivity
                 }
             }
 
-            for (String key : new String[] { KEY_MACHINE, KEY_SPEED, KEY_SNAPSHOT_FORMAT,
+            for (String key : new String[] { KEY_MACHINE, KEY_SPEED, KEY_FAST_FORWARD, KEY_SNAPSHOT_FORMAT,
                                              KEY_FILTER,
                                              KEY_LOADER, KEY_AY_STEREO,
                                              KEY_TAPE_FORMAT,

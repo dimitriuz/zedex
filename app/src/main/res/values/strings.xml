@@ -584,6 +584,9 @@
 
     <string name="settings_emulation">Emulation</string>
     <string name="settings_speed">Speed</string>
+    <string name="settings_fast_forward">Fast forward speed</string>
+    <!-- %1$s is a percentage: how fast the fast-forward hold runs. -->
+    <string name="quick_fast_forward">Fast forward: %1$s%%</string>
     <string name="state_details">%1$s · %2$s</string>
     <string name="state_add">Add new snapshot</string>
     <string name="state_add_summary">Save the machine as it is now</string>
