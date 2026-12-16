@@ -891,4 +891,21 @@
     <string name="library_status_completed">Terminé</string>
     <string name="library_status_not_completed">Non terminé</string>
     <string name="library_status_played">Déjà ouvert</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Désactivé</string>
+    <string name="loader_short_safe">Sûr</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Avance rapide: %1$s%%</string>
+    <string name="quick_hide_controls">Masquer au repos: %1$s</string>
+    <string name="quick_keyboard_size">Taille du clavier: %1$s</string>
+    <string name="quick_loader">Chargement rapide: %1$s</string>
+    <string name="quick_speed">Vitesse: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">Impossible de lire la liste des jeux d\'ES-DE: %1$s</string>
+    <string name="settings_fast_forward">Vitesse d’avance rapide</string>
+    <string name="settings_mouse">Souris Kempston</string>
+    <string name="settings_mouse_summary">Branche l’interface. La manette et un glissement sur l’image déplacent le pointeur. Aussi dans ☰ Commandes…, et ici pour pouvoir la désactiver hors de la machine</string>
+    <string name="speed_custom_apply">Appliquer cette vitesse</string>
+    <string name="speed_custom_bad">Une vitesse est un nombre de %1$d à %2$d</string>
+    <string name="speed_custom_hint">Vitesse personnalisée, de %1$d à %2$d pour cent</string>
 </resources>

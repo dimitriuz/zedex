@@ -46,6 +46,11 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_cat_mouse">
+        <SwitchPreference
+            android:key="kempstonMouse"
+            android:title="@string/settings_mouse"
+            android:summary="@string/settings_mouse_summary"
+            android:defaultValue="false" />
         <ListPreference
             android:key="mouseSensitivity"
             android:title="@string/settings_sensitivity"

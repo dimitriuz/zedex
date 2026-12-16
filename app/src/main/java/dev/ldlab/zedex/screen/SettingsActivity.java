@@ -1263,7 +1263,13 @@ public class SettingsActivity extends AppCompatActivity
                         Toast.LENGTH_LONG).show();
             } else if (failure != null) {
                 android.util.Log.w("Zedex", "cannot link ES-DE", failure);
-                Toast.makeText(getActivity(), R.string.settings_esde_link_failed,
+                // Which line, when the parser says: a gamelist somebody has
+                // edited by hand is the usual reason, and "could not read"
+                // alone leaves them nothing to fix.
+                String why = failure.getMessage();
+                Toast.makeText(getActivity(), why == null
+                        ? getString(R.string.settings_esde_link_failed)
+                        : getString(R.string.settings_esde_link_failed_why, why),
                         Toast.LENGTH_LONG).show();
             } else if (found.isEmpty()) {
                 Toast.makeText(getActivity(), R.string.settings_esde_link_empty,
@@ -2370,7 +2376,7 @@ public class SettingsActivity extends AppCompatActivity
                 }
             }
 
-            for (String key : new String[] { KEY_MACHINE, KEY_SPEED, KEY_SNAPSHOT_FORMAT,
+            for (String key : new String[] { KEY_MACHINE, KEY_SPEED, KEY_FAST_FORWARD, KEY_SNAPSHOT_FORMAT,
                                              KEY_FILTER,
                                              KEY_LOADER, KEY_AY_STEREO,
                                              KEY_TAPE_FORMAT,
@@ -2393,6 +2399,10 @@ public class SettingsActivity extends AppCompatActivity
                     // a per cent sign in the entry has to be escaped.
                     if (entry != null) {
                         preference.setSummary(entry.toString().replace("%", "%%"));
+                    } else if (KEY_SPEED.equals(key)) {
+                        // A speed typed into the menu is a value the list does
+                        // not name, and would otherwise show no summary at all.
+                        preference.setSummary(((ListPreference) preference).getValue() + "%%");
                     }
                 }
             }

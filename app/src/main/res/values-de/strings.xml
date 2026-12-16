@@ -891,4 +891,21 @@
     <string name="library_status_completed">Durchgespielt</string>
     <string name="library_status_not_completed">Nicht durchgespielt</string>
     <string name="library_status_played">Schon geöffnet</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Aus</string>
+    <string name="loader_short_safe">Sicher</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Schnellvorlauf: %1$s%%</string>
+    <string name="quick_hide_controls">Bei Inaktivität ausblenden: %1$s</string>
+    <string name="quick_keyboard_size">Tastaturgröße: %1$s</string>
+    <string name="quick_loader">Schnelles Laden: %1$s</string>
+    <string name="quick_speed">Geschwindigkeit: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">ES-DEs Spieleliste konnte nicht gelesen werden: %1$s</string>
+    <string name="settings_fast_forward">Schnellvorlauf-Geschwindigkeit</string>
+    <string name="settings_mouse">Kempston-Maus</string>
+    <string name="settings_mouse_summary">Steckt die Schnittstelle an. Steuerkreuz und Wischen über das Bild bewegen den Zeiger. Auch unter ☰ Steuerung…, und hier, damit sie sich auch außerhalb der laufenden Maschine ausschalten lässt</string>
+    <string name="speed_custom_apply">Diese Geschwindigkeit setzen</string>
+    <string name="speed_custom_bad">Eine Geschwindigkeit ist eine Zahl von %1$d bis %2$d</string>
+    <string name="speed_custom_hint">Eigene Geschwindigkeit, %1$d bis %2$d Prozent</string>
 </resources>

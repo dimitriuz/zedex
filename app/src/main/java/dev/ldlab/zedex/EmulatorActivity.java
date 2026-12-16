@@ -621,6 +621,8 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
             }
         });
 
+        controls.setOnLayoutChoice(this::applyHideControls);
+
         applyScale();
         controls.applyControls();
         applyFullscreen();
@@ -1437,6 +1439,24 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
                                       : R.string.quick_turbo_off),
                       () -> setTurbo(!turbo));
         }
+
+        // Speed and fast loading: the two settings that used to mean leaving
+        // the game for Settings and coming back. Each says what it is now and
+        // opens the sheet's page of the rest, the way the controls rows do - a
+        // RZX that plays a little slow wants a number, and a loader worth
+        // watching wants the acceleration off for as long as it takes.
+        rows.rule();
+        rows.item(R.drawable.ic_fast_forward,
+                  getString(R.string.quick_speed, String.valueOf(machine.currentSpeed())),
+                  () -> menu.go(getString(R.string.settings_speed), machine.speedPage()));
+        rows.item(R.drawable.ic_fast_forward,
+                  getString(R.string.quick_fast_forward,
+                            String.valueOf(machine.fastForwardSpeed())),
+                  () -> menu.go(getString(R.string.settings_fast_forward),
+                                machine.fastForwardPage()));
+        rows.item(R.drawable.ic_tape,
+                  getString(R.string.quick_loader, machine.loaderName()),
+                  () -> menu.go(getString(R.string.settings_loader), machine.loaderPage()));
     }
 
     /**

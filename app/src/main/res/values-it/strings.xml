@@ -891,4 +891,21 @@
     <string name="library_status_completed">Completato</string>
     <string name="library_status_not_completed">Non completato</string>
     <string name="library_status_played">Già aperto</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Spento</string>
+    <string name="loader_short_safe">Sicuro</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Avanzamento rapido: %1$s%%</string>
+    <string name="quick_hide_controls">Nascondi a riposo: %1$s</string>
+    <string name="quick_keyboard_size">Dimensione della tastiera: %1$s</string>
+    <string name="quick_loader">Caricamento rapido: %1$s</string>
+    <string name="quick_speed">Velocità: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">Non si è potuto leggere l\'elenco dei giochi di ES-DE: %1$s</string>
+    <string name="settings_fast_forward">Velocità di avanzamento rapido</string>
+    <string name="settings_mouse">Mouse Kempston</string>
+    <string name="settings_mouse_summary">Collega l’interfaccia. Il pad e il trascinamento sull’immagine muovono il puntatore. Anche in ☰ Controlli…, e qui per poterlo spegnere fuori dalla macchina</string>
+    <string name="speed_custom_apply">Imposta questa velocità</string>
+    <string name="speed_custom_bad">Una velocità è un numero da %1$d a %2$d</string>
+    <string name="speed_custom_hint">Velocità personalizzata, da %1$d a %2$d per cento</string>
 </resources>

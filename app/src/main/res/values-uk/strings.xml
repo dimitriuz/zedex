@@ -908,4 +908,21 @@
     <string name="library_status_completed">Пройдено</string>
     <string name="library_status_not_completed">Не пройдено</string>
     <string name="library_status_played">Уже відкривалося</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Вимк.</string>
+    <string name="loader_short_safe">Безпечно</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Прискорення: %1$s%%</string>
+    <string name="quick_hide_controls">Ховати в спокої: %1$s</string>
+    <string name="quick_keyboard_size">Розмір клавіатури: %1$s</string>
+    <string name="quick_loader">Швидке завантаження: %1$s</string>
+    <string name="quick_speed">Швидкість: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">Не вдалося прочитати список ігор ES-DE: %1$s</string>
+    <string name="settings_fast_forward">Швидкість прискорення</string>
+    <string name="settings_mouse">Мишка Kempston</string>
+    <string name="settings_mouse_summary">Підключає інтерфейс. Геймпад і перетягування по зображенню рухають вказівник. Також у ☰ Керування…, а тут — щоб її можна було вимкнути, не запускаючи машину</string>
+    <string name="speed_custom_apply">Задати цю швидкість</string>
+    <string name="speed_custom_bad">Швидкість — число від %1$d до %2$d</string>
+    <string name="speed_custom_hint">Власна швидкість, від %1$d до %2$d відсотків</string>
 </resources>

@@ -48,7 +48,7 @@ public final class Suggested {
      * "128" as well as "+2", so the longer token has to be looked for first or
      * every +2 game would suggest a plain 128K.
      *
-     * <b>Checked against the real vocabulary.</b> {@code GET /v3/metadata/}
+     * <b>Checked against the real vocabulary.</b> {@code GET /v5/metadata} (v3 before it was retired)
      * answers with every value ZXDB uses and how many entries carry each;
      * {@code SuggestedTest} holds that list and asserts both directions of
      * this table against it. Before that call was possible this was written
@@ -400,7 +400,7 @@ public final class Suggested {
      * them still works, because the matching above is by substring and a
      * value this app has never seen is refused rather than mistaken.
      *
-     * Every value here comes from {@code GET /v3/metadata/}, which answers
+     * Every value here comes from {@code GET /v5/metadata} (v3 before it was retired), which answers
      * with the whole vocabulary - so these are the exact strings a scraped
      * record would carry, and a hand-filled game reads the same as a scraped
      * one everywhere downstream. Ordered as somebody would look for them

@@ -463,11 +463,15 @@
     <string name="settings_tape_format">Save tape format</string>
 
     <!-- The Controls tab: the choices that persist and are rarely changed. What
-         is toggled while playing - showing the joystick or the keyboard, the
-         mouse on and off - stays in the ☰ menu and the quick bar. -->
+         is toggled while playing - showing the joystick or the keyboard - stays
+         in the ☰ menu and the quick bar. The mouse is in both: it is a mode
+         that takes the pad over, so it has to be reachable from somewhere the
+         machine need not be running. -->
     <string name="settings_cat_joystick">Joystick</string>
     <string name="settings_cat_keyboard">Keyboard</string>
     <string name="settings_cat_mouse">Mouse</string>
+    <string name="settings_mouse">Kempston mouse</string>
+    <string name="settings_mouse_summary">Plug the interface in. The pad and a drag across the picture move the pointer. Also in ☰ Controls…, and here so it can be turned off from outside the machine</string>
     <string name="settings_joystick_interface">Interface</string>
     <string name="settings_joystick_interface_summary">Which of the Spectrum\u2019s joystick interfaces the pad comes out as, or Keyboard for keys instead</string>
     <string name="settings_key_profile">Key profile</string>
@@ -509,6 +513,20 @@
     <string name="settings_turbo_summary">Twice the processor, on a Pentagon or a Scorpion. The screen still runs at 50 Hz and the music keeps its tempo; the game simply gets twice as much done between frames. Other machines ignore it.</string>
     <string name="quick_turbo_on">Turbo: on — 7 MHz</string>
     <string name="quick_turbo_off">Turbo: off — 3.5 MHz</string>
+    <!-- %1$s is a percentage, 25 or 140: the machine's speed now. -->
+    <string name="quick_speed">Speed: %1$s%%</string>
+    <string name="speed_custom_hint">Custom speed, %1$d to %2$d per cent</string>
+    <string name="speed_custom_apply">Set this speed</string>
+    <string name="speed_custom_bad">A speed is a number from %1$d to %2$d</string>
+    <!-- %1$s is how the tape loaders are sped up now: Off, Safe or Turbo. -->
+    <string name="quick_loader">Fast loading: %1$s</string>
+    <string name="loader_short_off">Off</string>
+    <string name="loader_short_safe">Safe</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <!-- %1$s is how long the controls stay without a touch: Never, After 5 seconds… -->
+    <string name="quick_hide_controls">Hide when idle: %1$s</string>
+    <!-- %1$s is the keyboard's size: Standard, Large or Largest. -->
+    <string name="quick_keyboard_size">Keyboard size: %1$s</string>
     <string name="turbo_on">Turbo on — 7 MHz</string>
     <string name="turbo_off">Turbo off — 3.5 MHz</string>
     <string name="settings_volume_beeper">Beeper volume</string>
@@ -570,6 +588,9 @@
 
     <string name="settings_emulation">Emulation</string>
     <string name="settings_speed">Speed</string>
+    <string name="settings_fast_forward">Fast forward speed</string>
+    <!-- %1$s is a percentage: how fast the fast-forward hold runs. -->
+    <string name="quick_fast_forward">Fast forward: %1$s%%</string>
     <string name="state_details">%1$s · %2$s</string>
     <string name="state_add">Add new snapshot</string>
     <string name="state_add_summary">Save the machine as it is now</string>
@@ -683,6 +704,7 @@
          the folder that would fix it. -->
     <string name="settings_esde_link_empty">ES-DE has no games listed for this content folder</string>
     <string name="settings_esde_link_failed">Could not read ES-DE’s list of games</string>
+    <string name="settings_esde_link_failed_why">Could not read ES-DE’s list of games: %1$s</string>
     <string name="settings_esde_link_needs_esde">Install ES-DE to link to it</string>
     <string name="settings_esde_link_unreachable">Could not reach ES-DE — pick its folder below</string>
     <string name="settings_esde_folder">ES-DE’s folder</string>

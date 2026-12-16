@@ -3,14 +3,18 @@
     <string-array name="speed_names">
         <item>25%</item>
         <item>50%</item>
+        <item>75%</item>
         <item>100%</item>
+        <item>150%</item>
         <item>200%</item>
         <item>500%</item>
     </string-array>
     <string-array name="speed_values">
         <item>25</item>
         <item>50</item>
+        <item>75</item>
         <item>100</item>
+        <item>150</item>
         <item>200</item>
         <item>500</item>
     </string-array>
@@ -32,6 +36,22 @@
 
     <!-- Three of Fuse's tape settings in the combinations worth having; see
          OPTION_LOADER_ACCELERATION in android_bridge.c. -->
+    <!-- How fast fast forward runs while it is held. -->
+    <string-array name="fast_forward_names">
+        <item>200%</item>
+        <item>300%</item>
+        <item>500%</item>
+        <item>1000%</item>
+        <item>2000%</item>
+    </string-array>
+    <string-array name="fast_forward_values">
+        <item>200</item>
+        <item>300</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+    </string-array>
+
     <string-array name="loader_names">
         <item>Off — real time</item>
         <item>Safe — ROM loaders</item>
