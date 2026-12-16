@@ -908,4 +908,21 @@
     <string name="library_status_completed">Dohráno</string>
     <string name="library_status_not_completed">Nedohráno</string>
     <string name="library_status_played">Již otevřeno</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Vypnuto</string>
+    <string name="loader_short_safe">Bezpečně</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Zrychlení: %1$s%%</string>
+    <string name="quick_hide_controls">Skrýt při nečinnosti: %1$s</string>
+    <string name="quick_keyboard_size">Velikost klávesnice: %1$s</string>
+    <string name="quick_loader">Rychlé načítání: %1$s</string>
+    <string name="quick_speed">Rychlost: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">Seznam her ES-DE se nepodařilo přečíst: %1$s</string>
+    <string name="settings_fast_forward">Rychlost zrychlení</string>
+    <string name="settings_mouse">Myš Kempston</string>
+    <string name="settings_mouse_summary">Zapojí rozhraní. Ukazatel pohybuje ovladač a tažení po obraze. Také v ☰ Ovládání…, a tady proto, aby šlo vypnout mimo běžící stroj</string>
+    <string name="speed_custom_apply">Nastavit tuto rychlost</string>
+    <string name="speed_custom_bad">Rychlost je číslo od %1$d do %2$d</string>
+    <string name="speed_custom_hint">Vlastní rychlost, %1$d až %2$d procent</string>
 </resources>

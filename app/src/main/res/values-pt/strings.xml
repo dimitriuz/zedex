@@ -894,4 +894,21 @@
     <string name="library_status_completed">Concluído</string>
     <string name="library_status_not_completed">Não concluído</string>
     <string name="library_status_played">Já aberto</string>
+
+    <!-- Added with the speed, fast loading and mouse menus. -->
+    <string name="loader_short_off">Desligado</string>
+    <string name="loader_short_safe">Seguro</string>
+    <string name="loader_short_turbo">Turbo</string>
+    <string name="quick_fast_forward">Avanço rápido: %1$s%%</string>
+    <string name="quick_hide_controls">Ocultar em repouso: %1$s</string>
+    <string name="quick_keyboard_size">Tamanho do teclado: %1$s</string>
+    <string name="quick_loader">Carregamento rápido: %1$s</string>
+    <string name="quick_speed">Velocidade: %1$s%%</string>
+    <string name="settings_esde_link_failed_why">Não foi possível ler a lista de jogos do ES-DE: %1$s</string>
+    <string name="settings_fast_forward">Velocidade do avanço rápido</string>
+    <string name="settings_mouse">Rato Kempston</string>
+    <string name="settings_mouse_summary">Liga a interface. O comando e arrastar sobre a imagem movem o ponteiro. Também em ☰ Controlos…, e aqui para poder desligá-lo fora da máquina</string>
+    <string name="speed_custom_apply">Definir esta velocidade</string>
+    <string name="speed_custom_bad">Uma velocidade é um número de %1$d a %2$d</string>
+    <string name="speed_custom_hint">Velocidade personalizada, de %1$d a %2$d por cento</string>
 </resources>
