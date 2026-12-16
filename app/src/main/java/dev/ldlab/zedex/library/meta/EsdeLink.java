@@ -20,6 +20,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.InputSource;
+import java.io.StringReader;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -120,7 +123,41 @@ public final class EsdeLink {
         if (in == null) return games; // ES-DE is reachable but has scraped nothing for this system yet
 
         try (InputStream stream = in) {
-            Document document = builder().parse(stream);
+            return parseGameList(stream);
+        } catch (IOException e) {
+            throw e;
+        } catch (SAXParseException e) {
+            throw new IOException("cannot parse " + GAMELIST + " at line "
+                    + e.getLineNumber() + ": " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new IOException("cannot parse " + GAMELIST, e);
+        }
+    }
+
+    /**
+     * Reads a gamelist, forgiving what a hand edit or another scraper leaves.
+     *
+     * A byte order mark or blank lines before {@code <?xml} are refused by the
+     * parser ("XML declaration allowed only at the start"), and so is any
+     * character XML 1.0 has no way to write - a control code in a scraped
+     * description is the usual one. Neither says anything is wrong with the
+     * games, so both are dropped rather than taken as proof the file is
+     * unreadable. A real syntax error still throws, with its line number.
+     */
+    // Package private so a test can drive it without a device.
+    static List<Meta> parseGameList(InputStream stream) throws Exception {
+        List<Meta> games = new ArrayList<>();
+
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        int count;
+        while ((count = stream.read(chunk)) != -1) buffer.write(chunk, 0, count);
+
+        String text = buffer.toString(StandardCharsets.UTF_8.name());
+        text = tidy(text);
+
+        {
+            Document document = builder().parse(new InputSource(new StringReader(text)));
             if (!"gameList".equals(document.getDocumentElement().getNodeName())) {
                 throw new IOException(GAMELIST + " is not a gameList file");
             }
@@ -158,13 +195,23 @@ public final class EsdeLink {
                         .source(Meta.ESDE)
                         .build());
             }
-        } catch (IOException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IOException("cannot parse " + GAMELIST, e);
         }
 
         return games;
+    }
+
+    /** Drops a BOM, leading whitespace and characters XML 1.0 cannot hold. */
+    static String tidy(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        int i = 0;
+        while (i < text.length() && (text.charAt(i) == '\uFEFF' || Character.isWhitespace(text.charAt(i)))) i++;
+        for (; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean ok = c == 0x9 || c == 0xA || c == 0xD
+                    || (c >= 0x20 && c != 0xFFFE && c != 0xFFFF);
+            if (ok) out.append(c);
+        }
+        return out.toString();
     }
 
     /** Where ES-DE keeps its media for {@code zxspectrum}, or null if it cannot be reached. */

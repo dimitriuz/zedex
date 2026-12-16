@@ -149,7 +149,7 @@ public class ZxInfoTest {
 
     /** Written from the specification, not recorded - see the class comment. */
     /**
-     * The real thing: {@code GET /v5/filecheck/dc93198d211b845a1977b0b38506ce50},
+     * The real thing: {@code GET /v3/filecheck/dc93198d211b845a1977b0b38506ce50},
      * the md5 of a TOSEC copy of Arkanoid, answered 2026-08-10.
      *
      * Unaltered but for the {@code sha512}, which is cut short because its

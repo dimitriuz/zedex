@@ -704,6 +704,7 @@
          the folder that would fix it. -->
     <string name="settings_esde_link_empty">ES-DE has no games listed for this content folder</string>
     <string name="settings_esde_link_failed">Could not read ES-DE’s list of games</string>
+    <string name="settings_esde_link_failed_why">Could not read ES-DE’s list of games: %1$s</string>
     <string name="settings_esde_link_needs_esde">Install ES-DE to link to it</string>
     <string name="settings_esde_link_unreachable">Could not reach ES-DE — pick its folder below</string>
     <string name="settings_esde_folder">ES-DE’s folder</string>

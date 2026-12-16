@@ -532,11 +532,6 @@ public class ZxInfoCatalogueTest {
      * empty Categories shelf, which on screen is indistinguishable from a
      * screen that failed to draw.
      *
-     * <b>Re-recorded from v5 on 2026-12-16</b> ({@code GET /v5/metadata}): the buckets are now
-     * wrapped, {@code {"genretypes":{"parameter":..,"values":[{"value":..,"doc_count":..}]}}},
-     * and the counts below are that capture's own. v3, which sent the bare array above, is
-     * gone. The lists emptied here were trimmed, not sent empty.
-     *
      * The two arrays that are empty here are empty because they were not read,
      * not because the service sent them so - an honest gap rather than an
      * invention, and {@code ZxInfoCatalogue.keyOf} is lenient for that reason.
@@ -552,11 +547,10 @@ public class ZxInfoCatalogueTest {
      * body of past its key names.
      */
     private static final String METADATA_LIVE = "{"
-            + "\"machinetypes\":{\"parameter\":\"machinetype\",\"type\":\"S\",\"values\":[]},"
-            + "\"genretypes\":{\"parameter\":\"genretype\",\"type\":\"S\",\"values\":["
-            + "{\"value\":\"Arcade Game\",\"doc_count\":12798},"
-            + "{\"value\":\"Utility\",\"doc_count\":6497}]},"
-            + "\"features\":{\"group\":\"F\",\"type\":\"G\",\"values\":[]}}";
+            + "\"machinetypes\":[],"
+            + "\"genretypes\":[{\"key\":\"Arcade Game\",\"doc_count\":12451},"
+            + "                {\"key\":\"Utility\",\"doc_count\":6436}],"
+            + "\"features\":[]}";
 
     // --- the shelves --------------------------------------------------------------------
 
@@ -1186,9 +1180,9 @@ public class ZxInfoCatalogueTest {
             // takes is in the path - so it says thirty in the one place it can.
             // Everything else here is a search.
             if ("random".equals(shelf.id())) {
-                assertTrue(url, url.startsWith(ZxInfo.API + "entries/random/30?"));
+                assertTrue(url, url.startsWith(ZxInfo.API + "games/random/30?"));
             } else {
-                assertTrue(url, url.startsWith(ZxInfo.API + "search/"));
+                assertTrue(url, url.startsWith(ZxInfo.API + "search?"));
                 assertTrue(url, url.contains("size=30"));
             }
         }
@@ -1197,7 +1191,7 @@ public class ZxInfoCatalogueTest {
     @Test
     public void thesearchShelfSearchesForTheTypedText() throws Exception {
         assertTrue(urlOpening(shelfNamed("search"), Catalogue.Query.text("head"))
-                           .contains("search/head?"));
+                           .contains("query=head"));
     }
 
     /**
@@ -1234,11 +1228,11 @@ public class ZxInfoCatalogueTest {
         catalogue.open(q, Catalogue.Query.none(), 0);
 
         String url = http.asked.get(0);
-        assertTrue(url, url.startsWith(ZxInfo.API + "entries/byletter/Q?"));
+        assertTrue(url, url.startsWith(ZxInfo.API + "games/byletter/Q?"));
         assertTrue(url, url.contains("mode=compact"));
         assertTrue(url, url.contains("size=30"));
 
-        assertFalse("a letter is not a search: " + url, url.contains("search/"));
+        assertFalse("a letter is not a search: " + url, url.contains("search?"));
         assertFalse("the letter went as a query as well as a path: " + url,
                     url.contains("query="));
         assertFalse("a guessed sort value came back: " + url, url.contains("sort="));
@@ -1365,7 +1359,7 @@ public class ZxInfoCatalogueTest {
         catalogue.open(digits, Catalogue.Query.none(), 0);
 
         String url = http.asked.get(0);
-        assertTrue(url, url.startsWith(ZxInfo.API + "entries/byletter/%23?"));
+        assertTrue(url, url.startsWith(ZxInfo.API + "games/byletter/%23?"));
         assertTrue(url, url.contains("mode=compact"));
         assertTrue(url, url.contains("size=30"));
 
@@ -1422,10 +1416,10 @@ public class ZxInfoCatalogueTest {
     public void thesurpriseShelfAsksTheRandomEndpointForThirty() throws Exception {
         String url = urlOpening(shelfNamed("random"), Catalogue.Query.none());
 
-        assertTrue(url, url.startsWith(ZxInfo.API + "entries/random/30?"));
+        assertTrue(url, url.startsWith(ZxInfo.API + "games/random/30?"));
         assertTrue(url, url.contains("mode=compact"));
 
-        assertFalse("a surprise is not a search: " + url, url.contains("search/"));
+        assertFalse("a surprise is not a search: " + url, url.contains("search?"));
         assertFalse("the old random offset came back: " + url, url.contains("offset="));
         assertNoFilter(url);
     }
@@ -1454,7 +1448,7 @@ public class ZxInfoCatalogueTest {
 
         // The same question, asked again: there is no page to ask for and the
         // answer is different anyway.
-        assertEquals(ZxInfo.API + "entries/random/30?mode=compact", http.asked.get(0));
+        assertEquals(ZxInfo.API + "games/random/30?mode=compact", http.asked.get(0));
     }
 
     /**
@@ -1514,7 +1508,7 @@ public class ZxInfoCatalogueTest {
         Catalogue.Page again = catalogue.open(random, Catalogue.Query.none(), 0);
 
         assertEquals("opening the shelf again asked for nothing", 1, http.asked.size());
-        assertEquals(ZxInfo.API + "entries/random/30?mode=compact", http.asked.get(0));
+        assertEquals(ZxInfo.API + "games/random/30?mode=compact", http.asked.get(0));
         assertEquals(1, again.items().size());
     }
 
@@ -1545,7 +1539,7 @@ public class ZxInfoCatalogueTest {
 
         new ZxInfoCatalogue(http).open(shelf(http, "genres"), Catalogue.Query.none(), 0);
 
-        assertEquals(ZxInfo.API + "metadata", http.asked.get(0));
+        assertEquals(ZxInfo.API + "metadata/", http.asked.get(0));
     }
 
     /**
@@ -1571,7 +1565,7 @@ public class ZxInfoCatalogueTest {
         catalogue.open(utility, Catalogue.Query.none(), 0);
 
         String url = http.asked.get(1);
-        assertTrue(url, url.startsWith(ZxInfo.API + "search/"));
+        assertTrue(url, url.startsWith(ZxInfo.API + "search?"));
         assertTrue(url, url.contains("genretype=Utility"));
         assertFalse("the shelf id's prefix went out in the request: " + url,
                     url.contains("%3A"));
@@ -1639,7 +1633,7 @@ public class ZxInfoCatalogueTest {
                        Catalogue.Query.none(), 0);
 
         String url = http.asked.get(0);
-        assertEquals(ZxInfo.API + "entries/morelikethis/0002259?mode=compact&size=30", url);
+        assertEquals(ZxInfo.API + "games/morelikethis/0002259?mode=compact&size=30", url);
         assertFalse("the shelf id's prefix went out in the request: " + url,
                     url.contains("%3A"));
         assertNoFilter(url);
