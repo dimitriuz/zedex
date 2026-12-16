@@ -463,11 +463,15 @@
     <string name="settings_tape_format">Save tape format</string>
 
     <!-- The Controls tab: the choices that persist and are rarely changed. What
-         is toggled while playing - showing the joystick or the keyboard, the
-         mouse on and off - stays in the ☰ menu and the quick bar. -->
+         is toggled while playing - showing the joystick or the keyboard - stays
+         in the ☰ menu and the quick bar. The mouse is in both: it is a mode
+         that takes the pad over, so it has to be reachable from somewhere the
+         machine need not be running. -->
     <string name="settings_cat_joystick">Joystick</string>
     <string name="settings_cat_keyboard">Keyboard</string>
     <string name="settings_cat_mouse">Mouse</string>
+    <string name="settings_mouse">Kempston mouse</string>
+    <string name="settings_mouse_summary">Plug the interface in. The pad and a drag across the picture move the pointer. Also in ☰ Controls…, and here so it can be turned off from outside the machine</string>
     <string name="settings_joystick_interface">Interface</string>
     <string name="settings_joystick_interface_summary">Which of the Spectrum\u2019s joystick interfaces the pad comes out as, or Keyboard for keys instead</string>
     <string name="settings_key_profile">Key profile</string>

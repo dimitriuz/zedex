@@ -34,6 +34,7 @@ public class SpeedAndLoaderMenuTest {
     private String hide;
     private String size;
     private String fastForward;
+    private boolean mouse;
 
     @Before
     public void setUp() {
@@ -45,6 +46,7 @@ public class SpeedAndLoaderMenuTest {
         hide = preferences.getString(Prefs.KEY_HIDE_CONTROLS, null);
         size = preferences.getString(Prefs.KEY_KEYBOARD_SIZE, null);
         fastForward = preferences.getString(Prefs.KEY_FAST_FORWARD, null);
+        mouse = preferences.getBoolean(Prefs.KEY_MOUSE, false);
 
         // Known starting points, written before the launch so the rows read them.
         preferences.edit()
@@ -53,6 +55,7 @@ public class SpeedAndLoaderMenuTest {
                 .putString(Prefs.KEY_HIDE_CONTROLS, "0")
                 .putString(Prefs.KEY_KEYBOARD_SIZE, "0")
                 .putString(Prefs.KEY_FAST_FORWARD, "500")
+                .putBoolean(Prefs.KEY_MOUSE, false)
                 .commit();
 
         emulator.launch();
@@ -68,6 +71,7 @@ public class SpeedAndLoaderMenuTest {
         put(edit, Prefs.KEY_HIDE_CONTROLS, hide);
         put(edit, Prefs.KEY_KEYBOARD_SIZE, size);
         put(edit, Prefs.KEY_FAST_FORWARD, fastForward);
+        edit.putBoolean(Prefs.KEY_MOUSE, mouse);
         edit.commit();
     }
 
@@ -130,5 +134,19 @@ public class SpeedAndLoaderMenuTest {
 
         emulator.menu("Machine");
         emulator.tap("Fast forward: 200%");
+    }
+
+    /**
+     * The mouse used to be switchable only from the machine's own menus, so a
+     * machine that would not start left no way to turn it off. Settings has the
+     * switch now, and it writes the same key the menu does.
+     */
+    @Test
+    public void theMouseCanBeSwitchedOnFromSettings() {
+        emulator.menu("Settings");
+        emulator.tap("Controls");
+        emulator.tap("Kempston mouse");
+
+        assertEquals(true, preferences.getBoolean(Prefs.KEY_MOUSE, false));
     }
 }
