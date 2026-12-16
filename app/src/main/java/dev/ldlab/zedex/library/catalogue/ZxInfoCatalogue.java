@@ -433,7 +433,7 @@ public final class ZxInfoCatalogue implements Catalogue {
 
     @Override
     public Item item(String id) throws ScrapeException {
-        JSONObject reply = object(ask("games/" + Uri.encode(id) + "?mode=compact"));
+        JSONObject reply = object(ask("entries/" + Uri.encode(id) + "?mode=compact"));
         JSONObject source = reply == null ? null : reply.optJSONObject("_source");
 
         return source == null ? null : itemFrom(id, source);
@@ -523,7 +523,7 @@ public final class ZxInfoCatalogue implements Catalogue {
             return randomFor();
         }
 
-        return searchFor("query=" + Uri.encode(query.text()), page, size);
+        return paged("search/" + Uri.encode(query.text()), "", page, size);
     }
 
     /**
@@ -550,7 +550,9 @@ public final class ZxInfoCatalogue implements Catalogue {
      * thirty more, sharing no id with the first.
      */
     private static String searchFor(String criterion, int page, int size) {
-        return paged("search", criterion, page, size);
+        // A trailing slash, and not a style choice: v5 answers a bare "search?genretype="
+        // with a 77-byte "Hello World" stub, and only "search/?..." is the match-all.
+        return paged("search/", criterion, page, size);
     }
 
     /**
@@ -608,7 +610,7 @@ public final class ZxInfoCatalogue implements Catalogue {
         // Encoded although a letter never needs it: what arrives here is a
         // substring of a shelf id, and the one way this can go wrong is the
         // LETTER_PREFIX leaking into the path.
-        return paged("games/byletter/" + Uri.encode(letter), "", page, size);
+        return paged("entries/byletter/" + Uri.encode(letter), "", page, size);
     }
 
     /**
@@ -660,7 +662,7 @@ public final class ZxInfoCatalogue implements Catalogue {
      * to correct.
      */
     private static String randomFor() {
-        return "games/random/" + PAGE_SIZE + "?mode=compact";
+        return "entries/random/" + PAGE_SIZE + "?mode=compact";
     }
 
     /**
@@ -702,7 +704,7 @@ public final class ZxInfoCatalogue implements Catalogue {
      * leaking into the path.
      */
     private static String likeFor(String id) {
-        return "games/morelikethis/" + Uri.encode(id) + "?mode=compact&size=" + PAGE_SIZE;
+        return "entries/morelikethis/" + Uri.encode(id) + "?mode=compact&size=" + PAGE_SIZE;
     }
 
     /**
@@ -742,7 +744,7 @@ public final class ZxInfoCatalogue implements Catalogue {
 
             // Through text() like everything else: optString answers the
             // string "null" for a JSON null, and that id would go straight
-            // back out as games/null?mode=compact.
+            // back out as entries/null?mode=compact.
             String id = text(hit, "_id");
             if (id == null) continue;
 
@@ -814,11 +816,19 @@ public final class ZxInfoCatalogue implements Catalogue {
      * {@code entry_id} before anybody could check. The verified name is first.
      */
     private Page genres() throws ScrapeException {
-        JSONObject reply = object(ask("metadata/"));
+        JSONObject reply = object(ask("metadata"));
         List<Shelf> found = new ArrayList<>();
 
-        JSONArray genres = reply == null ? null : reply.optJSONArray("genretypes");
-        if (genres == null && reply != null) genres = reply.optJSONArray("genretype");
+        // v5 wraps the buckets: {"genretypes":{"parameter":"genretype","values":[
+        // {"value":"Arcade Game","doc_count":12798},...]}}. v3 sent the array
+        // itself, and both are read so a recorded v3 reply still parses.
+        JSONArray genres = null;
+        if (reply != null) {
+            JSONObject wrapped = reply.optJSONObject("genretypes");
+            genres = wrapped != null ? wrapped.optJSONArray("values")
+                                     : reply.optJSONArray("genretypes");
+            if (genres == null) genres = reply.optJSONArray("genretype");
+        }
 
         for (int at = 0; genres != null && at < genres.length(); at++) {
             String key = keyOf(genres.opt(at));

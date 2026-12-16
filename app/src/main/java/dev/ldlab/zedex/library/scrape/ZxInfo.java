@@ -69,7 +69,7 @@ public final class ZxInfo implements Provider {
      */
     public static final String API_HOST = "api.zxinfo.dk";
 
-    public static final String API = "https://" + API_HOST + "/v3/";
+    public static final String API = "https://" + API_HOST + "/v5/";
 
     /** Where the files themselves live. Most of what a record names is
      *  relative to this, and none of it is an API call. */
@@ -239,8 +239,8 @@ public final class ZxInfo implements Provider {
         String title = titleOf(filename);
         if (title.isEmpty()) return Collections.emptyList();
 
-        JSONObject reply = object(ask("search?query=" + Uri.encode(title)
-                                      + "&titlesonly=true&mode=compact"
+        JSONObject reply = object(ask("search/" + Uri.encode(title)
+                                      + "?titlesonly=true&mode=compact"
                                       + "&size=" + CANDIDATES));
         if (reply == null) return Collections.emptyList();
 
@@ -297,7 +297,7 @@ public final class ZxInfo implements Provider {
 
     @Override
     public Scraped fetch(Candidate candidate, Wanted wanted) throws ScrapeException {
-        JSONObject reply = object(ask("games/" + Uri.encode(candidate.handle) + "?mode=compact"));
+        JSONObject reply = object(ask("entries/" + Uri.encode(candidate.handle) + "?mode=compact"));
         if (reply == null) throw malformed("no record for entry " + candidate.handle);
 
         JSONObject game = reply.optJSONObject("_source");
