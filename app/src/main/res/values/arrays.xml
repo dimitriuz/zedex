@@ -221,6 +221,10 @@
         <item>@string/scrape_media_miximages</item>
         <item>@string/scrape_media_maps</item>
         <item>@string/scrape_media_adverts</item>
+        <item>@string/library_picture_3dboxes</item>
+        <item>@string/library_picture_fanart</item>
+        <item>@string/library_picture_marquees</item>
+        <item>@string/library_picture_custom</item>
     </string-array>
     <string-array name="library_picture_folders" translatable="false">
         <item>covers</item>
@@ -231,5 +235,9 @@
         <item>miximages</item>
         <item>maps</item>
         <item>adverts</item>
+        <item>3dboxes</item>
+        <item>fanart</item>
+        <item>marquees</item>
+        <item>custom</item>
     </string-array>
 </resources>

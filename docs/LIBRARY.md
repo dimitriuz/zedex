@@ -217,6 +217,12 @@ A scraped **video** plays muted three seconds after the cursor comes to rest, an
 stops when it moves on: long enough that walking through a list does not start a
 dozen of them, short enough to feel like an answer to stopping.
 
+**The details show every picture folder ES-DE has**, and `maps` and `adverts` of
+our own. Four of them — `3dboxes`, `fanart`, `marquees` and `custom` — are read
+and never fetched. `custom` is the one its user fills by hand, an image a game
+named after the ROM: `ES-DE/downloaded_media/zxspectrum/custom/<game>.png`, or
+`.jpg` or `.webp`, in lower case, inside the same subfolders as the ROM.
+
 **The list shows the scraped name**, with the filename kept in the pane —
 "Wonderful Dizzy" rather than "Dizzy VIII - Wonderful Dizzy (2020) v1.0.tap",
 which is the single biggest thing metadata buys a browser. It is a setting,

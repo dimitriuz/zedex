@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Vyprázdní Otevřít nedávné v nabídce ☰. Samotné soubory zůstanou.</string>
     <string name="settings_clear_recents_done">Nedávné soubory vymazány</string>
     <string name="library_picture_first_cover">Obal</string>
+    <string name="library_picture_3dboxes">3D krabice</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Vlastní (custom)</string>
     <string name="settings_library_video_autoplay">Automatické přehrávání videa</string>
     <string name="settings_library_video_autoplay_summary">Několik sekund po výběru hry automaticky přejde na scrapované video. Když je vypnuté, video je stále dostupné přejetím.</string>
 

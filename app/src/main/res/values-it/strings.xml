@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Svuota «Apri recente» nel menu ☰. I file non vengono toccati.</string>
     <string name="settings_clear_recents_done">Elenco svuotato</string>
     <string name="library_picture_first_cover">Copertina</string>
+    <string name="library_picture_3dboxes">Scatola 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Personale (custom)</string>
     <string name="settings_library_video_autoplay">Riproduzione automatica del video</string>
     <string name="settings_library_video_autoplay_summary">Passa automaticamente al video scrapato pochi secondi dopo aver selezionato un gioco. Disattivato, resta comunque raggiungibile scorrendo.</string>
 

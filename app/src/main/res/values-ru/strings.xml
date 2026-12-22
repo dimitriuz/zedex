@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Очищает «Открыть недавнее» в меню ☰. Сами файлы не затрагиваются.</string>
     <string name="settings_clear_recents_done">Список очищен</string>
     <string name="library_picture_first_cover">Обложка</string>
+    <string name="library_picture_3dboxes">3D-коробка</string>
+    <string name="library_picture_fanart">Фан-арт</string>
+    <string name="library_picture_marquees">Логотип (marquee)</string>
+    <string name="library_picture_custom">Своя картинка (custom)</string>
     <string name="settings_library_video_autoplay">Автовоспроизведение видео</string>
     <string name="settings_library_video_autoplay_summary">Через несколько секунд после выбора игры автоматически переходит к найденному видео. При отключении видео всё равно доступно свайпом.</string>
 

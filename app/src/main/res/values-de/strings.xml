@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Leert „Zuletzt geöffnet“ im ☰-Menü. Die Dateien selbst bleiben unberührt.</string>
     <string name="settings_clear_recents_done">Liste geleert</string>
     <string name="library_picture_first_cover">Cover</string>
+    <string name="library_picture_3dboxes">3D-Box</string>
+    <string name="library_picture_fanart">Fan-Art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Eigenes Bild (custom)</string>
     <string name="settings_library_video_autoplay">Video automatisch abspielen</string>
     <string name="settings_library_video_autoplay_summary">Wechselt einige Sekunden nach der Auswahl eines Spiels automatisch zum gescrapten Video. Ausgeschaltet lässt es sich weiterhin per Wischen erreichen.</string>
 

@@ -626,6 +626,10 @@
     <string name="settings_clear_recents_summary">Esvazia «Abrir recente» no menu ☰. Os ficheiros não são alterados.</string>
     <string name="settings_clear_recents_done">Lista limpa</string>
     <string name="library_picture_first_cover">Capa</string>
+    <string name="library_picture_3dboxes">Caixa 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logótipo (marquee)</string>
+    <string name="library_picture_custom">Própria (custom)</string>
     <string name="settings_library_video_autoplay">Reproduzir vídeo automaticamente</string>
     <string name="settings_library_video_autoplay_summary">Passar para um vídeo obtido alguns segundos depois de selecionar um jogo. Desligado, o vídeo continua lá para deslizar até ele.</string>
 
