@@ -421,6 +421,27 @@ public final class FuseNative {
 
     public static native void ejectDisk(int controller, int drive);
 
+    /**
+     * The +3 sector a program is stuck on - read over and over and never once
+     * got - or 0. The number is only for handing back to {@link
+     * #answerStuckSector} and to {@link #stuckTrack} and {@link #stuckId}.
+     * Goes back to 0 once it is answered, and stays answered until the disk
+     * is taken out.
+     */
+    public static native int stuckSector();
+
+    /** Whether to pass that sector as good from now on, or leave it failing. */
+    public static native void answerStuckSector(int sector, boolean ignore);
+
+    public static int stuckTrack(int sector) {
+        return (sector >> 16) & 0xff;
+    }
+
+    /** The sector's own number, which is not its position on the track. */
+    public static int stuckId(int sector) {
+        return sector & 0xff;
+    }
+
     // --- the DivMMC --------------------------------------------------------
 
     /*

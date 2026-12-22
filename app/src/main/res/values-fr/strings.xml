@@ -908,4 +908,9 @@
     <string name="speed_custom_apply">Appliquer cette vitesse</string>
     <string name="speed_custom_bad">Une vitesse est un nombre de %1$d à %2$d</string>
     <string name="speed_custom_hint">Vitesse personnalisée, de %1$d à %2$d pour cent</string>
+
+    <string name="disk_stuck_title">Erreur de lecture du disque</string>
+    <string name="disk_stuck_message">Cette image disque contient un secteur endommagé (piste %1$d, secteur %2$d) et le programme essaie sans cesse de le lire. Vous pouvez ignorer l\'erreur, mais le programme risque de planter ou de mal fonctionner.</string>
+    <string name="disk_stuck_ignore">Ignorer l\'erreur</string>
+    <string name="disk_stuck_keep">Continuer d\'essayer</string>
 </resources>

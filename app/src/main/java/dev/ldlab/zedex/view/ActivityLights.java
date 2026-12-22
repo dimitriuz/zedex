@@ -120,9 +120,13 @@ public final class ActivityLights extends View {
     private int state;
     private int levels;
 
-    /** Told when the machine asks for a mouse that is not plugged in. */
+    /** Told what the machine is waiting for that somebody has to see to. */
     public interface Wants {
+        /** It is reading a mouse that is not plugged in. */
         void mouse();
+
+        /** It is stuck on a disk sector; see {@link FuseNative#stuckSector}. */
+        void sector(int sector);
     }
 
     private Wants wants;
@@ -164,6 +168,9 @@ public final class ActivityLights extends View {
                                << FuseNative.ACTIVITY_WRITING)) != 0) {
                 wants.mouse();
             }
+
+            int stuck = FuseNative.stuckSector();
+            if (wants != null && stuck != 0) wants.sector(stuck);
 
             handler.postDelayed(this, POLL_MS);
         }

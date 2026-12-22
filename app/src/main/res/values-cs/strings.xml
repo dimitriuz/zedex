@@ -925,4 +925,9 @@
     <string name="speed_custom_apply">Nastavit tuto rychlost</string>
     <string name="speed_custom_bad">Rychlost je číslo od %1$d do %2$d</string>
     <string name="speed_custom_hint">Vlastní rychlost, %1$d až %2$d procent</string>
+
+    <string name="disk_stuck_title">Chyba čtení disku</string>
+    <string name="disk_stuck_message">Tento obraz disku má poškozený sektor (stopa %1$d, sektor %2$d) a program se ho stále pokouší přečíst. Chybu můžete ignorovat, ale program může spadnout nebo se chovat nesprávně.</string>
+    <string name="disk_stuck_ignore">Ignorovat chybu</string>
+    <string name="disk_stuck_keep">Zkoušet dál</string>
 </resources>

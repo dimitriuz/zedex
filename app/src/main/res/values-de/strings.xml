@@ -908,4 +908,9 @@
     <string name="speed_custom_apply">Diese Geschwindigkeit setzen</string>
     <string name="speed_custom_bad">Eine Geschwindigkeit ist eine Zahl von %1$d bis %2$d</string>
     <string name="speed_custom_hint">Eigene Geschwindigkeit, %1$d bis %2$d Prozent</string>
+
+    <string name="disk_stuck_title">Diskettenlesefehler</string>
+    <string name="disk_stuck_message">Dieses Disketten-Image hat einen beschädigten Sektor (Spur %1$d, Sektor %2$d), und das Programm versucht immer wieder, ihn zu lesen. Du kannst den Fehler ignorieren, aber das Programm kann abstürzen oder sich falsch verhalten.</string>
+    <string name="disk_stuck_ignore">Fehler ignorieren</string>
+    <string name="disk_stuck_keep">Weiter versuchen</string>
 </resources>

@@ -908,4 +908,9 @@
     <string name="speed_custom_apply">Fijar esta velocidad</string>
     <string name="speed_custom_bad">Una velocidad es un número de %1$d a %2$d</string>
     <string name="speed_custom_hint">Velocidad personalizada, de %1$d a %2$d por ciento</string>
+
+    <string name="disk_stuck_title">Error de lectura del disco</string>
+    <string name="disk_stuck_message">Esta imagen de disco tiene un sector dañado (pista %1$d, sector %2$d) y el programa sigue intentando leerlo. Puedes ignorar el error, pero el programa puede fallar o comportarse mal.</string>
+    <string name="disk_stuck_ignore">Ignorar error</string>
+    <string name="disk_stuck_keep">Seguir intentando</string>
 </resources>

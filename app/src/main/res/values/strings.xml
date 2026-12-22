@@ -1170,4 +1170,10 @@
     <string name="library_status_completed">Completed</string>
     <string name="library_status_not_completed">Not completed</string>
     <string name="library_status_played">Opened before</string>
+
+    <!-- A +3 program stuck re-reading a sector that never comes good. -->
+    <string name="disk_stuck_title">Disk read error</string>
+    <string name="disk_stuck_message">This disk image has a damaged sector (track %1$d, sector %2$d), and the program keeps trying to read it. You can ignore the error, but the program may crash or misbehave.</string>
+    <string name="disk_stuck_ignore">Ignore error</string>
+    <string name="disk_stuck_keep">Keep trying</string>
 </resources>

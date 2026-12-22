@@ -206,6 +206,7 @@ typedef enum command_type {
   COMMAND_DISK_INSERT,			/* a: controller, b: drive, text: path */
   COMMAND_DISK_NEW,			/* a: controller, b: drive */
   COMMAND_DISK_EJECT,			/* a: controller, b: drive */
+  COMMAND_STUCK_VERDICT,		/* a: the sector as published, b: 1 ignore */
   COMMAND_CARD_FIRMWARE,		/* text: an 8K DivMMC firmware to flash */
   COMMAND_CARD_INSERT,			/* text: path to a card image */
   COMMAND_CARD_COMMIT,
@@ -906,6 +907,10 @@ drain_commands( void )
       break;
     }
 
+    case COMMAND_STUCK_VERDICT:
+      androidstatus_stuck_verdict( command.a, command.b );
+      break;
+
     case COMMAND_CARD_FIRMWARE:
       if( command.text ) androidcard_load_firmware( command.text );
       break;
@@ -1569,6 +1574,21 @@ Java_dev_ldlab_zedex_FuseNative_ejectDisk( JNIEnv *env, jclass class,
                                           jint controller, jint drive )
 {
   queue_command( COMMAND_DISK_EJECT, controller, drive );
+}
+
+/* A +3 sector the program keeps failing to read, for the app to ask about; 0
+   when there is none. Published like the lamps, so polling it costs nothing. */
+JNIEXPORT jint JNICALL
+Java_dev_ldlab_zedex_FuseNative_stuckSector( JNIEnv *env, jclass class )
+{
+  return androidstatus_stuck_sector();
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_answerStuckSector( JNIEnv *env, jclass class,
+                                                  jint sector, jboolean ignore )
+{
+  queue_command( COMMAND_STUCK_VERDICT, sector, ignore ? 1 : 0 );
 }
 
 JNIEXPORT void JNICALL

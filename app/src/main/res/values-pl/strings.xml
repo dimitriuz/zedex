@@ -925,4 +925,9 @@
     <string name="speed_custom_apply">Ustaw tę prędkość</string>
     <string name="speed_custom_bad">Prędkość to liczba od %1$d do %2$d</string>
     <string name="speed_custom_hint">Własna prędkość, od %1$d do %2$d procent</string>
+
+    <string name="disk_stuck_title">Błąd odczytu dysku</string>
+    <string name="disk_stuck_message">Ten obraz dysku ma uszkodzony sektor (ścieżka %1$d, sektor %2$d), a program wciąż próbuje go odczytać. Możesz zignorować błąd, ale program może się zawiesić lub działać nieprawidłowo.</string>
+    <string name="disk_stuck_ignore">Ignoruj błąd</string>
+    <string name="disk_stuck_keep">Próbuj dalej</string>
 </resources>
