@@ -99,8 +99,13 @@ public class OwnMediaTest {
         File custom = put("custom", "webp");
         assertEquals(Uri.fromFile(custom), Artwork.picture(context, GAME));
 
+        // ...and is not the artwork a scrape would have fetched, so the game
+        // is still among the ones without any.
+        assertEquals(false, Artwork.hasFetchable(context, GAME));
+
         File cover = put("covers", "png");
         assertEquals(Uri.fromFile(cover), Artwork.picture(context, GAME));
+        assertTrue(Artwork.hasFetchable(context, GAME));
 
         android.content.SharedPreferences preferences = context.getSharedPreferences(
                 dev.ldlab.zedex.storage.Prefs.PREFS, Context.MODE_PRIVATE);

@@ -182,6 +182,30 @@ public final class Artwork {
         return found;
     }
 
+    /** The picture folders a scrape never fills; see {@link #PICTURE_FOLDERS}. */
+    private static final List<String> NEVER_FETCHED = java.util.Arrays.asList(
+            "3dboxes", "fanart", "marquees", "custom");
+
+    /**
+     * Whether this game has a picture of a kind a scrape fetches.
+     *
+     * Not the same question as whether it has a {@link #picture}: a diagram of
+     * the controls somebody drew is one, and a game with only that still has no
+     * cover, which is what a scrape of the games without artwork is run for.
+     */
+    public static synchronized boolean hasFetchable(Context context, String relativePath) {
+        if (picture(context, relativePath) == null) return false;
+
+        Uri root = freshen(context);
+        String stem = withoutExtension(relativePath);
+
+        for (String folder : PICTURE_FOLDERS) {
+            if (NEVER_FETCHED.contains(folder)) continue;
+            if (inFolder(context, root, folder, stem) != null) return true;
+        }
+        return false;
+    }
+
     /**
      * Every picture ES-DE has for this game, in {@link #PICTURE_FOLDERS}
      * order - the cover first, which is what a single-picture caller wants -

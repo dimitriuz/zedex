@@ -146,7 +146,7 @@ public final class Sweep {
                 return true;
 
             case NO_PICTURE:
-                return Artwork.picture(context, path) == null;
+                return !Artwork.hasFetchable(context, path);
 
             case NOT_SCRAPED:
             default:
