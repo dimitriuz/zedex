@@ -1,0 +1,347 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zedex <zedex@invalid>
+Date: Tue, 22 Dec 2026 10:35:05 +0100
+Subject: [PATCH 6/6] disk: tell when a program is stuck on a bad +3 sector,
+ and let it pass
+
+A loader may retry a sector with a bad data CRC for ever, and a dump of a
+worn disk has such sectors: Rescate Atlantida side 1, track 26 sector 3.
+Count consecutive failures of one sector, let the UI ask which it is, and
+keep the answer with the drive until the disk is taken out.
+
+A sector that is passed is read as it is stored, the first copy, rather than
+with the bytes that differ between copies made up at random.
+---
+ machines/specplus3.h       |  4 ++
+ peripherals/disk/fdd.c     | 37 +++++++++++++++-
+ peripherals/disk/fdd.h     | 18 ++++++++
+ peripherals/disk/upd_fdc.c | 88 +++++++++++++++++++++++++++++++++++++-
+ peripherals/disk/upd_fdc.h | 16 +++++++
+ 5 files changed, 160 insertions(+), 3 deletions(-)
+
+diff --git a/machines/specplus3.h b/machines/specplus3.h
+index b5af974..ac4a24d 100644
+--- a/machines/specplus3.h
++++ b/machines/specplus3.h
+@@ -30,6 +30,7 @@
+ #include "machine.h"
+ #include "periph.h"
+ #include "peripherals/disk/fdd.h"
++#include "peripherals/disk/upd_fdc.h"
+ 
+ int specplus3_port_from_ula( libspectrum_word port );
+ 
+@@ -60,6 +61,9 @@ typedef enum specplus3_drive_number {
+   SPECPLUS3_NUM_DRIVES,
+ } specplus3_drive_number;
+ 
++/* The +3's own controller, for the UI to ask about a sector it is stuck on */
++extern upd_fdc *specplus3_fdc;
++
+ int specplus3_disk_insert( specplus3_drive_number which, const char *filename,
+                            int autoload );
+ fdd_t *specplus3_get_fdd( specplus3_drive_number which );
+diff --git a/peripherals/disk/fdd.c b/peripherals/disk/fdd.c
+index ccb980b..c7cf65c 100644
+--- a/peripherals/disk/fdd.c
++++ b/peripherals/disk/fdd.c
+@@ -154,6 +154,7 @@ fdd_init( fdd_t *d, fdd_type_t type, const fdd_params_t *dt, int reinit )
+   int loaded = d->loaded;
+   int selected = d->selected;
+   int do_read_weak = d->do_read_weak;
++  int verdict_count = d->verdict_count;
+   if( dt == NULL ) dt = &fdd_params[0];
+ 
+   d->fdd_heads = d->fdd_cylinders = d->c_head = d->c_cylinder = 0;
+@@ -186,6 +187,7 @@ fdd_init( fdd_t *d, fdd_type_t type, const fdd_params_t *dt, int reinit )
+   if( reinit && loaded ) {
+     fdd_unload( d );
+     fdd_load( d, upsidedown );
++    d->verdict_count = verdict_count;	/* a reset is not a new disk */
+   }
+    else
+     d->disk.data = NULL;
+@@ -305,12 +307,45 @@ void
+ fdd_unload( fdd_t *d )
+ {
+   d->ready = d->loaded = d->dskchg = d->hdout = 0;
++  d->steady = d->verdict_count = 0;
+   d->index = d->wrprot = 1;
+   fdd_motoron( d, 0 );
+   if( d->type == FDD_SHUGART && d->selected )
+     fdd_head_load( d, 0 );
+ }
+ 
++const fdd_verdict_t *
++fdd_find_verdict( const fdd_t *d, int cylinder, int head, int sector )
++{
++  int i;
++
++  for( i = 0; i < d->verdict_count; i++ ) {
++    const fdd_verdict_t *v = &d->verdicts[i];
++    if( v->cylinder == cylinder && v->head == head && v->sector == sector )
++      return v;
++  }
++
++  return NULL;
++}
++
++int
++fdd_set_verdict( fdd_t *d, int cylinder, int head, int sector, int ignore )
++{
++  fdd_verdict_t *v =
++    (fdd_verdict_t*)fdd_find_verdict( d, cylinder, head, sector );
++
++  if( !v ) {
++    if( !d->loaded || d->verdict_count >= FDD_MAX_VERDICTS ) return 0;
++    v = &d->verdicts[ d->verdict_count++ ];
++    v->cylinder = cylinder;
++    v->head = head;
++    v->sector = sector;
++  }
++  v->ignore = ignore;
++
++  return 1;
++}
++
+ /* change current head */
+ void
+ fdd_set_head( fdd_t *d, int head )
+@@ -398,7 +433,7 @@ fdd_read_write_data( fdd_t *d, fdd_write_t write )
+     d->marks = 0;
+     if( bitmap_test( d->disk.fm, d->disk.i ) )
+       d->marks |= 0x01;
+-    if( bitmap_test( d->disk.weak, d->disk.i ) ) {
++    if( !d->steady && bitmap_test( d->disk.weak, d->disk.i ) ) {
+       d->marks |= 0x02;
+       /* mess up data byte */
+       d->data &= rand() % 0xff, d->data |= rand() % 0xff;
+diff --git a/peripherals/disk/fdd.h b/peripherals/disk/fdd.h
+index 18145e4..4a02347 100644
+--- a/peripherals/disk/fdd.h
++++ b/peripherals/disk/fdd.h
+@@ -68,6 +68,15 @@ typedef enum fdd_dir_t {
+   FDD_STEP_IN = 1,
+ } fdd_dir_t;
+ 
++/* What was decided about a sector whose data will not read: carry on as though
++   it had, or go on failing. Kept with the drive, so it goes with the disk. */
++typedef struct fdd_verdict_t {
++  int cylinder, head, sector;	/* physical position, and the ID's sector */
++  int ignore;			/* 1 -> report the read as good */
++} fdd_verdict_t;
++
++#define FDD_MAX_VERDICTS 32
++
+ typedef struct fdd_t {
+   fdd_type_t type;	/* fdd type: Shugart or IBMPC */
+   int auto_geom;	/* change geometry according to loading disk */
+@@ -99,6 +108,9 @@ typedef struct fdd_t {
+ /*--private section, fdc may never use it */
+   int unreadable;	/* disk unreadable in this drive */
+   int do_read_weak;
++  int steady;		/* read weak data as it is stored, not at random */
++  fdd_verdict_t verdicts[ FDD_MAX_VERDICTS ];
++  int verdict_count;
+   int c_head;		/* current head (side) */
+   int c_cylinder;	/* current cylinder number (0 -> TR00) */
+   int motoron;		/* motor on */
+@@ -123,6 +135,12 @@ int fdd_init( fdd_t *d, fdd_type_t type, const fdd_params_t *dt, int reinit );
+ int fdd_load( fdd_t *d, int upsidedown );
+ /* unload the disk from fdd */
+ void fdd_unload( fdd_t *d );
++/* what was decided about a sector, or NULL if nothing was */
++const fdd_verdict_t *fdd_find_verdict( const fdd_t *d, int cylinder, int head,
++				       int sector );
++/* decide it. returns 0 if there is no room to remember any more */
++int fdd_set_verdict( fdd_t *d, int cylinder, int head, int sector,
++		     int ignore );
+ /* set fdd head */
+ void fdd_set_head( fdd_t *d, int head );
+ /* step one track according to d->direction direction. set d->tr00 if reach track 0 */
+diff --git a/peripherals/disk/upd_fdc.c b/peripherals/disk/upd_fdc.c
+index 31a579f..5441ec3 100644
+--- a/peripherals/disk/upd_fdc.c
++++ b/peripherals/disk/upd_fdc.c
+@@ -179,6 +179,9 @@ upd_fdc_master_reset( upd_fdc *f )
+   f->cycle = 0;
+   f->last_sector_read = 0;
+   f->read_id = 0;
++  f->failing_drive = NULL;
++  f->failures = 0;
++  f->ignore_error = 0;
+   /* preserve disabled state of speedlock_hack */
+   if( f->speedlock != -1 ) f->speedlock = 0;
+ }
+@@ -407,6 +410,70 @@ seek_id( upd_fdc *f )
+   return 3;
+ }
+ 
++/* How many failures in a row are a program that is stuck. A protection which
++   wants its bad sector to be bad reads it a handful of times and moves on, and
++   +3DOS gives up by itself after fifteen and asks what to do; past both of
++   those is a loader with no way out of its own. */
++#define STUCK_FAILURES 20
++
++/* A sector's data failed, or a whole read command came through. Moving the
++   head does not reset the count, since that is what a loader does between two
++   tries. Nor do good sectors read on the way to the bad one by the same
++   command, or a loader that takes a track at a time would never add up. */
++static void
++count_failure( upd_fdc *f, int failed )
++{
++  fdd_t *d = f->current_drive;
++
++  if( !failed ) {
++    f->failing_drive = NULL;
++    f->failures = 0;
++    return;
++  }
++
++  if( f->failing_drive != d || f->failing_cylinder != d->c_cylinder ||
++      f->failing_head != d->c_head || f->failing_sector != f->id_sector ) {
++    f->failing_drive = d;
++    f->failing_cylinder = d->c_cylinder;
++    f->failing_head = d->c_head;
++    f->failing_sector = f->id_sector;
++    f->failures = 0;
++  }
++  f->failures++;
++}
++
++int
++upd_fdc_stuck( const upd_fdc *f, int *cylinder, int *head, int *sector )
++{
++  const fdd_t *d = f->failing_drive;
++
++  if( !d || !d->loaded || f->failures < STUCK_FAILURES ||
++      d->verdict_count >= FDD_MAX_VERDICTS ||
++      fdd_find_verdict( d, f->failing_cylinder, f->failing_head,
++			f->failing_sector ) )
++    return 0;
++
++  *cylinder = f->failing_cylinder;
++  *head = f->failing_head;
++  *sector = f->failing_sector;
++  return 1;
++}
++
++void
++upd_fdc_stuck_verdict( upd_fdc *f, int cylinder, int head, int sector,
++		       int ignore )
++{
++  int c, h, s;
++
++  /* The answer comes from a person, so the question may be over: the disk
++     changed, or the program got on by itself. */
++  if( !upd_fdc_stuck( f, &c, &h, &s ) ||
++      c != cylinder || h != head || s != sector )
++    return;
++
++  fdd_set_verdict( f->failing_drive, cylinder, head, sector, ignore );
++}
++
+ upd_fdc *
+ upd_fdc_alloc_fdc( upd_type_t type, upd_clock_t clock )
+ {
+@@ -698,6 +765,7 @@ abort_read_data:
+ * note: in +3 uPD765 never got TC
+ */
+     if( !f->status_register[0] && !f->status_register[1] ) {
++      if( f->cmd->id == UPD_CMD_READ_DATA ) count_failure( f, 0 );
+       f->status_register[0] |= UPD_FDC_ST0_INT_ABNORM;
+       f->status_register[1] |= UPD_FDC_ST1_EOF_CYLINDER;
+     }
+@@ -713,6 +781,13 @@ abort_read_data:
+     cmd_result( f );
+     return;
+   }
++  {
++    const fdd_verdict_t *v =
++      f->cmd->id != UPD_CMD_READ_DATA ? NULL :
++      fdd_find_verdict( f->current_drive, f->current_drive->c_cylinder,
++			f->current_drive->c_head, f->id_sector );
++    f->ignore_error = v && v->ignore;
++  }
+   f->main_status |= UPD_FDC_MAIN_DATAREQ;
+   if( f->cmd->id != UPD_CMD_SCAN )
+     f->main_status |= UPD_FDC_MAIN_DATA_READ;
+@@ -995,11 +1070,17 @@ upd_fdc_read_data( upd_fdc *f )
+     return 0xff;
+ 
+   if( f->state == UPD_FDC_STATE_EXE ) {		/* READ_DATA/READ_DIAG */
++    int ignore = f->cmd->id == UPD_CMD_READ_DATA && f->ignore_error;
++
++    /* Bytes that differ between reads are read as they are stored, which is
++       the first copy: random ones are no use to somebody who has asked for
++       whatever there is. */
++    d->steady = ignore;
+     f->data_offset++;				/* count read bytes */
+     fdd_read_data( d ); crc_add( f, d );	/* read a byte */
+ 
+     /* Speedlock hack */
+-    if( f->speedlock > 0 && !d->do_read_weak ) {	/* do not conflict with fdd weak reads */
++    if( f->speedlock > 0 && !d->do_read_weak && !ignore ) {	/* do not conflict with fdd weak reads */
+       if( f->data_offset < 64 && d->data != 0xe5 )
+         f->speedlock = 2;		/* W.E.C Le Mans type ... */
+       else if( ( f->speedlock > 1 || f->data_offset < 64 ) &&
+@@ -1017,14 +1098,16 @@ upd_fdc_read_data( upd_fdc *f )
+ 	f->data_offset++;
+       }
+     }
++    d->steady = 0;
+     if( ( f->cmd->id == UPD_CMD_READ_DIAG || f->cmd->id == UPD_CMD_READ_DATA )
+         && f->data_offset == f->sector_length ) {       /* read the CRC */
+       fdd_read_data( d ); crc_add( f, d );
+       fdd_read_data( d ); crc_add( f, d );
+-      if( f->crc != 0x000 ) {
++      if( f->crc != 0x000 && !ignore ) {
+ 	f->status_register[2] |= UPD_FDC_ST2_DATA_ERROR;
+ 	f->status_register[1] |= UPD_FDC_ST1_CRC_ERROR;
+ 	if( f->cmd->id == UPD_CMD_READ_DATA ) {		/* READ DIAG not aborted! */
++	  count_failure( f, 1 );
+ 	  f->status_register[0] |= UPD_FDC_ST0_INT_ABNORM;
+ 	  cmd_result( f );			/* set up result phase */
+ 	  return r;
+@@ -1033,6 +1116,7 @@ upd_fdc_read_data( upd_fdc *f )
+ 	
+       if( f->cmd->id == UPD_CMD_READ_DATA ) {
+ 	if( f->ddam != f->del_data ) {	/* we read a not 'wanted' sector... so */
++	  count_failure( f, 0 );
+ 	  if( f->data_register[5] > f->data_register[3] )	/* if we want to read more... */
+             f->status_register[0] |= UPD_FDC_ST0_INT_ABNORM;
+           cmd_result( f );			/* set up result phase */
+diff --git a/peripherals/disk/upd_fdc.h b/peripherals/disk/upd_fdc.h
+index a93bdc5..5c22a30 100644
+--- a/peripherals/disk/upd_fdc.h
++++ b/peripherals/disk/upd_fdc.h
+@@ -128,6 +128,15 @@ typedef struct upd_fdc {
+   unsigned int last_sector_read;/* for Speedlock 'random' sector hack */
+   int speedlock;		/* for Speedlock 'random' sector hack, -1 -> disable */
+ 
++  /* the sector whose data keeps failing its CRC, for telling a program that is
++     stuck on it from one that expects it */
++  fdd_t *failing_drive;		/* NULL -> none */
++  int failing_cylinder;
++  int failing_head;
++  int failing_sector;
++  int failures;			/* reads in a row */
++  int ignore_error;		/* the sector being read is to pass as good */
++
+   /* state during transfer */
+   int data_offset;
+ 
+@@ -173,6 +182,13 @@ void upd_fdc_init_events( void );
+ upd_fdc *upd_fdc_alloc_fdc( upd_type_t type, upd_clock_t clock );
+ void upd_fdc_master_reset( upd_fdc *f );
+ 
++/* The sector a program has read over and over without once getting it, and
++   which nobody has decided about. 0 -> there is none. */
++int upd_fdc_stuck( const upd_fdc *f, int *cylinder, int *head, int *sector );
++/* Decide about it: 1 -> pass it as good from now on, 0 -> leave it failing. */
++void upd_fdc_stuck_verdict( upd_fdc *f, int cylinder, int head, int sector,
++			    int ignore );
++
+ libspectrum_byte upd_fdc_read_status( upd_fdc *f );
+ 
+ libspectrum_byte upd_fdc_read_data( upd_fdc *f );

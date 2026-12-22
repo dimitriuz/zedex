@@ -35,6 +35,7 @@
 #include "android_internals.h"
 
 #include "machine.h"
+#include "machines/specplus3.h"
 #include "periph.h"
 #include "settings.h"
 #include "tape.h"
@@ -74,6 +75,7 @@
 /* What the UI thread reads. Written once a frame by the emulation thread. */
 static volatile int published;
 static volatile int published_levels;
+static volatile int published_stuck;
 
 /* Fuse's own view, which changes only when it says so. */
 static int tape_running;
@@ -126,6 +128,38 @@ ui_statusbar_update( ui_statusbar_item item, ui_statusbar_state state )
   }
 
   return 0;
+}
+
+/* --- a sector that will not read -------------------------------------- */
+
+/* A +3 loader is free to retry a bad sector for ever, and from outside that is
+   a disk lamp that never goes out. The counting is Fuse's side of it - see
+   upd_fdc_stuck() in native/patches - and this only says where. */
+static int
+stuck_sector( void )
+{
+  int cylinder, head, sector;
+
+  if( !specplus3_fdc ||
+      !upd_fdc_stuck( specplus3_fdc, &cylinder, &head, &sector ) ) return 0;
+
+  return 1 << 24 | ( cylinder & 0xff ) << 16 | ( head & 0xff ) << 8 |
+         ( sector & 0xff );
+}
+
+int
+androidstatus_stuck_sector( void )
+{
+  return published_stuck;
+}
+
+void
+androidstatus_stuck_verdict( int sector, int ignore )
+{
+  if( !specplus3_fdc ) return;
+
+  upd_fdc_stuck_verdict( specplus3_fdc, ( sector >> 16 ) & 0xff,
+                         ( sector >> 8 ) & 0xff, sector & 0xff, ignore );
 }
 
 /* --- the AY ----------------------------------------------------------- */
@@ -422,6 +456,7 @@ androidstatus_frame( void )
   int state = 0;
 
   keep_monitor_attached();
+  published_stuck = stuck_sector();
   watch_tape();
 
   /* Accesses come in bursts, so this is held like the rest: a lamp flickering
@@ -494,6 +529,7 @@ androidstatus_idle( void )
 {
   published = 0;
   published_levels = 0;
+  published_stuck = 0;
 
   tape_reading = 0;
   tape_writing = 0;

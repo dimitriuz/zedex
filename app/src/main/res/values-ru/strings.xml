@@ -651,6 +651,10 @@
     <string name="settings_clear_recents_summary">Очищает «Открыть недавнее» в меню ☰. Сами файлы не затрагиваются.</string>
     <string name="settings_clear_recents_done">Список очищен</string>
     <string name="library_picture_first_cover">Обложка</string>
+    <string name="library_picture_3dboxes">3D-коробка</string>
+    <string name="library_picture_fanart">Фан-арт</string>
+    <string name="library_picture_marquees">Логотип (marquee)</string>
+    <string name="library_picture_custom">Своя картинка (custom)</string>
     <string name="settings_library_video_autoplay">Автовоспроизведение видео</string>
     <string name="settings_library_video_autoplay_summary">Через несколько секунд после выбора игры автоматически переходит к найденному видео. При отключении видео всё равно доступно свайпом.</string>
 
@@ -904,6 +908,11 @@
     <string name="suggest_apply">Применить</string>
     <string name="suggest_skip">Пропустить</string>
     <string name="suggest_applied">Применено</string>
+    <string name="game_settings_save">Сохранить настройки игры</string>
+    <string name="game_settings_forget">Забыть настройки игры</string>
+    <string name="game_settings_saved">Сохранено для этой игры. Обычные настройки вернутся со следующей.</string>
+    <string name="game_settings_forgotten">Забыто. Обычные настройки вернутся со следующей игрой.</string>
+    <string name="game_settings_applied">Используются настройки, сохранённые для этой игры</string>
     <string name="library_tab_catalogue">Каталог</string>
     <string name="catalogue_search_hint">Поиск по каталогу</string>
     <string name="catalogue_empty">Здесь ничего нет.</string>
@@ -955,4 +964,9 @@
     <string name="speed_custom_apply">Задать эту скорость</string>
     <string name="speed_custom_bad">Скорость — число от %1$d до %2$d</string>
     <string name="speed_custom_hint">Своя скорость, от %1$d до %2$d процентов</string>
+
+    <string name="disk_stuck_title">Ошибка чтения диска</string>
+    <string name="disk_stuck_message">В этом образе диска повреждён сектор (дорожка %1$d, сектор %2$d), и программа снова и снова пытается его прочитать. Ошибку можно игнорировать, но программа может зависнуть или работать неправильно.</string>
+    <string name="disk_stuck_ignore">Игнорировать ошибку</string>
+    <string name="disk_stuck_keep">Продолжать попытки</string>
 </resources>

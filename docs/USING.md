@@ -53,6 +53,25 @@ launch only — drops off the list instead of sitting there failing.
 | <img src="icons/load.svg" width="16"> | **Load state…** | the same grid, to load from |
 | <img src="icons/save.svg" width="16"> | **Quick save** | under a line, named after whatever is running, so every game keeps its own |
 | <img src="icons/load.svg" width="16"> | **Quick load** | only once that game has a quick save |
+| <img src="icons/save.svg" width="16"> | **Save game settings** | under a line, and only for a game the store can name. See [below](#settings-for-one-game) |
+| <img src="icons/trash.svg" width="16"> | **Forget game settings** | only when it has some |
+
+### Settings for one game
+
+Set things up the way one game wants them, then *Save game settings*.
+They come back whenever it is opened, and your usual ones return when you open
+something else.
+
+What is kept is the machine and its speeds, tape loading, the sound — volumes,
+stereo, the speech unit and the sound boxes — and the joystick, keys, keyboard
+and mouse. The picture is not.
+
+While a game has settings of its own, anything you change goes to that game and
+lasts until you leave it; save again to keep it. To change something for every
+game, do it with another one loaded.
+
+A game whose machine or add-ons differ opens twice, the second time with them in
+place. A snapshot decides for itself whether the speech unit is plugged in.
 
 ## <img src="icons/chip.svg" width="20" align="top"> Machine…
 
@@ -281,6 +300,12 @@ where the strip itself would be — under the picture upright, beside it sideway
 — for as long as a drive is turning and not a moment longer. It is the lamp
 that answers "is it safe to close this yet". Turning the indicators off in
 *Settings › Display* turns that off too.
+
+A +3 disk image can hold a sector that was already unreadable on the real disk,
+and some loaders retry one for ever. After twenty failures in a row the app says
+which sector it is and offers **Ignore error**, which passes it as good until the
+disk is taken out. What loads is whatever the image has, damage included, so the
+program may still crash; a better dump is the real cure.
 
 # Controller hotkeys
 

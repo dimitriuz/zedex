@@ -649,6 +649,10 @@
     <string name="settings_clear_recents_summary">Svuota «Apri recente» nel menu ☰. I file non vengono toccati.</string>
     <string name="settings_clear_recents_done">Elenco svuotato</string>
     <string name="library_picture_first_cover">Copertina</string>
+    <string name="library_picture_3dboxes">Scatola 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Personale (custom)</string>
     <string name="settings_library_video_autoplay">Riproduzione automatica del video</string>
     <string name="settings_library_video_autoplay_summary">Passa automaticamente al video scrapato pochi secondi dopo aver selezionato un gioco. Disattivato, resta comunque raggiungibile scorrendo.</string>
 
@@ -885,6 +889,11 @@
     <string name="suggest_apply">Applica</string>
     <string name="suggest_skip">Salta</string>
     <string name="suggest_applied">Applicato</string>
+    <string name="game_settings_save">Salva impostazioni gioco</string>
+    <string name="game_settings_forget">Dimentica impostazioni</string>
+    <string name="game_settings_saved">Salvato per questo gioco. Le tue impostazioni abituali tornano con il prossimo.</string>
+    <string name="game_settings_forgotten">Dimenticato. Le tue impostazioni abituali tornano con il prossimo gioco.</string>
+    <string name="game_settings_applied">In uso le impostazioni salvate per questo gioco</string>
     <string name="library_tab_catalogue">Catalogo</string>
     <string name="catalogue_search_hint">Cerca nel catalogo</string>
     <string name="catalogue_empty">Niente qui.</string>
@@ -936,4 +945,9 @@
     <string name="speed_custom_apply">Imposta questa velocità</string>
     <string name="speed_custom_bad">Una velocità è un numero da %1$d a %2$d</string>
     <string name="speed_custom_hint">Velocità personalizzata, da %1$d a %2$d per cento</string>
+
+    <string name="disk_stuck_title">Errore di lettura del disco</string>
+    <string name="disk_stuck_message">Questa immagine disco ha un settore danneggiato (traccia %1$d, settore %2$d) e il programma continua a provare a leggerlo. Puoi ignorare l\'errore, ma il programma potrebbe bloccarsi o funzionare male.</string>
+    <string name="disk_stuck_ignore">Ignora errore</string>
+    <string name="disk_stuck_keep">Continua a provare</string>
 </resources>

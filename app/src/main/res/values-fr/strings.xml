@@ -649,6 +649,10 @@
     <string name="settings_clear_recents_summary">Vide « Ouvrir récent » du menu ☰. Les fichiers eux-mêmes ne sont pas touchés.</string>
     <string name="settings_clear_recents_done">Liste vidée</string>
     <string name="library_picture_first_cover">Jaquette</string>
+    <string name="library_picture_3dboxes">Boîte 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Personnelle (custom)</string>
     <string name="settings_library_video_autoplay">Lecture automatique de la vidéo</string>
     <string name="settings_library_video_autoplay_summary">Passe automatiquement à la vidéo scrapée quelques secondes après la sélection d\'un jeu. Désactivé, elle reste accessible en balayant jusqu\'à elle.</string>
 
@@ -885,6 +889,11 @@
     <string name="suggest_apply">Appliquer</string>
     <string name="suggest_skip">Ignorer</string>
     <string name="suggest_applied">Appliqué</string>
+    <string name="game_settings_save">Enregistrer les réglages</string>
+    <string name="game_settings_forget">Oublier les réglages</string>
+    <string name="game_settings_saved">Enregistré pour ce jeu. Vos réglages habituels reviennent avec le suivant.</string>
+    <string name="game_settings_forgotten">Oublié. Vos réglages habituels reviennent avec le prochain jeu.</string>
+    <string name="game_settings_applied">Réglages enregistrés pour ce jeu utilisés</string>
     <string name="library_tab_catalogue">Catalogue</string>
     <string name="catalogue_search_hint">Rechercher dans le catalogue</string>
     <string name="catalogue_empty">Rien ici.</string>
@@ -936,4 +945,9 @@
     <string name="speed_custom_apply">Appliquer cette vitesse</string>
     <string name="speed_custom_bad">Une vitesse est un nombre de %1$d à %2$d</string>
     <string name="speed_custom_hint">Vitesse personnalisée, de %1$d à %2$d pour cent</string>
+
+    <string name="disk_stuck_title">Erreur de lecture du disque</string>
+    <string name="disk_stuck_message">Cette image disque contient un secteur endommagé (piste %1$d, secteur %2$d) et le programme essaie sans cesse de le lire. Vous pouvez ignorer l\'erreur, mais le programme risque de planter ou de mal fonctionner.</string>
+    <string name="disk_stuck_ignore">Ignorer l\'erreur</string>
+    <string name="disk_stuck_keep">Continuer d\'essayer</string>
 </resources>

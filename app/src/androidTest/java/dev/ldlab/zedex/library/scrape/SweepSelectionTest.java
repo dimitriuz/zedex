@@ -190,7 +190,7 @@ public class SweepSelectionTest {
     // --- no picture ----------------------------------------------------------------------
 
     /** What "games with no image" means to somebody looking at the grid: no
-     *  picture in any folder, which is what the grid itself draws. */
+     *  picture in any folder a scrape fills. */
     @Test
     public void nopictureIsAboutWhatTheGridCanDraw() throws IOException {
         Entry bare = game("Bare.tap");

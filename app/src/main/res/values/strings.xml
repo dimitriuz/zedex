@@ -757,6 +757,12 @@
     <string name="settings_clear_recents_summary">Empties Open recent in the ☰ menu. The files themselves are not touched.</string>
     <string name="settings_clear_recents_done">Recent files cleared</string>
     <string name="library_picture_first_cover">Cover</string>
+    <!-- ES-DE's folders of the same names. The word in brackets is the folder's
+         own, so it can be found on disk: keep it as it is. -->
+    <string name="library_picture_3dboxes">3D box</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Your own (custom)</string>
     <string name="settings_library_video_autoplay">Autoplay video</string>
     <string name="settings_library_video_autoplay_summary">Move to a scraped video a few seconds after selecting a game. Off, it is still there to swipe to.</string>
 
@@ -1118,6 +1124,12 @@
     <string name="suggest_apply">Apply</string>
     <string name="suggest_skip">Skip</string>
     <string name="suggest_applied">Applied</string>
+    <!-- Short: the bar's list cuts a long row in the middle, about 24 characters. -->
+    <string name="game_settings_save">Save game settings</string>
+    <string name="game_settings_forget">Forget game settings</string>
+    <string name="game_settings_saved">Saved for this game. Your usual settings return with the next one.</string>
+    <string name="game_settings_forgotten">Forgotten. Your usual settings return with the next game.</string>
+    <string name="game_settings_applied">Using the settings saved for this game</string>
     <!-- The catalogue tab: a fourth way into the library that browses an
          online database rather than the phone's own folder - see
          library/ui/CatalogueView. The shelves' own names ("Search", "A-Z",
@@ -1199,4 +1211,10 @@
     <string name="library_status_completed">Completed</string>
     <string name="library_status_not_completed">Not completed</string>
     <string name="library_status_played">Opened before</string>
+
+    <!-- A +3 program stuck re-reading a sector that never comes good. -->
+    <string name="disk_stuck_title">Disk read error</string>
+    <string name="disk_stuck_message">This disk image has a damaged sector (track %1$d, sector %2$d), and the program keeps trying to read it. You can ignore the error, but the program may crash or misbehave.</string>
+    <string name="disk_stuck_ignore">Ignore error</string>
+    <string name="disk_stuck_keep">Keep trying</string>
 </resources>

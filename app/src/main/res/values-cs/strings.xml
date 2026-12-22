@@ -651,6 +651,10 @@
     <string name="settings_clear_recents_summary">Vyprázdní Otevřít nedávné v nabídce ☰. Samotné soubory zůstanou.</string>
     <string name="settings_clear_recents_done">Nedávné soubory vymazány</string>
     <string name="library_picture_first_cover">Obal</string>
+    <string name="library_picture_3dboxes">3D krabice</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Vlastní (custom)</string>
     <string name="settings_library_video_autoplay">Automatické přehrávání videa</string>
     <string name="settings_library_video_autoplay_summary">Několik sekund po výběru hry automaticky přejde na scrapované video. Když je vypnuté, video je stále dostupné přejetím.</string>
 
@@ -904,6 +908,11 @@
     <string name="suggest_apply">Použít</string>
     <string name="suggest_skip">Přeskočit</string>
     <string name="suggest_applied">Použito</string>
+    <string name="game_settings_save">Uložit nastavení hry</string>
+    <string name="game_settings_forget">Zapomenout nastavení hry</string>
+    <string name="game_settings_saved">Uloženo pro tuto hru. Vaše obvyklé nastavení se vrátí s další hrou.</string>
+    <string name="game_settings_forgotten">Zapomenuto. Vaše obvyklé nastavení se vrátí s další hrou.</string>
+    <string name="game_settings_applied">Používá se nastavení uložené pro tuto hru</string>
     <string name="library_tab_catalogue">Katalog</string>
     <string name="catalogue_search_hint">Hledat v katalogu</string>
     <string name="catalogue_empty">Nic tu není.</string>
@@ -955,4 +964,9 @@
     <string name="speed_custom_apply">Nastavit tuto rychlost</string>
     <string name="speed_custom_bad">Rychlost je číslo od %1$d do %2$d</string>
     <string name="speed_custom_hint">Vlastní rychlost, %1$d až %2$d procent</string>
+
+    <string name="disk_stuck_title">Chyba čtení disku</string>
+    <string name="disk_stuck_message">Tento obraz disku má poškozený sektor (stopa %1$d, sektor %2$d) a program se ho stále pokouší přečíst. Chybu můžete ignorovat, ale program může spadnout nebo se chovat nesprávně.</string>
+    <string name="disk_stuck_ignore">Ignorovat chybu</string>
+    <string name="disk_stuck_keep">Zkoušet dál</string>
 </resources>

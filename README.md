@@ -129,6 +129,10 @@ and a stick at once can have both.
 **Kempston mouse** — a mode. While on, a drag moves the pointer, and fire and
 the first key button are its buttons. Sensitivity is a setting.
 
+**Settings for one game** — machine, speed, sound and controls can be saved for
+the game that is loaded and come back with it; see
+[the guide](docs/USING.md#settings-for-one-game).
+
 ## Cheats
 
 <a href="docs/screenshots/cheats.jpg"><img src="docs/screenshots/cheats.jpg" width="400" alt="Cheats for what is loaded"></a>
@@ -268,7 +272,8 @@ was afterwards, mid-level and mid-jump.
 <a href="docs/screenshots/manual.jpg"><img src="docs/screenshots/manual.jpg" width="400" alt="A game's manual, opened from its page"></a>
 
 A page per game holds every picture there is for it — cover, loading screen,
-in-game shot, the cassette or disk itself, a map — plus the video and the
+in-game shot, the cassette or disk itself, a map, your own picture from ES-DE's
+`custom` folder — plus the video and the
 manual. *Settings › Library › Picture order in the details* says which come
 first; the rows themselves stay covers. Manuals come as a PDF or as somebody's typed-up transcription, and the
 transcriptions open in the app, monospaced and never re-wrapped, because that

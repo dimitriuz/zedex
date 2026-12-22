@@ -120,9 +120,13 @@ public final class ActivityLights extends View {
     private int state;
     private int levels;
 
-    /** Told when the machine asks for a mouse that is not plugged in. */
+    /** Told what the machine is waiting for that somebody has to see to. */
     public interface Wants {
+        /** It is reading a mouse that is not plugged in. */
         void mouse();
+
+        /** It is stuck on a disk sector; see {@link FuseNative#stuckSector}. */
+        void sector(int sector);
     }
 
     private Wants wants;
@@ -164,6 +168,9 @@ public final class ActivityLights extends View {
                                << FuseNative.ACTIVITY_WRITING)) != 0) {
                 wants.mouse();
             }
+
+            int stuck = FuseNative.stuckSector();
+            if (wants != null && stuck != 0) wants.sector(stuck);
 
             handler.postDelayed(this, POLL_MS);
         }
@@ -281,11 +288,20 @@ public final class ActivityLights extends View {
         int one = lampSize();
         int count = diskOnly ? 1 : lamps.length;
         int total = one * count + gap * (count - 1);
+        int length = resolveSize(total, horizontal() ? widthMeasureSpec : heightMeasureSpec);
+
+        // Given less than its length the strip is drawn smaller, all of it:
+        // cut short, it lost the lamps at its end and said nothing.
+        shrink = Math.min(1f, length / (float) total);
+        int across = Math.round(one * shrink);
 
         setMeasuredDimension(
-                resolveSize(horizontal() ? total : one, widthMeasureSpec),
-                resolveSize(horizontal() ? one : total, heightMeasureSpec));
+                horizontal() ? length : resolveSize(across, widthMeasureSpec),
+                horizontal() ? resolveSize(across, heightMeasureSpec) : length);
     }
+
+    /** How much smaller than itself the strip is drawn, to fit its length. */
+    private float shrink = 1f;
 
     // --- drawing ------------------------------------------------------------
 
@@ -294,6 +310,8 @@ public final class ActivityLights extends View {
         boolean row = horizontal();
         int one = lampSize();
         float radius = one / 2f;
+
+        canvas.scale(shrink, shrink);
 
         if (diskOnly) {
             // Nothing at all while the drives are quiet: no backing pill, no
@@ -526,6 +544,9 @@ public final class ActivityLights extends View {
 
         if (horizontal()) into.set(start, 0, start + one, one);
         else into.set(0, start, one, start + one);
+
+        into.set(Math.round(into.left * shrink), Math.round(into.top * shrink),
+                 Math.round(into.right * shrink), Math.round(into.bottom * shrink));
     }
 
     // --- polling ------------------------------------------------------------

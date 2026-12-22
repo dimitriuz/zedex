@@ -101,6 +101,7 @@ public final class SetupUi {
 
     private final Activity activity;
     private final Host host;
+    private final GameSettingsUi settings;
 
     /**
      * The games already asked about since the app started.
@@ -136,8 +137,9 @@ public final class SetupUi {
      */
     private String reopening;
 
-    public SetupUi(Activity activity, Host host) {
+    public SetupUi(Activity activity, GameSettingsUi settings, Host host) {
         this.activity = activity;
+        this.settings = settings;
         this.host = host;
     }
 
@@ -156,17 +158,27 @@ public final class SetupUi {
     }
 
     /**
-     * Offer whatever is known about this game, if anything, and if nobody has
-     * already answered.
+     * A game has been opened: put its own settings in place, and ask about it
+     * only if it has none.
      *
-     * Silent in every other case, which is most of them: a collection is
-     * mostly unscraped, most records say nothing about a machine, and a game
-     * that has been answered about once should never ask again.
+     * Silent in most cases: a collection is mostly unscraped, most records say
+     * nothing about a machine, and a game that has been answered about once
+     * should never ask again.
+     *
+     * @param reopened by this app, for a machine it had just changed to. The
+     *                 settings are in place already, with whatever has been
+     *                 changed since, and must not be put back to the saved ones.
      */
-    public void offer(String path) {
-        if (path == null) return;
+    public void opened(String path, boolean reopened) {
+        whenFuseIsRunning(0, () -> {
+            // The question can wait for the game to come back: anything it
+            // changed now would be changed under a file about to be reloaded.
+            if (!reopened && settings.opened(path)) return;
 
-        whenFuseIsRunning(0, () -> consider(path));
+            if (path != null && Setup.settings(activity, path) == null) {
+                consider(path);
+            }
+        });
     }
 
     /**
@@ -192,7 +204,7 @@ public final class SetupUi {
      * Fuse not starting at all has its own report on screen, and a second one
      * about a scraped record helps nobody.
      */
-    private void whenFuseIsRunning(long waited, Runnable then) {
+    void whenFuseIsRunning(long waited, Runnable then) {
         if (FuseNative.machineIds().length > 0) {
             then.run();
             return;
@@ -393,6 +405,9 @@ public final class SetupUi {
      *                 work rather than explaining itself every launch
      */
     private void apply(Setup.Answer answer, Meta meta, String path, boolean announce) {
+        // For this game, and not for the next one.
+        settings.claim();
+
         if (answer.joystick != null) applyJoystick(answer.joystick, meta, path);
 
         if (answer.machine == null) {

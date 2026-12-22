@@ -651,6 +651,10 @@
     <string name="settings_clear_recents_summary">Opróżnia „Otwórz ostatnie” w menu ☰. Same pliki zostają nietknięte.</string>
     <string name="settings_clear_recents_done">Lista wyczyszczona</string>
     <string name="library_picture_first_cover">Okładka</string>
+    <string name="library_picture_3dboxes">Pudełko 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Własny obraz (custom)</string>
     <string name="settings_library_video_autoplay">Automatyczne odtwarzanie filmu</string>
     <string name="settings_library_video_autoplay_summary">Przechodzi automatycznie do zeskrapowanego filmu kilka sekund po wybraniu gry. Wyłączone, film wciąż można obejrzeć, przesuwając do niego.</string>
 
@@ -904,6 +908,11 @@
     <string name="suggest_apply">Zastosuj</string>
     <string name="suggest_skip">Pomiń</string>
     <string name="suggest_applied">Zastosowano</string>
+    <string name="game_settings_save">Zapisz ustawienia gry</string>
+    <string name="game_settings_forget">Zapomnij ustawienia gry</string>
+    <string name="game_settings_saved">Zapisano dla tej gry. Twoje zwykłe ustawienia wrócą z następną.</string>
+    <string name="game_settings_forgotten">Zapomniano. Twoje zwykłe ustawienia wrócą z następną grą.</string>
+    <string name="game_settings_applied">Używane są ustawienia zapisane dla tej gry</string>
     <string name="library_tab_catalogue">Katalog</string>
     <string name="catalogue_search_hint">Szukaj w katalogu</string>
     <string name="catalogue_empty">Nic tu nie ma.</string>
@@ -955,4 +964,9 @@
     <string name="speed_custom_apply">Ustaw tę prędkość</string>
     <string name="speed_custom_bad">Prędkość to liczba od %1$d do %2$d</string>
     <string name="speed_custom_hint">Własna prędkość, od %1$d do %2$d procent</string>
+
+    <string name="disk_stuck_title">Błąd odczytu dysku</string>
+    <string name="disk_stuck_message">Ten obraz dysku ma uszkodzony sektor (ścieżka %1$d, sektor %2$d), a program wciąż próbuje go odczytać. Możesz zignorować błąd, ale program może się zawiesić lub działać nieprawidłowo.</string>
+    <string name="disk_stuck_ignore">Ignoruj błąd</string>
+    <string name="disk_stuck_keep">Próbuj dalej</string>
 </resources>

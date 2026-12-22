@@ -49,14 +49,21 @@ public final class Artwork {
     private static final String[] PICTURE_FOLDERS = {
         "covers", "backcovers", "physicalmedia", "miximages", "screenshots", "titlescreens",
         "maps", "adverts",
+        "3dboxes", "fanart", "marquees", "custom",
     };
 
     /*
-     * The last two are not ES-DE's - it has no folder for either, and a map
-     * and an advertisement are worth having - so they are this app's own, and
-     * they go last on purpose. This list is a preference order as well as a
-     * gallery: the first that exists is what every row and tile draws, and a
+     * Maps and adverts are not ES-DE's - it has no folder for either, and a
+     * map and an advertisement are worth having - so they are this app's own,
+     * and they go late on purpose. This list is a preference order as well as
+     * a gallery: the first that exists is what every row and tile draws, and a
      * game map is a poor thumbnail for a game that also has a cover.
+     *
+     * The four after them are ES-DE's, and nothing here fetches them: they are
+     * what its own scraper or its user put there. "custom" is the user's - one
+     * image a game, a diagram of the controls say - which ES-DE never makes and
+     * never scrapes, and shows last, as this does. They came later than the
+     * rest, and at the end no row already drawn changes its picture.
      */
 
     /**
@@ -70,8 +77,10 @@ public final class Artwork {
      * picture in the app is found through - never looked for it: a
      * screenshot somebody picked from the sheet, sitting on disk, and never
      * seen again.
+     *
+     * And {@code .webp}, which is ES-DE's third image type beside png and jpg.
      */
-    private static final String[] PICTURE_EXTENSIONS = { "png", "jpg", "gif" };
+    private static final String[] PICTURE_EXTENSIONS = { "png", "jpg", "gif", "webp" };
 
     private static final String VIDEO_FOLDER = "videos";
     private static final String VIDEO_EXTENSION = "mp4";
@@ -171,6 +180,30 @@ public final class Artwork {
 
         pictureCache.put(relativePath, found == null ? MISS : found);
         return found;
+    }
+
+    /** The picture folders a scrape never fills; see {@link #PICTURE_FOLDERS}. */
+    private static final List<String> NEVER_FETCHED = java.util.Arrays.asList(
+            "3dboxes", "fanart", "marquees", "custom");
+
+    /**
+     * Whether this game has a picture of a kind a scrape fetches.
+     *
+     * Not the same question as whether it has a {@link #picture}: a diagram of
+     * the controls somebody drew is one, and a game with only that still has no
+     * cover, which is what a scrape of the games without artwork is run for.
+     */
+    public static synchronized boolean hasFetchable(Context context, String relativePath) {
+        if (picture(context, relativePath) == null) return false;
+
+        Uri root = freshen(context);
+        String stem = withoutExtension(relativePath);
+
+        for (String folder : PICTURE_FOLDERS) {
+            if (NEVER_FETCHED.contains(folder)) continue;
+            if (inFolder(context, root, folder, stem) != null) return true;
+        }
+        return false;
     }
 
     /**
@@ -357,6 +390,7 @@ public final class Artwork {
         videoCache.evictAll();
         manualCache.evictAll();
         galleryCache.evictAll();
+        absent.clear();
     }
 
     /** ES-DE's path, without the ROM's own extension and without the leading {@code ./}. */
@@ -382,13 +416,42 @@ public final class Artwork {
             if (mine != null) return mine;
         }
 
-        if (esde == null) return null;
+        if (esde == null || !theyHave(context, esde, folder)) return null;
 
         for (String extension : PICTURE_EXTENSIONS) {
             Uri theirs = resolve(context, esde, folder, stem + "." + extension);
             if (theirs != null) return theirs;
         }
         return null;
+    }
+
+    /** How long a folder ES-DE has not got is taken as still not there. */
+    private static final long ABSENT_MS = 30_000;
+
+    /** ES-DE's picture folders that were not there, and when that was seen. */
+    private static final Map<String, Long> absent = new HashMap<>();
+
+    /**
+     * Whether ES-DE has this folder at all.
+     *
+     * Asked first because most of a collection is unscraped, and a game with
+     * nothing is a query for every name in every folder: twelve folders by four
+     * extensions. Several are never there - maps and adverts are ours, and
+     * "custom" exists only if its user made it. Remembered for half a minute
+     * and not for good, since somebody may be making one as this runs.
+     */
+    private static boolean theyHave(Context context, Uri esde, String folder) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        Long seen = absent.get(folder);
+        if (seen != null && now - seen < ABSENT_MS) return false;
+
+        if (resolve(context, esde, folder, null) != null) {
+            absent.remove(folder);
+            return true;
+        }
+
+        absent.put(folder, now);
+        return false;
     }
 
     /**
@@ -552,12 +615,15 @@ public final class Artwork {
      * the same fact {@code Storage.pathFor} relies on to go the other way -
      * so the candidate's id is built in one step and checked with a
      * single-row query instead of a directory listing.
+     *
+     * @param name the file, or null to ask after the folder itself
      */
     private static Uri resolve(Context context, Uri root, String folder, String name) {
-        String relative = SYSTEM + "/" + folder + "/" + name;
+        String relative = SYSTEM + "/" + folder + (name == null ? "" : "/" + name);
 
         if ("file".equals(root.getScheme())) {
             File file = new File(root.getPath(), relative);
+            if (name == null) return file.isDirectory() ? Uri.fromFile(file) : null;
             return file.canRead() && file.length() > 0 ? Uri.fromFile(file) : null;
         }
 

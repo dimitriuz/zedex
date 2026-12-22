@@ -1,5 +1,8 @@
 package dev.ldlab.zedex;
 
+import dev.ldlab.zedex.machine.GameSettings;
+import dev.ldlab.zedex.storage.Prefs;
+
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
@@ -32,6 +35,10 @@ public final class ZedexApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Before anything reads a setting; see GameSettings.
+        GameSettings.endSession(getSharedPreferences(Prefs.PREFS, MODE_PRIVATE));
+
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle state) {

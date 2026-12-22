@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Zedex <zedex@invalid>
 Date: Fri, 11 Dec 2026 16:43:30 +0100
-Subject: [PATCH 4/5] uSpeech: let its volume go past 100%
+Subject: [PATCH 4/6] uSpeech: let its volume go past 100%
 
 ---
  sound/source_synths.c | 29 +++++++++++++++++++++++++----

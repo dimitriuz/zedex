@@ -336,6 +336,28 @@ Its `Host` is three methods — a message, the sheet, and the md5 of what is
 loaded. That last one is the only thread back to `Media`, and it is a byte array
 rather than a reference, so neither class knows the other exists.
 
+### A game's own settings
+
+Everything reads one set of preferences, so a game's settings are put into it
+and the usual ones are set aside, under `usualSettings`, until another game is
+opened. `GameSettings` does that and nothing else; `GameSettingsUi` pushes what
+changed and has the rows; the values are kept in `setup.json`, beside the answer
+to `SetupUi`'s question.
+
+- **What is set aside is how things were when the game was opened**, not when
+  *Save* was pressed. Turning the AY down and then saving is the order anybody
+  does it in, and the quieter AY must not become the usual.
+- **The key and the values are one edit.** `usualSettings` being there is what
+  says the rest belongs to a game, and a process killed with it there is put
+  right by `ZedexApplication` before anything has read a setting.
+- **A value keeps the type it was stored as.** A volume is a string and a
+  joystick an int, and the wrong getter throws.
+- **A changed machine or add-on opens the game again**, since the file is
+  already loading by the time anybody knows which game it is. That reopen, and
+  the machine chooser's, are recognised in `gameOpened` and are not another game.
+- An answer remembered from a scrape is for its game too: `SetupUi.apply` claims
+  the settings first, where it used to leave its joystick behind for the next.
+
 ### The menu
 
 ☰ is one icon in a **quick bar**, and the bar has a place of its own rather than
@@ -1569,13 +1591,13 @@ Everything else is in a layer:
 
 | | |
 | --- | --- |
-| `machine` | `Machine`, `Border`, `Filter` — what is pushed into Fuse and its renderer |
+| `machine` | `Machine`, `GameSettings`, `Border`, `Filter` — what is pushed into Fuse and its renderer |
 | `input` | `Gamepad`, `Hotkeys`, `ControlProfiles`, `Controls`, `Mouse` — what turns a touch, a stick or a key into something the machine sees |
 | `storage` | `Storage`, `States`, `Recents`, `CardImage` — files and folders |
 | `cheats` | `Pokes`, `PokeDatabase`, `CheatSearch` |
 | `media` | `Media`, `Recorder`, `Recording`, `GifRecording`, `Mp4Recording` |
 | `view` | the custom views: `EmulatorLayout`, `MenuDrawer`, `QuickBar`, `Rows`, `JoystickView`, `ActivityLights` and the two keyboards |
-| `menu` | `ControlsUi`, `PokesUi`, `CheatFinder`, `StatesUi`, `Capture` — what fills a page or a bar group |
+| `menu` | `ControlsUi`, `PokesUi`, `CheatFinder`, `StatesUi`, `GameSettingsUi`, `Capture` — what fills a page or a bar group |
 | `library` | `Entry`, `Listing`, `Filters`, `Sorting`, `Facets`, `Favorites`, `Shortlist` — what a row is, where rows come from, and which of them are shown |
 | `library.meta` | `Meta`, `Metadata`, `Artwork`, `EsdeLink`, `EsdeManuals` — what ES-DE knows about a row, and where its pictures are |
 | `library.scrape` | `Provider`, `ScreenScraper`, `Http`, `Scrape`, `Sweep`, `Downloads`, `Candidate`, `Medium`, `Quota` — fetching what a game is from a service |
@@ -2564,6 +2586,26 @@ with RetroArch's uniform names, its `#pragma parameter` directive and
 multi-pass render targets, because every CRT shader worth having is multi-pass.
 That is a feature in itself. The parameters here are named and bounded the way
 theirs are, so that day is not made harder.
+
+### A sector that never reads
+
+A +3 loader may retry a data CRC error without limit, so a dump of a worn disk is
+a disk lamp that never goes out. `upd_fdc.c` (patch 0006) counts consecutive
+failures of one sector; at twenty `upd_fdc_stuck()` names it, `android_status.c`
+publishes that as one word, and `ActivityLights`' poll puts up the question.
+
+- **Twenty, because two other things read a bad sector on purpose.** A protection
+  tries a handful of times and wants the error, and +3DOS retries by itself
+  before asking its own question.
+- **Seeking does not reset the count; a read command that succeeds does.** Good
+  sectors read earlier in the *same* command do not, or a loader that takes a
+  track at a time would never add up.
+- **The answer is in `fdd_t`**, so it goes with the disk and survives a reset.
+- **An ignored sector is read as stored**, the first copy, where a sector with
+  several copies is normally randomised byte by byte.
+- **It cannot repair anything.** *Rescate Atlántida*'s bad sector lost one bit at
+  byte 43, so everything after it is shifted: ignoring the error reaches the
+  menu, and the game hangs when it runs that code.
 
 ### The activity lamps
 
