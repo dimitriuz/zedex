@@ -811,8 +811,56 @@ public final class EmulatorLayout extends ViewGroup {
             bottom = overlayBox.top - gap;
         }
 
-        square(overlayShown ? overlayCloseBox : overlayOpenBox,
-               centreX, bottom - size / 2, size);
+        Rect button = overlayShown ? overlayCloseBox : overlayOpenBox;
+
+        square(button, centreX, bottom - size / 2, size);
+        keepClear(button, width, height, gap);
+    }
+
+    /**
+     * Moves a button to the nearest place where it is on nothing else, if it is
+     * on something where it was put.
+     *
+     * It is placed by the pad, and the pad keeps clear of the lamps by its own
+     * margin and not by the height of a button - so a short gap put it on the
+     * tape lamp. This is the last control placed, so everything it could be on
+     * is known by now. NothingOverlapsTest holds the whole window to the rule.
+     */
+    private void keepClear(Rect button, int width, int height, int gap) {
+        List<Rect> taken = controlBoxes();
+        if (lampsTakeRoom()) taken.add(lightsBox);
+        taken.add(overlayBox);
+        if (!fullscreen) taken.add(menuBox);
+
+        if (isClear(button, taken)) return;
+
+        int size = button.width();
+        int step = Math.max(1, gap / 2);
+        int fromX = button.left, fromY = button.top;
+        long nearest = Long.MAX_VALUE;
+        Rect trying = new Rect();
+
+        for (int y = gap; y + size + gap <= height; y += step) {
+            for (int x = gap; x + size + gap <= width; x += step) {
+                long dx = x - fromX, dy = y - fromY;
+                long away = dx * dx + dy * dy;
+                if (away >= nearest) continue;
+
+                trying.set(x, y, x + size, y + size);
+                if (!isClear(trying, taken)) continue;
+
+                nearest = away;
+                button.set(trying);
+            }
+        }
+    }
+
+    private static boolean isClear(Rect box, List<Rect> taken) {
+        for (Rect other : taken) {
+            if (Rect.intersects(box, other)) return false;
+        }
+
+        return true;
     }
 
     public boolean fullscreen() {
@@ -903,6 +951,7 @@ public final class EmulatorLayout extends ViewGroup {
         imeInset = ime;
         gestureInset = gestures;
         safe.set(safeLeft, safeTop, safeRight, safeBottom);
+        applyBarMetrics();
 
         // The phone's own keyboard is a keyboard too, and this is the only sign
         // of it: while it covers the window the overlay is not offered.
@@ -1051,10 +1100,14 @@ public final class EmulatorLayout extends ViewGroup {
         // window rotating is none of its business.
         if (menu == null || lent) return;
 
-        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        menu.setCompact(barRoom(getResources().getDisplayMetrics().widthPixels));
+    }
 
-        menu.setCompact(metrics.widthPixels
-                        - 2 * Math.round(BAR_GAP * metrics.density));
+    /** The width the bar may have in a window this wide: what is left of it
+     *  beside a camera hole, and clear of the corners. */
+    int barRoom(int width) {
+        return width - safe.left - safe.right
+                - 2 * Math.round(BAR_GAP * getResources().getDisplayMetrics().density);
     }
 
     @Override
@@ -1200,9 +1253,13 @@ public final class EmulatorLayout extends ViewGroup {
         // The picture gives the lamps their height back instead.
         if (!landscape && keys && lampsTakeRoom()) {
             int gap = Math.round(BAR_GAP * getResources().getDisplayMetrics().density);
-            int over = lightsBox.bottom + gap - keyboardBox.top;
 
-            if (over > 0) {
+            // More than once because a picture at a whole multiple is centred in
+            // its box, and comes up by only half of what the box gives.
+            for (int tries = 0; tries < 16; tries++) {
+                int over = lightsBox.bottom + gap - keyboardBox.top;
+                if (over <= 0 || screenBox.isEmpty()) break;
+
                 screenBox.bottom = Math.max(screenBox.top, screenBox.bottom - over);
                 measurePicture(landscape);
                 placeLights();
@@ -1389,7 +1446,25 @@ public final class EmulatorLayout extends ViewGroup {
             int left = picture.left - gap - wide;
             if (left < 0) left = picture.left + gap;
 
-            lightsBox.set(left, picture.top + gap, left + wide, picture.top + gap + tall);
+            // Down to the keyboard and no further. The column is a fixed number
+            // of lamps and the picture above a keyboard can be shorter than
+            // that, so it is asked again for the height there is and draws
+            // itself smaller.
+            // Up to the bar first, though: a picture at a whole multiple is in
+            // the middle of its box, with black above it to use.
+            int top = Math.max(screenBox.top,
+                               Math.min(picture.top + gap, screenBox.bottom - gap - tall));
+            int room = Math.max(0, screenBox.bottom - gap - top);
+
+            if (tall > room && !lights.diskOnly()) {
+                lights.measure(MeasureSpec.makeMeasureSpec(wide, MeasureSpec.AT_MOST),
+                               MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST));
+                left += wide - lights.getMeasuredWidth();
+                wide = lights.getMeasuredWidth();
+                tall = lights.getMeasuredHeight();
+            }
+
+            lightsBox.set(left, top, left + wide, top + tall);
         } else {
             int left = picture.left + ( picture.width() - wide ) / 2;
 
@@ -1502,8 +1577,18 @@ public final class EmulatorLayout extends ViewGroup {
             // Upright with the keyboard away the band is half the window, and
             // pinning put the controls at ninety per cent of a ten-inch tablet:
             // under the hand holding it rather than in it.
+            //
+            // And low enough for the button that brings the keys up to go
+            // between the pad and the lamps, where the band has the height.
+            int top = underPicture;
+            if (lampsTakeRoom() && overlayAvailable()) {
+                int button = Math.round((OVERLAY_BUTTON + 2 * OVERLAY_GAP) * density);
+                top = Math.max(top, Math.min(underPicture + button - margin,
+                                             floor - 2 * margin - size));
+            }
+
             strip(screenBox.left, screenBox.right,
-                  comfortableY(height, underPicture, floor, size, margin),
+                  comfortableY(height, top, floor, size, margin),
                   size, margin);
             fireArea.set(screenBox.left, underPicture, screenBox.right, floor);
             return;
@@ -1519,10 +1604,25 @@ public final class EmulatorLayout extends ViewGroup {
         // under the tablet to reach the stick is the worse trade.
         joystickFloating = true;
         size = Math.max(minimum, Math.min(wanted, picture.width() / 4));
-        strip(picture.left, picture.right,
+        fireArea.set(picture);
+
+        // Lamps with no black to go in are over the picture's left edge, which
+        // is the pad's corner too: it goes beside them.
+        if (lampsTakeRoom() && lightsBox.right > picture.left
+                && lightsBox.left < picture.right) {
+            fireArea.left = lightsBox.right;
+        }
+
+        // A picture at a small whole multiple can be narrower than the two of
+        // them side by side, and then it is the window they are at the ends of.
+        if (fireArea.width() < size + Math.round(size * FIRE_OF_PAD) + 3 * margin) {
+            fireArea.left = screenBox.left;
+            fireArea.right = screenBox.right;
+        }
+
+        strip(fireArea.left, fireArea.right,
               comfortableY(height, picture.top, picture.bottom, size, margin),
               size, margin);
-        fireArea.set(picture);
     }
 
     /**
