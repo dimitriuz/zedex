@@ -129,6 +129,10 @@ and a stick at once can have both.
 **Kempston mouse** — a mode. While on, a drag moves the pointer, and fire and
 the first key button are its buttons. Sensitivity is a setting.
 
+**Settings for one game** — machine, speed, sound and controls can be saved for
+the game that is loaded and come back with it; see
+[the guide](docs/USING.md#settings-for-one-game).
+
 ## Cheats
 
 <a href="docs/screenshots/cheats.jpg"><img src="docs/screenshots/cheats.jpg" width="400" alt="Cheats for what is loaded"></a>

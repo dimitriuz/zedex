@@ -24,6 +24,7 @@ import dev.ldlab.zedex.menu.ControlsUi;
 import dev.ldlab.zedex.media.Music;
 import dev.ldlab.zedex.menu.MusicUi;
 import dev.ldlab.zedex.menu.SetupUi;
+import dev.ldlab.zedex.menu.GameSettingsUi;
 import dev.ldlab.zedex.menu.PokesUi;
 import dev.ldlab.zedex.menu.StatesUi;
 import dev.ldlab.zedex.screen.AboutActivity;
@@ -253,6 +254,9 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
      */
     private PokesUi pokes;
 
+    /** What a game has of its own, instead of the usual settings. */
+    private GameSettingsUi gameSettings;
+
     /**
      * The joystick, the keyboard and the mouse; see {@link ControlsUi}. It is
      * handed the layout, because whether a control is on screen is the layout's
@@ -374,24 +378,6 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         // In onCreate rather than as a field initialiser: those run first and
         // would be handed a null preferences. See CLAUDE.md.
         music = new MusicUi(this);
-
-        setupUi = new SetupUi(this, new SetupUi.Host() {
-            @Override
-            public void reopenCurrentGame() {
-                EmulatorActivity.this.reopenCurrentGame();
-            }
-
-            @Override
-            public void note(int message, Object... arguments) {
-                EmulatorActivity.this.note(message, arguments);
-            }
-
-            @Override
-            public void chooseControl(int type,
-                                      dev.ldlab.zedex.input.ControlProfiles.Profile layout) {
-                controls.chooseControl(type, layout);
-            }
-        });
 
         panels = new Panels(this, preferences, new Panels.Host() {
             @Override
@@ -623,6 +609,45 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
 
         controls.setOnLayoutChoice(this::applyHideControls);
 
+        // Down here because they are handed the controls and the layout. A
+        // game is only ever opened by an intent, which is read last of all.
+        gameSettings = new GameSettingsUi(this, preferences, machine, controls,
+                                          layout, new GameSettingsUi.Host() {
+            @Override
+            public void note(int message, Object... arguments) {
+                EmulatorActivity.this.note(message, arguments);
+            }
+
+            @Override
+            public void reopenCurrentGame() {
+                EmulatorActivity.this.reopenCurrentGame();
+            }
+
+            @Override
+            public void applyScale() {
+                EmulatorActivity.this.applyScale();
+                applyHideControls();
+            }
+        });
+
+        setupUi = new SetupUi(this, gameSettings, new SetupUi.Host() {
+            @Override
+            public void reopenCurrentGame() {
+                EmulatorActivity.this.reopenCurrentGame();
+            }
+
+            @Override
+            public void note(int message, Object... arguments) {
+                EmulatorActivity.this.note(message, arguments);
+            }
+
+            @Override
+            public void chooseControl(int type,
+                                      dev.ldlab.zedex.input.ControlProfiles.Profile layout) {
+                controls.chooseControl(type, layout);
+            }
+        });
+
         applyScale();
         controls.applyControls();
         applyFullscreen();
@@ -834,6 +859,11 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         openedUri = uri;
         openedInside = inside;
 
+        // One shot, like SetupUi's own: a reopen that never lands must not
+        // make the next game's opening look like it.
+        boolean reopened = uri.equals(reopening);
+        reopening = null;
+
         // Cleared rather than left. An entry inside a zip returns below
         // without ever working a path out, so both of these would otherwise
         // still describe the game before it - which is what the details bar
@@ -843,7 +873,10 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         hasManual = false;
 
         if (inside != null) {
-            runOnUiThread(() -> panels.setGameInfo(null, null));
+            runOnUiThread(() -> {
+                panels.setGameInfo(null, null);
+                setupUi.opened(null, reopened);
+            });
             return;
         }
 
@@ -868,7 +901,9 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         // has to be written from. A game with no path in the store is a game
         // inside a zip or one the tree cannot name, and there is nothing to
         // count it against.
-        if (path != null) Metadata.played(app, path);
+        //
+        // Nor is one of our own reopens another start.
+        if (path != null && !reopened) Metadata.played(app, path);
 
         // Kept for the details bar, and resolved here because here is the
         // background thread: Artwork.manual walks the documents provider.
@@ -892,7 +927,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
             // one - so there is nothing to go back to any more.
             Music.forget(EmulatorActivity.this);
 
-            setupUi.offer(path);
+            setupUi.opened(path, reopened);
         });
     }
 
@@ -925,6 +960,10 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
      * and the dialog reads them on the UI thread.
      */
     private volatile Uri openedUri;
+
+    /** The document this app is opening again of its own accord, until it
+     *  arrives. */
+    private volatile Uri reopening;
     private volatile String openedInside;
 
     /**
@@ -952,6 +991,8 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
     private void reopenCurrentGame() {
         Uri uri = openedUri;
         if (uri == null) return;
+
+        reopening = uri;
 
         String inside = openedInside;
 
@@ -1121,7 +1162,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         bar.addGroup(R.drawable.ic_folder, getString(R.string.menu_files),
                      this::fillFiles);
         bar.addGroup(R.drawable.ic_bookmark, getString(R.string.menu_states),
-                     states::fill);
+                     this::fillStates);
         // The machine here as in the sheet, since it holds pause and the two
         // menus reading the same way is worth more than either order is.
         bar.addGroup(R.drawable.ic_chip, getString(R.string.menu_machine_group),
@@ -1457,6 +1498,14 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         rows.item(R.drawable.ic_tape,
                   getString(R.string.quick_loader, machine.loaderName()),
                   () -> menu.go(getString(R.string.settings_loader), machine.loaderPage()));
+    }
+
+    /** The states, and this game's settings under them: both are kept for the
+     *  game that is loaded. Not among the machine's rows, which already run off
+     *  the bottom of the bar's list on a phone held sideways. */
+    private void fillStates(Rows rows) {
+        states.fill(rows);
+        gameSettings.fill(rows, openedPath);
     }
 
     /**
@@ -1908,7 +1957,7 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
             sheet.addSubmenu(machine.withName(R.string.menu_machine_group),
                              R.drawable.ic_chip, this::fillMachine);
             sheet.addSubmenu(getString(R.string.menu_states), R.drawable.ic_bookmark,
-                             states::fill);
+                             this::fillStates);
             sheet.addSubmenu(getString(R.string.menu_pokes), R.drawable.ic_poke,
                              pokes::fill);
 

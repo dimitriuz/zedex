@@ -36,6 +36,7 @@ public final class Setup {
 
     private static final String TAG = "Zedex";
     private static final String FILE = "setup.json";
+    private static final String SETTINGS = "settings";
 
     /**
      * The answer "use the pad as the game's own keys", which is not one of
@@ -68,6 +69,12 @@ public final class Setup {
         JSONObject one = games == null ? null : games.optJSONObject(path);
         if (one == null) return null;
 
+        // Settings saved for a game nobody has been asked about.
+        if (!one.has("skip") && !one.has("machine") && !one.has("joystick")
+                && one.has(SETTINGS)) {
+            return null;
+        }
+
         return new Answer(one.optBoolean("skip", false),
                           one.isNull("machine") ? null : one.optString("machine", null),
                           one.isNull("joystick") ? null : one.optString("joystick", null));
@@ -87,6 +94,9 @@ public final class Setup {
             }
 
             JSONObject one = new JSONObject();
+            JSONObject before = games.optJSONObject(path);
+            if (before != null) one.putOpt(SETTINGS, before.opt(SETTINGS));
+
             if (answer.skip) one.put("skip", true);
             if (answer.machine != null) one.put("machine", answer.machine);
             if (answer.joystick != null) one.put("joystick", answer.joystick);
@@ -94,6 +104,52 @@ public final class Setup {
             games.put(path, one);
         } catch (JSONException e) {
             Log.w(TAG, "cannot record a setup answer", e);
+            return;
+        }
+
+        write(context, all);
+    }
+
+    /**
+     * The settings somebody saved for this game, or null.
+     *
+     * Beside the answer rather than instead of it: they win while they are
+     * there, and forgetting them leaves the answer as it was. What is in them
+     * is {@code machine.GameSettings}' business.
+     */
+    public static JSONObject settings(Context context, String path) {
+        if (path == null) return null;
+
+        JSONObject games = read(context).optJSONObject("games");
+        JSONObject one = games == null ? null : games.optJSONObject(path);
+
+        return one == null ? null : one.optJSONObject(SETTINGS);
+    }
+
+    /** Keeps them, or forgets them when given null. */
+    public static synchronized void rememberSettings(Context context, String path,
+                                                     JSONObject settings) {
+        if (path == null) return;
+
+        JSONObject all = read(context);
+
+        try {
+            JSONObject games = all.optJSONObject("games");
+            if (games == null) {
+                games = new JSONObject();
+                all.put("games", games);
+            }
+
+            JSONObject one = games.optJSONObject(path);
+            if (one == null) one = new JSONObject();
+
+            one.put(SETTINGS, settings);    // null removes it
+
+            // An empty record would read as a question that had been answered.
+            if (one.length() == 0) games.remove(path);
+            else games.put(path, one);
+        } catch (JSONException e) {
+            Log.w(TAG, "cannot record a game's settings", e);
             return;
         }
 

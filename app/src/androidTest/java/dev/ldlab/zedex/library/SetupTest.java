@@ -119,6 +119,27 @@ public class SetupTest {
         assertTrue(back.anything());
     }
 
+    /** Settings and an answer share a record, and neither is the other. */
+    @Test
+    public void settingsAndAnAnswerDoNotDisturbEachOther() throws Exception {
+        org.json.JSONObject quiet = new org.json.JSONObject()
+                .put("volumeAy", "25").put("joystickType", 2).put("uspeech", true);
+
+        Setup.rememberSettings(context, PATH, quiet);
+        assertNull("saving settings answered the question",
+                   Setup.remembered(context, PATH));
+
+        Setup.remember(context, PATH, new Setup.Answer(false, "128", null));
+        org.json.JSONObject back = Setup.settings(context, PATH);
+        assertEquals("25", back.get("volumeAy"));
+        assertEquals(2, back.get("joystickType"));
+        assertEquals(true, back.get("uspeech"));
+
+        Setup.rememberSettings(context, PATH, null);
+        assertNull(Setup.settings(context, PATH));
+        assertEquals("128", Setup.remembered(context, PATH).machine);
+    }
+
     /** One game's answer is not another's. */
     @Test
     public void answersAreKeptPerGame() {
