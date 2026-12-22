@@ -42,6 +42,34 @@
     <string name="poke_forget_ask">Dimenticare «%1$s»?</string>
     <string name="poke_forget">Dimentica</string>
     <string name="poke_forgotten">«%1$s» dimenticato</string>
+
+    <string name="cheat_find">Trova un trucco…</string>
+    <string name="cheat_explain">Scrivi quante vite hai e cerca. Perdine una, torna e cerca il nuovo numero. Dopo qualche giro di solito resta un solo indirizzo.</string>
+    <string name="cheat_number">Il numero adesso, da 0 a 255</string>
+    <string name="cheat_unknown">Non so il numero</string>
+    <string name="cheat_unknown_why">Alcuni giochi contano da zero o tengono il numero a modo loro. Se una ricerca non trova niente, comincia da qui.</string>
+    <string name="cheat_started">Pronto. Gioca finché il numero cambia, poi torna e di\' in che direzione.</string>
+    <string name="cheat_less">È sceso</string>
+    <string name="cheat_more">È salito</string>
+    <string name="cheat_same">Non è cambiato</string>
+    <string name="cheat_restart">Ricomincia</string>
+    <string name="cheat_play_on">Continua a giocare, poi cerca di nuovo.</string>
+    <string name="cheat_none">Non corrisponde più niente. Ricomincia.</string>
+    <string name="cheat_no_answer">La macchina non ha risposto</string>
+    <string name="cheat_found">Trovato</string>
+    <string name="cheat_set">Impostalo una volta</string>
+    <string name="cheat_hold">Tienilo fisso</string>
+    <string name="cheat_save_set">Salva per impostarlo una volta</string>
+    <string name="cheat_save_hold">Salva per tenerlo fisso</string>
+    <string name="cheat_held">Fissi</string>
+    <string name="cheat_held_hint">Tocca uno per lasciarlo. Un reset o uno stato caricato li lascia tutti.</string>
+    <string name="cheat_held_numbers">%1$s, fisso</string>
+    <string name="cheat_holding">Tenuto fisso %1$s</string>
+    <string name="cheat_let_go">Lasciato %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Resta %1$d posizione</item>
+        <item quantity="other">Restano %1$d posizioni</item>
+    </plurals>
     <string name="menu_machine_group">Macchina…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Indietro</string>

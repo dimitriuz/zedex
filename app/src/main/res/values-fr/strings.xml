@@ -42,6 +42,34 @@
     <string name="poke_forget_ask">Oublier « %1$s » ?</string>
     <string name="poke_forget">Oublier</string>
     <string name="poke_forgotten">« %1$s » oublié</string>
+
+    <string name="cheat_find">Trouver un code…</string>
+    <string name="cheat_explain">Tapez votre nombre de vies et cherchez. Perdez-en une, revenez et cherchez le nouveau nombre. Après quelques tours, il reste en général une seule adresse.</string>
+    <string name="cheat_number">Le nombre actuel, de 0 à 255</string>
+    <string name="cheat_unknown">Je ne connais pas le nombre</string>
+    <string name="cheat_unknown_why">Certains jeux comptent à partir de zéro ou gardent le nombre à leur façon. Si une recherche ne trouve rien, commencez ici.</string>
+    <string name="cheat_started">Prêt. Jouez jusqu\'à ce que le nombre change, puis revenez dire dans quel sens.</string>
+    <string name="cheat_less">Il a baissé</string>
+    <string name="cheat_more">Il a augmenté</string>
+    <string name="cheat_same">Il n\'a pas changé</string>
+    <string name="cheat_restart">Recommencer</string>
+    <string name="cheat_play_on">Continuez à jouer, puis cherchez encore.</string>
+    <string name="cheat_none">Plus rien ne correspond. Recommencez.</string>
+    <string name="cheat_no_answer">La machine n\'a pas répondu</string>
+    <string name="cheat_found">Trouvé</string>
+    <string name="cheat_set">Le mettre une fois</string>
+    <string name="cheat_hold">Le maintenir</string>
+    <string name="cheat_save_set">Enregistrer, à mettre une fois</string>
+    <string name="cheat_save_hold">Enregistrer, à maintenir</string>
+    <string name="cheat_held">Maintenus</string>
+    <string name="cheat_held_hint">Touchez-en un pour le relâcher. Une réinitialisation ou un état chargé les relâche tous.</string>
+    <string name="cheat_held_numbers">%1$s, maintenu</string>
+    <string name="cheat_holding">%1$s maintenu</string>
+    <string name="cheat_let_go">%1$s relâché</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Encore %1$d emplacement</item>
+        <item quantity="other">Encore %1$d emplacements</item>
+    </plurals>
     <string name="menu_machine_group">Machine…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Retour</string>

@@ -46,13 +46,16 @@ public class StuckSectorTest {
     private static final int SECTORS = 9;
     private static final int SIZE = 512;
 
-    /** Tries before the loader gives up; 0 is 256, which is for ever here. */
+    /** Tries before the loader gives up, or 0 for never. */
     private static final int FOR_EVER = 0;
     private static final int LIKE_A_PROTECTION = 6;
 
     /** Where in the boot sector that number goes, and where its code starts. */
     private static final int TRIES_AT = 0xd5;
     private static final int CODE_AT = 0x10;
+
+    /** The jump out when the tries are used up, in the code. */
+    private static final int GIVE_UP_AT = 23;
 
     /**
      * Runs at 0xfe10, in the all-RAM paging the +3 boots a disk with. Motor
@@ -237,6 +240,13 @@ public class StuckSectorTest {
                     (byte) Integer.parseInt(CODE.substring(2 * i, 2 * i + 2), 16);
         }
         sector[TRIES_AT] = (byte) tries;
+
+        // Never means never. A count of 256 is gone in five seconds, since a
+        // try here does not wait for the disk to turn, and the dialog can be up
+        // for longer than that before anything taps it.
+        if (tries == FOR_EVER) {
+            Arrays.fill(sector, CODE_AT + GIVE_UP_AT, CODE_AT + GIVE_UP_AT + 3, (byte) 0);
+        }
 
         int sum = 0;
         for (byte b : sector) sum += b;

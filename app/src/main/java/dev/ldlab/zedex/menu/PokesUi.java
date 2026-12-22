@@ -59,6 +59,9 @@ public final class PokesUi {
     private final SharedPreferences preferences;
     private final Host host;
 
+    /** Finding one that is in neither collection. */
+    private final CheatFinder finder;
+
     /** The cheat database, opened once and kept; null if it will not open. */
     private PokeDatabase database;
 
@@ -77,12 +80,15 @@ public final class PokesUi {
      *  to - a stale path would offer the last game's cheats for this one. */
     public void forGame(String path) {
         this.libraryPath = path;
+        finder.forget();
     }
 
     public PokesUi(Activity activity, SharedPreferences preferences, Host host) {
         this.activity = activity;
         this.preferences = preferences;
         this.host = host;
+        this.finder = new CheatFinder(activity, preferences, host,
+                                      this::loadedName);
     }
 
     /**
@@ -92,6 +98,10 @@ public final class PokesUi {
      * cannot also mean "throw this away".
      */
     public void fill(MenuDrawer sheet) {
+        // Before anything else: it is happening now, and this is the only
+        // place that says so or stops it.
+        finder.fillHeld(sheet);
+
         // What came with the app, for whatever is loaded. First, because it is
         // the answer to the question anyone opening this page is asking.
         PokeDatabase.Game found = foundGame();
@@ -122,6 +132,8 @@ public final class PokesUi {
         sheet.addSubmenu(text(R.string.poke_search), R.drawable.ic_poke, search());
         sheet.addItem(text(R.string.poke_tipshop), R.drawable.ic_info,
                       this::openTipshop);
+        sheet.addSubmenu(text(R.string.cheat_find), R.drawable.ic_poke,
+                         finder::fill);
 
         sheet.addRule();
         sheet.addSubmenu(text(R.string.poke_quick), R.drawable.ic_poke, quick());
@@ -141,7 +153,11 @@ public final class PokesUi {
             Pokes.Poke poke = pokes.get(i);
             int index = i;
 
-            sheet.addItem(poke.name + "\n" + poke.numbers(), R.drawable.ic_poke,
+            String numbers = poke.held
+                    ? text(R.string.cheat_held_numbers, poke.numbers())
+                    : poke.numbers();
+
+            sheet.addItem(poke.name + "\n" + numbers, R.drawable.ic_poke,
                           () -> apply(poke), R.drawable.ic_trash,
                           text(R.string.poke_forget_action, poke.name),
                           () -> host.sheet().go(
@@ -355,7 +371,15 @@ public final class PokesUi {
     // --- pokes of your own ---------------------------------------------------
 
     private void apply(Pokes.Poke poke) {
-        FuseNative.poke(poke.address, poke.value);
+        if (poke.held) {
+            if (CheatFinder.isHeld(poke)) finder.letGo(poke);
+            else finder.hold(poke);
+            return;
+        }
+
+        if (poke.bank >= 0) FuseNative.pokeBank(poke.where(), poke.value);
+        else FuseNative.poke(poke.address, poke.value);
+
         host.note(R.string.poke_done, poke.numbers());
     }
 

@@ -42,6 +42,36 @@
     <string name="poke_forget_ask">Забути «%1$s»?</string>
     <string name="poke_forget">Забути</string>
     <string name="poke_forgotten">Забуто: «%1$s»</string>
+
+    <string name="cheat_find">Знайти чит…</string>
+    <string name="cheat_explain">Введіть, скільки у вас життів, і запустіть пошук. Втратьте одне, поверніться й шукайте нове число. Зазвичай за кілька разів лишається одна адреса.</string>
+    <string name="cheat_number">Число зараз, від 0 до 255</string>
+    <string name="cheat_unknown">Я не знаю числа</string>
+    <string name="cheat_unknown_why">Деякі ігри рахують від нуля або зберігають число по-своєму. Якщо пошук нічого не знайшов, почніть звідси.</string>
+    <string name="cheat_started">Готово. Грайте, доки число не зміниться, потім поверніться й скажіть, у який бік.</string>
+    <string name="cheat_less">Зменшилося</string>
+    <string name="cheat_more">Збільшилося</string>
+    <string name="cheat_same">Не змінилося</string>
+    <string name="cheat_restart">Почати заново</string>
+    <string name="cheat_play_on">Грайте далі й повторіть пошук.</string>
+    <string name="cheat_none">Більше нічого не підходить. Почніть заново.</string>
+    <string name="cheat_no_answer">Машина не відповіла</string>
+    <string name="cheat_found">Знайдено</string>
+    <string name="cheat_set">Записати один раз</string>
+    <string name="cheat_hold">Утримувати</string>
+    <string name="cheat_save_set">Зберегти: записувати один раз</string>
+    <string name="cheat_save_hold">Зберегти: утримувати</string>
+    <string name="cheat_held">Утримується</string>
+    <string name="cheat_held_hint">Натисніть, щоб відпустити. Скидання або завантажений стан відпускає все.</string>
+    <string name="cheat_held_numbers">%1$s, утримується</string>
+    <string name="cheat_holding">Утримується %1$s</string>
+    <string name="cheat_let_go">Відпущено %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Залишилося %1$d місце</item>
+        <item quantity="few">Залишилося %1$d місця</item>
+        <item quantity="many">Залишилося %1$d місць</item>
+        <item quantity="other">Залишилося %1$d місця</item>
+    </plurals>
     <string name="menu_machine_group">Машина…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Назад</string>

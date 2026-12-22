@@ -42,6 +42,36 @@
     <string name="poke_forget_ask">Zapomnieć „%1$s”?</string>
     <string name="poke_forget">Zapomnij</string>
     <string name="poke_forgotten">Zapomniano „%1$s”</string>
+
+    <string name="cheat_find">Znajdź kod…</string>
+    <string name="cheat_explain">Wpisz, ile masz żyć, i szukaj. Strać jedno, wróć i szukaj nowej liczby. Po kilku rundach zwykle zostaje jeden adres.</string>
+    <string name="cheat_number">Liczba teraz, od 0 do 255</string>
+    <string name="cheat_unknown">Nie znam liczby</string>
+    <string name="cheat_unknown_why">Niektóre gry liczą od zera albo przechowują liczbę po swojemu. Jeśli szukanie nic nie znajdzie, zacznij tutaj.</string>
+    <string name="cheat_started">Gotowe. Graj, aż liczba się zmieni, potem wróć i powiedz, w którą stronę.</string>
+    <string name="cheat_less">Zmalała</string>
+    <string name="cheat_more">Wzrosła</string>
+    <string name="cheat_same">Nie zmieniła się</string>
+    <string name="cheat_restart">Zacznij od nowa</string>
+    <string name="cheat_play_on">Graj dalej, potem szukaj ponownie.</string>
+    <string name="cheat_none">Nic już nie pasuje. Zacznij od nowa.</string>
+    <string name="cheat_no_answer">Komputer nie odpowiedział</string>
+    <string name="cheat_found">Znalezione</string>
+    <string name="cheat_set">Ustaw raz</string>
+    <string name="cheat_hold">Trzymaj</string>
+    <string name="cheat_save_set">Zapisz, aby ustawiać raz</string>
+    <string name="cheat_save_hold">Zapisz, aby trzymać</string>
+    <string name="cheat_held">Trzymane</string>
+    <string name="cheat_held_hint">Dotknij, aby puścić. Reset lub wczytany stan puszcza wszystkie.</string>
+    <string name="cheat_held_numbers">%1$s, trzymane</string>
+    <string name="cheat_holding">Trzymane: %1$s</string>
+    <string name="cheat_let_go">Puszczone: %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Zostało %1$d miejsce</item>
+        <item quantity="few">Zostały %1$d miejsca</item>
+        <item quantity="many">Zostało %1$d miejsc</item>
+        <item quantity="other">Zostało %1$d miejsca</item>
+    </plurals>
     <string name="menu_machine_group">Maszyna…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Wróć</string>

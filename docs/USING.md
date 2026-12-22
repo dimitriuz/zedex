@@ -189,6 +189,7 @@ Cheats for whatever is loaded, then your own.
 | | ***Cheats found by scraping*** | in its place, when the database has never heard of the file |
 | <img src="icons/poke.svg" width="16"> | **Search the cheat database…** | for a game that loaded under a different name |
 | <img src="icons/info.svg" width="16"> | **Look it up at The Tipshop…** | a web search, where the database came from |
+| <img src="icons/poke.svg" width="16"> | **Find a cheat…** | for a game nobody has published one for — [below](#find-a-cheat) |
 | <img src="icons/poke.svg" width="16"> | **Poke once…** | fire an address and value now, without keeping it |
 | <img src="icons/plus.svg" width="16"> | **Add a poke…** | keep one. Decimal, or hex after `0x`, `$` or `#` |
 | | ***Stored*** | your own, each with a <img src="icons/trash.svg" width="14"> to forget it |
@@ -196,6 +197,26 @@ Cheats for whatever is loaded, then your own.
 The database answers first and a scrape only tops it up, because the built-in
 match is on the file itself and a scraped one is on whichever entry the scrape
 settled on.
+
+### Find a cheat…
+
+Search the machine's memory for the number you want to change:
+
+1. Type how many lives you have, and **Search**.
+2. Play on and lose one. Come back and search for the new number.
+3. Repeat until ten or fewer places are left, and they are listed.
+
+If a search finds nothing, the game may count from zero or keep the number in
+some other form. Start with **I don't know the number** instead, and after each
+change say **It went down**, **It went up** or **It hasn't changed**.
+
+Pick a place and give it a value. **Set it once** writes it and lets the game
+carry on counting; **Hold it there** puts it back on every frame, so it never
+runs out. Either can be saved, and turns up under *Stored*. Whatever is held is
+listed at the top of *Pokes…*, where a tap lets it go; so does a reset or
+loading a state.
+
+It finds numbers kept in a single byte, up to 255, so not most scores.
 
 ## Music…
 

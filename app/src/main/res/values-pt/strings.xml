@@ -46,6 +46,34 @@
     <string name="poke_forget_ask">Esquecer «%1$s»?</string>
     <string name="poke_forget">Esquecer</string>
     <string name="poke_forgotten">«%1$s» esquecido</string>
+
+    <string name="cheat_find">Encontrar uma batota…</string>
+    <string name="cheat_explain">Escreva quantas vidas tem e procure. Perca uma, volte e procure o novo número. Ao fim de algumas rondas costuma restar um só endereço.</string>
+    <string name="cheat_number">O número agora, de 0 a 255</string>
+    <string name="cheat_unknown">Não sei o número</string>
+    <string name="cheat_unknown_why">Alguns jogos contam a partir de zero ou guardam o número à sua maneira. Se uma procura não encontrar nada, comece por aqui.</string>
+    <string name="cheat_started">Pronto. Jogue até o número mudar e volte para dizer se subiu ou desceu.</string>
+    <string name="cheat_less">Desceu</string>
+    <string name="cheat_more">Subiu</string>
+    <string name="cheat_same">Não mudou</string>
+    <string name="cheat_restart">Recomeçar</string>
+    <string name="cheat_play_on">Continue a jogar e procure de novo.</string>
+    <string name="cheat_none">Já nada corresponde. Recomece.</string>
+    <string name="cheat_no_answer">A máquina não respondeu</string>
+    <string name="cheat_found">Encontrado</string>
+    <string name="cheat_set">Definir uma vez</string>
+    <string name="cheat_hold">Manter fixo</string>
+    <string name="cheat_save_set">Guardar para definir uma vez</string>
+    <string name="cheat_save_hold">Guardar para manter fixo</string>
+    <string name="cheat_held">Fixos</string>
+    <string name="cheat_held_hint">Toque num para o soltar. Um reinício ou um estado carregado solta-os todos.</string>
+    <string name="cheat_held_numbers">%1$s, fixo</string>
+    <string name="cheat_holding">Fixado: %1$s</string>
+    <string name="cheat_let_go">Solto: %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Resta %1$d posição</item>
+        <item quantity="other">Restam %1$d posições</item>
+    </plurals>
     <string name="menu_machine_group">Máquina…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Voltar</string>

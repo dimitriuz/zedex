@@ -42,6 +42,36 @@
     <string name="poke_forget_ask">Забыть «%1$s»?</string>
     <string name="poke_forget">Забыть</string>
     <string name="poke_forgotten">Забыто: «%1$s»</string>
+
+    <string name="cheat_find">Найти чит…</string>
+    <string name="cheat_explain">Введите, сколько у вас жизней, и запустите поиск. Потеряйте одну, вернитесь и ищите новое число. Обычно через несколько раз остаётся один адрес.</string>
+    <string name="cheat_number">Число сейчас, от 0 до 255</string>
+    <string name="cheat_unknown">Я не знаю числа</string>
+    <string name="cheat_unknown_why">Некоторые игры считают с нуля или хранят число по-своему. Если поиск ничего не нашёл, начните отсюда.</string>
+    <string name="cheat_started">Готово. Играйте, пока число не изменится, затем вернитесь и укажите, в какую сторону.</string>
+    <string name="cheat_less">Уменьшилось</string>
+    <string name="cheat_more">Увеличилось</string>
+    <string name="cheat_same">Не изменилось</string>
+    <string name="cheat_restart">Начать заново</string>
+    <string name="cheat_play_on">Играйте дальше и повторите поиск.</string>
+    <string name="cheat_none">Больше ничего не подходит. Начните заново.</string>
+    <string name="cheat_no_answer">Машина не ответила</string>
+    <string name="cheat_found">Найдено</string>
+    <string name="cheat_set">Записать один раз</string>
+    <string name="cheat_hold">Удерживать</string>
+    <string name="cheat_save_set">Сохранить: записывать один раз</string>
+    <string name="cheat_save_hold">Сохранить: удерживать</string>
+    <string name="cheat_held">Удерживается</string>
+    <string name="cheat_held_hint">Нажмите, чтобы отпустить. Сброс или загрузка состояния отпускает всё.</string>
+    <string name="cheat_held_numbers">%1$s, удерживается</string>
+    <string name="cheat_holding">Удерживается %1$s</string>
+    <string name="cheat_let_go">Отпущено %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Осталось %1$d место</item>
+        <item quantity="few">Осталось %1$d места</item>
+        <item quantity="many">Осталось %1$d мест</item>
+        <item quantity="other">Осталось %1$d места</item>
+    </plurals>
     <string name="menu_machine_group">Машина…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Назад</string>

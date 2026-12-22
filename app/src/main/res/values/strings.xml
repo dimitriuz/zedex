@@ -59,6 +59,35 @@
     <string name="poke_forget_ask">Forget \u201c%1$s\u201d?</string>
     <string name="poke_forget">Forget</string>
     <string name="poke_forgotten">Forgot \u201c%1$s\u201d</string>
+
+    <!-- Finding a cheat by searching memory. %1$s is an address and a value. -->
+    <string name="cheat_find">Find a cheat…</string>
+    <string name="cheat_explain">Type how many lives you have and search. Lose one, come back and search for the new number. A few rounds usually leave one address.</string>
+    <string name="cheat_number">The number now, 0 to 255</string>
+    <string name="cheat_unknown">I don’t know the number</string>
+    <string name="cheat_unknown_why">Some games count from zero, or keep the number in a form of their own. If a search finds nothing, start here instead.</string>
+    <string name="cheat_started">Ready. Play until the number changes, then come back and say which way it went.</string>
+    <string name="cheat_less">It went down</string>
+    <string name="cheat_more">It went up</string>
+    <string name="cheat_same">It hasn’t changed</string>
+    <string name="cheat_restart">Start again</string>
+    <string name="cheat_play_on">Play on, then search again.</string>
+    <string name="cheat_none">Nothing fits any more. Start again.</string>
+    <string name="cheat_no_answer">The machine did not answer</string>
+    <string name="cheat_found">Found</string>
+    <string name="cheat_set">Set it once</string>
+    <string name="cheat_hold">Hold it there</string>
+    <string name="cheat_save_set">Save, to set it once</string>
+    <string name="cheat_save_hold">Save, to hold it</string>
+    <string name="cheat_held">Held</string>
+    <string name="cheat_held_hint">Tap one to let it go. A reset or a loaded state lets go of all of them.</string>
+    <string name="cheat_held_numbers">%1$s, held</string>
+    <string name="cheat_holding">Holding %1$s</string>
+    <string name="cheat_let_go">Let go of %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">%1$d place left</item>
+        <item quantity="other">%1$d places left</item>
+    </plurals>
     <!-- The page of machine things; menu_machine is the chooser on it. -->
     <string name="menu_machine_group">Machine\u2026</string>
     <string name="menu_app">Zedex\u2026</string>
