@@ -53,12 +53,12 @@ launch only — drops off the list instead of sitting there failing.
 | <img src="icons/load.svg" width="16"> | **Load state…** | the same grid, to load from |
 | <img src="icons/save.svg" width="16"> | **Quick save** | under a line, named after whatever is running, so every game keeps its own |
 | <img src="icons/load.svg" width="16"> | **Quick load** | only once that game has a quick save |
-| <img src="icons/save.svg" width="16"> | **Save settings for this game** | under a line, and only for a game the store can name. See [below](#settings-for-one-game) |
-| <img src="icons/trash.svg" width="16"> | **Forget this game's settings** | only when it has some |
+| <img src="icons/save.svg" width="16"> | **Save game settings** | under a line, and only for a game the store can name. See [below](#settings-for-one-game) |
+| <img src="icons/trash.svg" width="16"> | **Forget game settings** | only when it has some |
 
 ### Settings for one game
 
-Set things up the way one game wants them, then *Save settings for this game*.
+Set things up the way one game wants them, then *Save game settings*.
 They come back whenever it is opened, and your usual ones return when you open
 something else.
 

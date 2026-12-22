@@ -874,8 +874,8 @@
     <string name="suggest_apply">Použít</string>
     <string name="suggest_skip">Přeskočit</string>
     <string name="suggest_applied">Použito</string>
-    <string name="game_settings_save">Uložit nastavení pro tuto hru</string>
-    <string name="game_settings_forget">Zapomenout nastavení této hry</string>
+    <string name="game_settings_save">Uložit nastavení hry</string>
+    <string name="game_settings_forget">Zapomenout nastavení hry</string>
     <string name="game_settings_saved">Uloženo pro tuto hru. Vaše obvyklé nastavení se vrátí s další hrou.</string>
     <string name="game_settings_forgotten">Zapomenuto. Vaše obvyklé nastavení se vrátí s další hrou.</string>
     <string name="game_settings_applied">Používá se nastavení uložené pro tuto hru</string>

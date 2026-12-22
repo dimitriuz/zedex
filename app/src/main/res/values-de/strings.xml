@@ -857,8 +857,8 @@
     <string name="suggest_apply">Anwenden</string>
     <string name="suggest_skip">Überspringen</string>
     <string name="suggest_applied">Angewendet</string>
-    <string name="game_settings_save">Einstellungen für dieses Spiel speichern</string>
-    <string name="game_settings_forget">Einstellungen dieses Spiels vergessen</string>
+    <string name="game_settings_save">Spiel-Setup speichern</string>
+    <string name="game_settings_forget">Spiel-Setup vergessen</string>
     <string name="game_settings_saved">Für dieses Spiel gespeichert. Deine üblichen Einstellungen kommen mit dem nächsten zurück.</string>
     <string name="game_settings_forgotten">Vergessen. Deine üblichen Einstellungen kommen mit dem nächsten Spiel zurück.</string>
     <string name="game_settings_applied">Die für dieses Spiel gespeicherten Einstellungen gelten</string>

@@ -874,8 +874,8 @@
     <string name="suggest_apply">Применить</string>
     <string name="suggest_skip">Пропустить</string>
     <string name="suggest_applied">Применено</string>
-    <string name="game_settings_save">Сохранить настройки для этой игры</string>
-    <string name="game_settings_forget">Забыть настройки этой игры</string>
+    <string name="game_settings_save">Сохранить настройки игры</string>
+    <string name="game_settings_forget">Забыть настройки игры</string>
     <string name="game_settings_saved">Сохранено для этой игры. Обычные настройки вернутся со следующей.</string>
     <string name="game_settings_forgotten">Забыто. Обычные настройки вернутся со следующей игрой.</string>
     <string name="game_settings_applied">Используются настройки, сохранённые для этой игры</string>

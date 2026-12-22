@@ -857,8 +857,8 @@
     <string name="suggest_apply">Appliquer</string>
     <string name="suggest_skip">Ignorer</string>
     <string name="suggest_applied">Appliqué</string>
-    <string name="game_settings_save">Enregistrer les réglages pour ce jeu</string>
-    <string name="game_settings_forget">Oublier les réglages de ce jeu</string>
+    <string name="game_settings_save">Enregistrer les réglages</string>
+    <string name="game_settings_forget">Oublier les réglages</string>
     <string name="game_settings_saved">Enregistré pour ce jeu. Vos réglages habituels reviennent avec le suivant.</string>
     <string name="game_settings_forgotten">Oublié. Vos réglages habituels reviennent avec le prochain jeu.</string>
     <string name="game_settings_applied">Réglages enregistrés pour ce jeu utilisés</string>

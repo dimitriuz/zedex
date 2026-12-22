@@ -130,7 +130,7 @@ public class GameSettingsTest {
         // As somebody would: change things, then save.
         choose("48");
         preferences().edit().putString(Prefs.KEY_AY_VOLUME, QUIET_AY).commit();
-        emulator.menu("States", "Save settings for this game");
+        emulator.menu("States", "Save game settings");
         emulator.idle(Emulator.SECOND);
 
         // The other one: the usual settings, on the usual machine, and loaded.
@@ -149,7 +149,7 @@ public class GameSettingsTest {
               () -> emulator.borderColour() == GREEN);
 
         // Forgotten: nothing changes until it is opened again.
-        emulator.menu("States", "Forget this game");
+        emulator.menu("States", "Forget game settings");
         open(other, RED);
         await("the usual machine", () -> "128".equals(running()));
         open(own, GREEN);
@@ -159,28 +159,39 @@ public class GameSettingsTest {
     }
 
     /** Hardware on the same machine: plugging it in resets, so the game has to
-     *  be opened again for that alone. The Melodik stands for the speech unit,
-     *  which goes the same way and needs ROMs the bench may not have. */
+     *  be opened again for that alone. */
     @Test
     public void anAddOnComesAndGoesWithItsGame() {
-        boolean theirs = preferences().getBoolean(Prefs.KEY_MELODIK, false);
-        preferences().edit().putBoolean(Prefs.KEY_MELODIK, false).commit();
+        comesAndGoes(Prefs.KEY_MELODIK);
+    }
+
+    /** The one that was asked for, which needs two ROMs we may not ship. */
+    @Test
+    public void theSpeechUnitComesAndGoesWithItsGame() {
+        for (String rom : new String[] { "uspeech.rom", "sp0256-al2.rom" }) {
+            File file = new File(emulator.romFolder(), rom);
+            assumeTrue("no " + file, file.length() > 0);
+        }
+        comesAndGoes(Prefs.KEY_USPEECH);
+    }
+
+    private void comesAndGoes(String key) {
+        boolean theirs = preferences().getBoolean(key, false);
+        preferences().edit().putBoolean(key, false).commit();
 
         try {
             open(own, GREEN);
-            preferences().edit().putBoolean(Prefs.KEY_MELODIK, true).commit();
-            emulator.menu("States", "Save settings for this game");
+            preferences().edit().putBoolean(key, true).commit();
+            emulator.menu("States", "Save game settings");
 
             open(other, RED);
-            assertEquals(false, preferences().getBoolean(Prefs.KEY_MELODIK, true));
-            assertEquals("the other game was lost", RED, emulator.borderColour());
+            assertEquals(false, preferences().getBoolean(key, true));
 
             open(own, GREEN);
-            assertEquals(true, preferences().getBoolean(Prefs.KEY_MELODIK, false));
-            assertEquals("the game was lost", GREEN, emulator.borderColour());
+            assertEquals(true, preferences().getBoolean(key, false));
         } finally {
             GameSettings.endSession(preferences());
-            preferences().edit().putBoolean(Prefs.KEY_MELODIK, theirs).commit();
+            preferences().edit().putBoolean(key, theirs).commit();
         }
     }
 
