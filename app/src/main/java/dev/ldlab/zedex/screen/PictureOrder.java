@@ -50,7 +50,7 @@ final class PictureOrder {
 
         draw(activity, rows, order);
 
-        // Eight rows of arrows are taller than a landscape phone; scroll them.
+        // A dozen rows of arrows are taller than a landscape phone; scroll them.
         android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
         scroll.addView(rows);
 

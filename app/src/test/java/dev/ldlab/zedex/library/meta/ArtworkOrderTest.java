@@ -12,7 +12,7 @@ public class ArtworkOrderTest {
 
     private static final List<String> USUAL = Arrays.asList(
             "covers", "backcovers", "physicalmedia", "miximages", "screenshots",
-            "titlescreens", "maps", "adverts");
+            "titlescreens", "maps", "adverts", "3dboxes", "fanart", "marquees", "custom");
 
     @Test
     public void nothingStoredIsTheUsualOrder() {
@@ -24,7 +24,7 @@ public class ArtworkOrderTest {
     public void aWholeOrderIsTakenAsItStands() {
         List<String> chosen = Arrays.asList(
                 "screenshots", "titlescreens", "covers", "maps", "backcovers",
-                "physicalmedia", "miximages", "adverts");
+                "custom", "physicalmedia", "miximages", "adverts", "3dboxes", "marquees", "fanart");
         assertEquals(chosen, Artwork.galleryOrder(String.join(",", chosen)));
     }
 
@@ -33,7 +33,7 @@ public class ArtworkOrderTest {
     public void whatALeavesOutFollowsInTheUsualOrder() {
         assertEquals(Arrays.asList(
                 "screenshots", "titlescreens", "covers", "backcovers", "physicalmedia",
-                "miximages", "maps", "adverts"),
+                "miximages", "maps", "adverts", "3dboxes", "fanart", "marquees", "custom"),
                 Artwork.galleryOrder("screenshots,titlescreens"));
     }
 
@@ -42,7 +42,8 @@ public class ArtworkOrderTest {
     public void unknownAndRepeatedNamesAreDropped() {
         assertEquals(Arrays.asList(
                 "maps", "covers", "backcovers", "physicalmedia", "miximages",
-                "screenshots", "titlescreens", "adverts"),
+                "screenshots", "titlescreens", "adverts", "3dboxes", "fanart", "marquees",
+                "custom"),
                 Artwork.galleryOrder("wheels, maps ,maps"));
     }
 }

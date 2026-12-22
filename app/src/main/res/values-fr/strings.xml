@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Vide « Ouvrir récent » du menu ☰. Les fichiers eux-mêmes ne sont pas touchés.</string>
     <string name="settings_clear_recents_done">Liste vidée</string>
     <string name="library_picture_first_cover">Jaquette</string>
+    <string name="library_picture_3dboxes">Boîte 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Personnelle (custom)</string>
     <string name="settings_library_video_autoplay">Lecture automatique de la vidéo</string>
     <string name="settings_library_video_autoplay_summary">Passe automatiquement à la vidéo scrapée quelques secondes après la sélection d\'un jeu. Désactivé, elle reste accessible en balayant jusqu\'à elle.</string>
 

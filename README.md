@@ -266,7 +266,8 @@ was afterwards, mid-level and mid-jump.
 <a href="docs/screenshots/manual.jpg"><img src="docs/screenshots/manual.jpg" width="400" alt="A game's manual, opened from its page"></a>
 
 A page per game holds every picture there is for it — cover, loading screen,
-in-game shot, the cassette or disk itself, a map — plus the video and the
+in-game shot, the cassette or disk itself, a map, your own picture from ES-DE's
+`custom` folder — plus the video and the
 manual. *Settings › Library › Picture order in the details* says which come
 first; the rows themselves stay covers. Manuals come as a PDF or as somebody's typed-up transcription, and the
 transcriptions open in the app, monospaced and never re-wrapped, because that

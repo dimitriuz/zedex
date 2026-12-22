@@ -728,6 +728,12 @@
     <string name="settings_clear_recents_summary">Empties Open recent in the ☰ menu. The files themselves are not touched.</string>
     <string name="settings_clear_recents_done">Recent files cleared</string>
     <string name="library_picture_first_cover">Cover</string>
+    <!-- ES-DE's folders of the same names. The word in brackets is the folder's
+         own, so it can be found on disk: keep it as it is. -->
+    <string name="library_picture_3dboxes">3D box</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Your own (custom)</string>
     <string name="settings_library_video_autoplay">Autoplay video</string>
     <string name="settings_library_video_autoplay_summary">Move to a scraped video a few seconds after selecting a game. Off, it is still there to swipe to.</string>
 

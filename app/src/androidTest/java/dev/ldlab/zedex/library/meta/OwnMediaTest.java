@@ -72,6 +72,7 @@ public class OwnMediaTest {
         new File(Storage.mediaDirectory(context), "screenshots/zedex-test").delete();
         new File(Storage.mediaDirectory(context), "videos/zedex-test").delete();
         new File(Storage.mediaDirectory(context), "manuals/zedex-test").delete();
+        new File(Storage.mediaDirectory(context), "custom/zedex-test").delete();
 
         Artwork.forget();
     }
@@ -87,6 +88,57 @@ public class OwnMediaTest {
         }
         Artwork.forget(GAME);
         return file;
+    }
+
+    // --- the user's own picture ----------------------------------------------------
+
+    /** One image a game, by hand, in ES-DE's folder for that and in the third
+     *  of its image types: in the gallery, and never on the row over a cover. */
+    @Test
+    public void aPictureOfTheUsersOwnIsShownAfterTheCover() throws IOException {
+        File custom = put("custom", "webp");
+        assertEquals(Uri.fromFile(custom), Artwork.picture(context, GAME));
+
+        File cover = put("covers", "png");
+        assertEquals(Uri.fromFile(cover), Artwork.picture(context, GAME));
+
+        android.content.SharedPreferences preferences = context.getSharedPreferences(
+                dev.ldlab.zedex.storage.Prefs.PREFS, Context.MODE_PRIVATE);
+        String key = dev.ldlab.zedex.storage.Prefs.KEY_LIBRARY_PICTURE_ORDER;
+        String theirs = preferences.getString(key, null);
+
+        try {
+            preferences.edit().remove(key).commit();
+            assertEquals(Arrays.asList("covers", "custom"), folders());
+
+            preferences.edit().putString(key, "custom").commit();
+            assertEquals(Arrays.asList("custom", "covers"), folders());
+        } finally {
+            preferences.edit().putString(key, theirs).commit();
+        }
+    }
+
+    /** Every folder the details can show has a name in the list that orders
+     *  them, or it is offered there as a folder name in English. */
+    @Test
+    public void everyPictureFolderHasAName() {
+        List<String> named = Arrays.asList(context.getResources()
+                .getStringArray(dev.ldlab.zedex.R.array.library_picture_folders));
+
+        assertEquals(new java.util.TreeSet<>(Artwork.galleryOrder("")),
+                     new java.util.TreeSet<>(named));
+        assertEquals(named.size(), context.getResources()
+                .getStringArray(dev.ldlab.zedex.R.array.library_picture_names).length);
+    }
+
+    /** The gallery's folders in the order they are shown. */
+    private List<String> folders() {
+        List<String> found = new java.util.ArrayList<>();
+        for (Uri one : Artwork.pictures(context, GAME)) {
+            File folder = new File(one.getPath()).getParentFile().getParentFile();
+            found.add(folder.getName());
+        }
+        return found;
     }
 
     // --- the folder is one of the data folders -----------------------------------

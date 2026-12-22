@@ -621,6 +621,10 @@
     <string name="settings_clear_recents_summary">Opróżnia „Otwórz ostatnie” w menu ☰. Same pliki zostają nietknięte.</string>
     <string name="settings_clear_recents_done">Lista wyczyszczona</string>
     <string name="library_picture_first_cover">Okładka</string>
+    <string name="library_picture_3dboxes">Pudełko 3D</string>
+    <string name="library_picture_fanart">Fan art</string>
+    <string name="library_picture_marquees">Logo (marquee)</string>
+    <string name="library_picture_custom">Własny obraz (custom)</string>
     <string name="settings_library_video_autoplay">Automatyczne odtwarzanie filmu</string>
     <string name="settings_library_video_autoplay_summary">Przechodzi automatycznie do zeskrapowanego filmu kilka sekund po wybraniu gry. Wyłączone, film wciąż można obejrzeć, przesuwając do niego.</string>
 
