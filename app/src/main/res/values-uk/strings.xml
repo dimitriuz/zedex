@@ -925,4 +925,9 @@
     <string name="speed_custom_apply">Задати цю швидкість</string>
     <string name="speed_custom_bad">Швидкість — число від %1$d до %2$d</string>
     <string name="speed_custom_hint">Власна швидкість, від %1$d до %2$d відсотків</string>
+
+    <string name="disk_stuck_title">Помилка читання диска</string>
+    <string name="disk_stuck_message">У цьому образі диска пошкоджено сектор (доріжка %1$d, сектор %2$d), і програма знову й знову намагається його прочитати. Помилку можна ігнорувати, але програма може зависнути або працювати неправильно.</string>
+    <string name="disk_stuck_ignore">Ігнорувати помилку</string>
+    <string name="disk_stuck_keep">Продовжувати спроби</string>
 </resources>

@@ -261,6 +261,12 @@ where the strip itself would be — under the picture upright, beside it sideway
 that answers "is it safe to close this yet". Turning the indicators off in
 *Settings › Display* turns that off too.
 
+A +3 disk image can hold a sector that was already unreadable on the real disk,
+and some loaders retry one for ever. After twenty failures in a row the app says
+which sector it is and offers **Ignore error**, which passes it as good until the
+disk is taken out. What loads is whatever the image has, damage included, so the
+program may still crash; a better dump is the real cure.
+
 # Controller hotkeys
 
 One button is the hotkey, and every action is that button and another, so

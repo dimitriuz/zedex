@@ -202,4 +202,11 @@ int androidstatus_activity( void );
    bottom, then B, then C. */
 int androidstatus_ay_levels( void );
 
+/* The +3 sector the program is stuck on, or 0: 1 << 24, then the cylinder, the
+   head and the sector's own number, a byte each. */
+int androidstatus_stuck_sector( void );
+
+/* The user's answer about that sector. Emulation thread only. */
+void androidstatus_stuck_verdict( int sector, int ignore );
+
 #endif				/* #ifndef FUSE_ANDROID_INTERNALS_H */

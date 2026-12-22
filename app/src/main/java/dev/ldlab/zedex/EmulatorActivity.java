@@ -60,6 +60,7 @@ import android.hardware.input.InputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -554,7 +555,10 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
         };
 
         ActivityLights lights = new ActivityLights(this);
-        lights.setWants(this::mouseWanted);
+        lights.setWants(new ActivityLights.Wants() {
+            @Override public void mouse() { mouseWanted(); }
+            @Override public void sector(int sector) { askAboutStuckSector(sector); }
+        });
 
         layout = new EmulatorLayout(this);
         EmulatorLayout.Children children = new EmulatorLayout.Children();
@@ -2495,5 +2499,56 @@ public class EmulatorActivity extends Activity implements SurfaceHolder.Callback
                                   (dialog, which) -> answer.is(FuseNative.CONFIRM_CANCEL))
                 .setOnCancelListener(dialog -> answer.is(FuseNative.CONFIRM_CANCEL))
                 .show();
+    }
+
+    /** The sector already asked about, so one question is not ten a second. */
+    private int askedAboutSector;
+
+    /** And the dialog asking, while it is up. */
+    private AlertDialog stuckDialog;
+
+    /**
+     * A program that has read the same bad sector twenty times running and got
+     * nothing, which from outside is a disk lamp that never goes out.
+     *
+     * The machine is left running behind the dialog: it is only retrying, and
+     * Fuse forgets the question by itself if the program gets on without us.
+     * Closing the dialog any other way is <em>Keep trying</em>, since that is
+     * the answer that changes nothing. Either one holds until the disk is
+     * taken out - Fuse remembers it, not this activity.
+     */
+    private void askAboutStuckSector(int sector) {
+        if (isFinishing() || isDestroyed() || isPaused()) return;
+        if (stuckDialog != null && stuckDialog.isShowing()) return;
+
+        // The answer goes through the queue, so the poll can see the old
+        // question once more before Fuse has heard it.
+        if (sector == askedAboutSector
+                && SystemClock.uptimeMillis() - answeredSectorAt < SECOND_ASK_MS) {
+            return;
+        }
+
+        askedAboutSector = sector;
+
+        stuckDialog = new AlertDialog.Builder(this,
+                android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.disk_stuck_title)
+                .setMessage(getString(R.string.disk_stuck_message,
+                                      FuseNative.stuckTrack(sector),
+                                      FuseNative.stuckId(sector)))
+                .setPositiveButton(R.string.disk_stuck_ignore,
+                                   (dialog, which) -> answerStuckSector(sector, true))
+                .setNegativeButton(R.string.disk_stuck_keep,
+                                   (dialog, which) -> answerStuckSector(sector, false))
+                .setOnCancelListener(dialog -> answerStuckSector(sector, false))
+                .show();
+    }
+
+    private static final long SECOND_ASK_MS = 1000;
+    private long answeredSectorAt;
+
+    private void answerStuckSector(int sector, boolean ignore) {
+        answeredSectorAt = SystemClock.uptimeMillis();
+        FuseNative.answerStuckSector(sector, ignore);
     }
 }

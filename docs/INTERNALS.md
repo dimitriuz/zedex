@@ -2565,6 +2565,26 @@ multi-pass render targets, because every CRT shader worth having is multi-pass.
 That is a feature in itself. The parameters here are named and bounded the way
 theirs are, so that day is not made harder.
 
+### A sector that never reads
+
+A +3 loader may retry a data CRC error without limit, so a dump of a worn disk is
+a disk lamp that never goes out. `upd_fdc.c` (patch 0006) counts consecutive
+failures of one sector; at twenty `upd_fdc_stuck()` names it, `android_status.c`
+publishes that as one word, and `ActivityLights`' poll puts up the question.
+
+- **Twenty, because two other things read a bad sector on purpose.** A protection
+  tries a handful of times and wants the error, and +3DOS retries by itself
+  before asking its own question.
+- **Seeking does not reset the count; a read command that succeeds does.** Good
+  sectors read earlier in the *same* command do not, or a loader that takes a
+  track at a time would never add up.
+- **The answer is in `fdd_t`**, so it goes with the disk and survives a reset.
+- **An ignored sector is read as stored**, the first copy, where a sector with
+  several copies is normally randomised byte by byte.
+- **It cannot repair anything.** *Rescate Atlántida*'s bad sector lost one bit at
+  byte 43, so everything after it is shifted: ignoring the error reaches the
+  menu, and the game hangs when it runs that code.
+
 ### The activity lamps
 
 Five indicators — tape, disk, AY, keyboard, joystick — because a Spectrum gives
