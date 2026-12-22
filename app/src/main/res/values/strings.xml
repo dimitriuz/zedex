@@ -1089,6 +1089,12 @@
     <string name="suggest_apply">Apply</string>
     <string name="suggest_skip">Skip</string>
     <string name="suggest_applied">Applied</string>
+    <!-- Short: the bar's list cuts a long row in the middle, about 24 characters. -->
+    <string name="game_settings_save">Save game settings</string>
+    <string name="game_settings_forget">Forget game settings</string>
+    <string name="game_settings_saved">Saved for this game. Your usual settings return with the next one.</string>
+    <string name="game_settings_forgotten">Forgotten. Your usual settings return with the next game.</string>
+    <string name="game_settings_applied">Using the settings saved for this game</string>
     <!-- The catalogue tab: a fourth way into the library that browses an
          online database rather than the phone's own folder - see
          library/ui/CatalogueView. The shelves' own names ("Search", "A-Z",

@@ -859,6 +859,11 @@
     <string name="suggest_apply">Aplicar</string>
     <string name="suggest_skip">Saltar</string>
     <string name="suggest_applied">Aplicado</string>
+    <string name="game_settings_save">Guardar definições</string>
+    <string name="game_settings_forget">Esquecer definições</string>
+    <string name="game_settings_saved">Guardado para este jogo. As suas definições habituais voltam com o próximo.</string>
+    <string name="game_settings_forgotten">Esquecido. As suas definições habituais voltam com o próximo jogo.</string>
+    <string name="game_settings_applied">A usar as definições guardadas para este jogo</string>
     <string name="library_tab_catalogue">Catálogo</string>
     <string name="catalogue_search_hint">Pesquisar no catálogo</string>
     <string name="catalogue_empty">Nada aqui.</string>

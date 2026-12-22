@@ -215,7 +215,7 @@ public final class Machine {
         // argv[0] names, and this is how it is pointed at ours.
         arguments.add(new File(activity.getFilesDir(), PROGRAM).getAbsolutePath());
         arguments.add("--machine");
-        arguments.add(preferences.getString(PREF_MACHINE, DEFAULT_MACHINE));
+        arguments.add(chosen(preferences));
 
         // Three of Fuse's settings in three combinations; see
         // OPTION_LOADER_ACCELERATION in android_bridge.c for why these three.
@@ -316,6 +316,11 @@ public final class Machine {
 
         return name == null ? activity.getString(label)
                             : activity.getString(label) + "\n" + name;
+    }
+
+    /** The machine the settings ask for, by Fuse's id. */
+    public static String chosen(SharedPreferences preferences) {
+        return preferences.getString(PREF_MACHINE, DEFAULT_MACHINE);
     }
 
     /** Persists whichever machine is really running, for the next launch. */

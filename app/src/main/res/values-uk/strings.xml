@@ -874,6 +874,11 @@
     <string name="suggest_apply">Застосувати</string>
     <string name="suggest_skip">Пропустити</string>
     <string name="suggest_applied">Застосовано</string>
+    <string name="game_settings_save">Зберегти налаштування</string>
+    <string name="game_settings_forget">Забути налаштування</string>
+    <string name="game_settings_saved">Збережено для цієї гри. Звичайні налаштування повернуться з наступною.</string>
+    <string name="game_settings_forgotten">Забуто. Звичайні налаштування повернуться з наступною грою.</string>
+    <string name="game_settings_applied">Використовуються налаштування, збережені для цієї гри</string>
     <string name="library_tab_catalogue">Каталог</string>
     <string name="catalogue_search_hint">Пошук у каталозі</string>
     <string name="catalogue_empty">Тут нічого немає.</string>

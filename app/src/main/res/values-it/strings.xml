@@ -857,6 +857,11 @@
     <string name="suggest_apply">Applica</string>
     <string name="suggest_skip">Salta</string>
     <string name="suggest_applied">Applicato</string>
+    <string name="game_settings_save">Salva impostazioni gioco</string>
+    <string name="game_settings_forget">Dimentica impostazioni</string>
+    <string name="game_settings_saved">Salvato per questo gioco. Le tue impostazioni abituali tornano con il prossimo.</string>
+    <string name="game_settings_forgotten">Dimenticato. Le tue impostazioni abituali tornano con il prossimo gioco.</string>
+    <string name="game_settings_applied">In uso le impostazioni salvate per questo gioco</string>
     <string name="library_tab_catalogue">Catalogo</string>
     <string name="catalogue_search_hint">Cerca nel catalogo</string>
     <string name="catalogue_empty">Niente qui.</string>

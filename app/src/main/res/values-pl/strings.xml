@@ -874,6 +874,11 @@
     <string name="suggest_apply">Zastosuj</string>
     <string name="suggest_skip">Pomiń</string>
     <string name="suggest_applied">Zastosowano</string>
+    <string name="game_settings_save">Zapisz ustawienia gry</string>
+    <string name="game_settings_forget">Zapomnij ustawienia gry</string>
+    <string name="game_settings_saved">Zapisano dla tej gry. Twoje zwykłe ustawienia wrócą z następną.</string>
+    <string name="game_settings_forgotten">Zapomniano. Twoje zwykłe ustawienia wrócą z następną grą.</string>
+    <string name="game_settings_applied">Używane są ustawienia zapisane dla tej gry</string>
     <string name="library_tab_catalogue">Katalog</string>
     <string name="catalogue_search_hint">Szukaj w katalogu</string>
     <string name="catalogue_empty">Nic tu nie ma.</string>
