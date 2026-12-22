@@ -384,6 +384,26 @@ public final class FuseNative {
     public static native void poke(int address, int value);
 
     /**
+     * Every bank of RAM the machine has, paged in or not: for each, its number
+     * in one byte and then its 16384 bytes.
+     *
+     * Waits for the emulation thread to come round, so not for the main thread.
+     * Null if it does not within two seconds.
+     */
+    public static native byte[] copyRam();
+
+    /** Writes one byte into a bank, paged in or not. {@code where} is
+     *  {@code bank * 16384 + offset}. */
+    public static native void pokeBank(int where, int value);
+
+    /** The same, and again on every frame until a reset, a snapshot, or a value
+     *  of -1. */
+    public static native void hold(int where, int value);
+
+    /** What is being held, in pairs: where, then what. */
+    public static native int[] heldBytes();
+
+    /**
      * The Kempston mouse.
      *
      * Only plugged in while it is asked for: it answers three ports - 0xfadf,

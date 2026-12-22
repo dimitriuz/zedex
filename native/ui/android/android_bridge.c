@@ -202,6 +202,8 @@ typedef enum command_type {
   COMMAND_MOUSE_MOVE,			/* a: dx, b: dy, in the mouse's own units */
   COMMAND_MOUSE_BUTTON,			/* a: 0 left 1 right, b: down */
   COMMAND_POKE,				/* a: address, b: value */
+  COMMAND_POKE_BANK,			/* a: bank and offset, b: value */
+  COMMAND_HOLD,				/* the same, b: -1 to let go */
   COMMAND_WRITE_DISK,			/* a: controller, b: drive, text: path */
   COMMAND_DISK_INSERT,			/* a: controller, b: drive, text: path */
   COMMAND_DISK_NEW,			/* a: controller, b: drive */
@@ -981,6 +983,14 @@ drain_commands( void )
       }
       break;
 
+    case COMMAND_POKE_BANK:
+      androidcheats_poke( command.a, command.b );
+      break;
+
+    case COMMAND_HOLD:
+      androidcheats_hold( command.a, command.b );
+      break;
+
     case COMMAND_MOUSE_BUTTON: {
       /* Fuse's numbering, from ui_mouse_button(): the left button is bit one
          and the right bit zero, unless the swap setting says otherwise. */
@@ -1032,6 +1042,7 @@ run_while_paused( void )
     const void *pixels = androiddisplay_last_frame( &width, &height );
 
     drain_commands();
+    androidcheats_serve_copy();
 
     /* Unconditionally, and not only when there is a picture: without ROMs
        there never is one, and surfaceDestroyed() would then wait out its
@@ -1064,6 +1075,10 @@ androidbridge_pump_commands( void )
   androidcard_tick();
 
   drain_commands();
+
+  /* After the commands, so a hold just asked for is in the copy. */
+  androidcheats_frame();
+  androidcheats_serve_copy();
 
   if( pause_wanted ) run_while_paused();
 
@@ -1683,6 +1698,21 @@ Java_dev_ldlab_zedex_FuseNative_poke( JNIEnv *env, jclass class,
                                      jint address, jint value )
 {
   queue_command( COMMAND_POKE, address, value );
+}
+
+/* The same into a RAM bank, paged in or not; see android_cheats.c. */
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_pokeBank( JNIEnv *env, jclass class,
+                                         jint where, jint value )
+{
+  queue_command( COMMAND_POKE_BANK, where, value );
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_hold( JNIEnv *env, jclass class,
+                                     jint where, jint value )
+{
+  queue_command( COMMAND_HOLD, where, value );
 }
 
 /* The Kempston mouse: whether it is plugged in, and what it is doing. */

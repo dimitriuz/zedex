@@ -1572,10 +1572,10 @@ Everything else is in a layer:
 | `machine` | `Machine`, `Border`, `Filter` — what is pushed into Fuse and its renderer |
 | `input` | `Gamepad`, `Hotkeys`, `ControlProfiles`, `Controls`, `Mouse` — what turns a touch, a stick or a key into something the machine sees |
 | `storage` | `Storage`, `States`, `Recents`, `CardImage` — files and folders |
-| `cheats` | `Pokes`, `PokeDatabase` |
+| `cheats` | `Pokes`, `PokeDatabase`, `CheatSearch` |
 | `media` | `Media`, `Recorder`, `Recording`, `GifRecording`, `Mp4Recording` |
 | `view` | the custom views: `EmulatorLayout`, `MenuDrawer`, `QuickBar`, `Rows`, `JoystickView`, `ActivityLights` and the two keyboards |
-| `menu` | `ControlsUi`, `PokesUi`, `StatesUi`, `Capture` — what fills a page or a bar group |
+| `menu` | `ControlsUi`, `PokesUi`, `CheatFinder`, `StatesUi`, `Capture` — what fills a page or a bar group |
 | `library` | `Entry`, `Listing`, `Filters`, `Sorting`, `Facets`, `Favorites`, `Shortlist` — what a row is, where rows come from, and which of them are shown |
 | `library.meta` | `Meta`, `Metadata`, `Artwork`, `EsdeLink`, `EsdeManuals` — what ES-DE knows about a row, and where its pictures are |
 | `library.scrape` | `Provider`, `ScreenScraper`, `Http`, `Scrape`, `Sweep`, `Downloads`, `Candidate`, `Medium`, `Quota` — fetching what a game is from a service |
@@ -2795,6 +2795,26 @@ Numbers are read as decimal, or as hex behind `0x`, `$` or `#`, because poke
 lists in the wild are written both ways. Anything else, and anything out of
 range, is refused with a note rather than silently clamped: a poke to the wrong
 address is worse than no poke.
+
+### Finding a cheat
+
+`CheatSearch` narrows a copy of RAM down in Java; `android_cheats.c` makes the
+copy, writes a byte into a bank whether or not it is paged in, and holds bytes.
+
+**Fuse's own poke finder is not used.** It searches RAM pages 0 to
+`valid_pages - 1`, and a 48K machine's three are 5, 2 and 0, so 16384 to 32767 is
+never looked at. It also compares a direction with a value it does not refresh
+after a search by number, and has no "unchanged".
+
+The copy is made on the emulation thread: `copyRam()` asks and waits up to two
+seconds, so it is never called from the main thread. It is answered while paused
+as well.
+
+A hold is written once a frame from the pump. It is dropped by a module
+registered with Fuse for resets and snapshots — the address belongs to the
+program that was in memory, and in the next one it is some other byte. A stored
+cheat therefore carries its bank and whether it is held; one from before that has
+neither and still means "wherever this address points now".
 
 ### The cheat database
 

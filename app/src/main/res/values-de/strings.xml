@@ -42,6 +42,34 @@
     <string name="poke_forget_ask">„%1$s“ vergessen?</string>
     <string name="poke_forget">Vergessen</string>
     <string name="poke_forgotten">„%1$s“ vergessen</string>
+
+    <string name="cheat_find">Cheat finden…</string>
+    <string name="cheat_explain">Gib ein, wie viele Leben du hast, und suche. Verliere eins, komm zurück und suche nach der neuen Zahl. Nach ein paar Runden bleibt meist eine Adresse übrig.</string>
+    <string name="cheat_number">Die Zahl jetzt, 0 bis 255</string>
+    <string name="cheat_unknown">Ich kenne die Zahl nicht</string>
+    <string name="cheat_unknown_why">Manche Spiele zählen ab null oder speichern die Zahl auf ihre eigene Art. Wenn eine Suche nichts findet, fang hier an.</string>
+    <string name="cheat_started">Bereit. Spiel, bis sich die Zahl ändert, dann komm zurück und sag, in welche Richtung.</string>
+    <string name="cheat_less">Sie ist gesunken</string>
+    <string name="cheat_more">Sie ist gestiegen</string>
+    <string name="cheat_same">Sie ist gleich geblieben</string>
+    <string name="cheat_restart">Neu anfangen</string>
+    <string name="cheat_play_on">Spiel weiter und suche dann erneut.</string>
+    <string name="cheat_none">Nichts passt mehr. Fang neu an.</string>
+    <string name="cheat_no_answer">Der Rechner hat nicht geantwortet</string>
+    <string name="cheat_found">Gefunden</string>
+    <string name="cheat_set">Einmal setzen</string>
+    <string name="cheat_hold">Festhalten</string>
+    <string name="cheat_save_set">Speichern zum einmaligen Setzen</string>
+    <string name="cheat_save_hold">Speichern zum Festhalten</string>
+    <string name="cheat_held">Festgehalten</string>
+    <string name="cheat_held_hint">Antippen, um loszulassen. Ein Reset oder ein geladener Spielstand lässt alle los.</string>
+    <string name="cheat_held_numbers">%1$s, festgehalten</string>
+    <string name="cheat_holding">%1$s wird festgehalten</string>
+    <string name="cheat_let_go">%1$s losgelassen</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Noch %1$d Stelle</item>
+        <item quantity="other">Noch %1$d Stellen</item>
+    </plurals>
     <string name="menu_machine_group">Maschine…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Zurück</string>

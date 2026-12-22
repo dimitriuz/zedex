@@ -42,6 +42,36 @@
     <string name="poke_forget_ask">Zapomenout „%1$s“?</string>
     <string name="poke_forget">Zapomenout</string>
     <string name="poke_forgotten">Zapomenuto „%1$s“</string>
+
+    <string name="cheat_find">Najít cheat…</string>
+    <string name="cheat_explain">Zadejte, kolik máte životů, a hledejte. O jeden přijděte, vraťte se a hledejte nové číslo. Po pár kolech obvykle zbude jedna adresa.</string>
+    <string name="cheat_number">Číslo teď, 0 až 255</string>
+    <string name="cheat_unknown">Číslo neznám</string>
+    <string name="cheat_unknown_why">Některé hry počítají od nuly nebo si číslo ukládají po svém. Když hledání nic nenajde, začněte tady.</string>
+    <string name="cheat_started">Připraveno. Hrajte, dokud se číslo nezmění, pak se vraťte a řekněte, kterým směrem.</string>
+    <string name="cheat_less">Kleslo</string>
+    <string name="cheat_more">Stouplo</string>
+    <string name="cheat_same">Nezměnilo se</string>
+    <string name="cheat_restart">Začít znovu</string>
+    <string name="cheat_play_on">Hrajte dál a pak hledejte znovu.</string>
+    <string name="cheat_none">Nic už neodpovídá. Začněte znovu.</string>
+    <string name="cheat_no_answer">Počítač neodpověděl</string>
+    <string name="cheat_found">Nalezeno</string>
+    <string name="cheat_set">Nastavit jednou</string>
+    <string name="cheat_hold">Držet</string>
+    <string name="cheat_save_set">Uložit pro jedno nastavení</string>
+    <string name="cheat_save_hold">Uložit pro držení</string>
+    <string name="cheat_held">Drží se</string>
+    <string name="cheat_held_hint">Klepnutím se uvolní. Reset nebo načtený stav uvolní všechny.</string>
+    <string name="cheat_held_numbers">%1$s, drží se</string>
+    <string name="cheat_holding">Drží se %1$s</string>
+    <string name="cheat_let_go">Uvolněno %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Zbývá %1$d místo</item>
+        <item quantity="few">Zbývají %1$d místa</item>
+        <item quantity="many">Zbývá %1$d místa</item>
+        <item quantity="other">Zbývá %1$d míst</item>
+    </plurals>
     <string name="menu_machine_group">Počítač…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Zpět</string>

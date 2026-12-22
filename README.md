@@ -139,7 +139,9 @@ take a number ask for it. Pokes of your own can be fired once or
 kept on a list; decimal, or hex after `0x`, `$` or `#`. A scrape can add more:
 the built-in database answers first, because it matches on the file itself, and
 anything scraped tops it up rather than replacing it. Nothing for your game? A
-link opens a search on The Tipshop, which is where the database came from.
+link opens a search on The Tipshop, which is where the database came from — or
+[find one yourself](docs/USING.md#find-a-cheat): say how many lives you have, lose
+one, say again, then set the number or hold it there.
 
 ## Capture
 

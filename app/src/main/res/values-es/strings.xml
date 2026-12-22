@@ -42,6 +42,34 @@
     <string name="poke_forget_ask">¿Olvidar «%1$s»?</string>
     <string name="poke_forget">Olvidar</string>
     <string name="poke_forgotten">Olvidado «%1$s»</string>
+
+    <string name="cheat_find">Buscar un truco…</string>
+    <string name="cheat_explain">Escribe cuántas vidas tienes y busca. Pierde una, vuelve y busca el número nuevo. Tras unas cuantas rondas suele quedar una sola dirección.</string>
+    <string name="cheat_number">El número ahora, de 0 a 255</string>
+    <string name="cheat_unknown">No sé el número</string>
+    <string name="cheat_unknown_why">Algunos juegos cuentan desde cero o guardan el número a su manera. Si una búsqueda no encuentra nada, empieza por aquí.</string>
+    <string name="cheat_started">Listo. Juega hasta que cambie el número y vuelve para decir si subió o bajó.</string>
+    <string name="cheat_less">Ha bajado</string>
+    <string name="cheat_more">Ha subido</string>
+    <string name="cheat_same">No ha cambiado</string>
+    <string name="cheat_restart">Empezar de nuevo</string>
+    <string name="cheat_play_on">Sigue jugando y busca otra vez.</string>
+    <string name="cheat_none">Ya no coincide nada. Empieza de nuevo.</string>
+    <string name="cheat_no_answer">La máquina no ha respondido</string>
+    <string name="cheat_found">Encontrado</string>
+    <string name="cheat_set">Ponerlo una vez</string>
+    <string name="cheat_hold">Mantenerlo fijo</string>
+    <string name="cheat_save_set">Guardar para ponerlo una vez</string>
+    <string name="cheat_save_hold">Guardar para mantenerlo fijo</string>
+    <string name="cheat_held">Fijos</string>
+    <string name="cheat_held_hint">Toca uno para soltarlo. Un reinicio o un estado cargado los suelta todos.</string>
+    <string name="cheat_held_numbers">%1$s, fijo</string>
+    <string name="cheat_holding">Fijado %1$s</string>
+    <string name="cheat_let_go">Soltado %1$s</string>
+    <plurals name="cheat_left">
+        <item quantity="one">Queda %1$d posición</item>
+        <item quantity="other">Quedan %1$d posiciones</item>
+    </plurals>
     <string name="menu_machine_group">Máquina…</string>
     <string name="menu_app">Zedex…</string>
     <string name="menu_back">Atrás</string>

@@ -202,4 +202,21 @@ int androidstatus_activity( void );
    bottom, then B, then C. */
 int androidstatus_ay_levels( void );
 
+/* --- finding a cheat and holding one (android_cheats.c) --------------- */
+
+/* `where' is a RAM bank and an offset in it: bank * 16384 + offset. All of
+   these are for the emulation thread. */
+
+/* Write one byte, whether or not its bank is paged in. */
+void androidcheats_poke( int where, int value );
+
+/* Write it now and on every frame until told otherwise; -1 lets it go. */
+void androidcheats_hold( int where, int value );
+
+/* Put back whatever is held. Once a frame. */
+void androidcheats_frame( void );
+
+/* Answer a waiting copyRam(). Every time round, paused or not. */
+void androidcheats_serve_copy( void );
+
 #endif				/* #ifndef FUSE_ANDROID_INTERNALS_H */
