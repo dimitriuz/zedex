@@ -387,10 +387,15 @@ public final class Recorder {
             while (true) {
                 // Sound first, whatever is waiting: a batch of sound is
                 // small, and letting pictures queue ahead of it is how a
-                // slow encode thread turns into holes in the sound.
-                Frame frame;
-                while ((frame = audioQueued.poll()) != null) {
+                // slow encode thread turns into holes in the sound. But
+                // only one batch at a time - draining every batch that is
+                // waiting before taking a picture starves the pictures
+                // entirely when sound arrives continuously, and then no
+                // picture is ever encoded and the file has no video track.
+                Frame frame = audioQueued.poll();
+                if (frame != null) {
                     out = handle(out, file, frame);
+                    continue;
                 }
 
                 frame = videoQueued.take();
