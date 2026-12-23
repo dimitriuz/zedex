@@ -33,10 +33,17 @@ public final class Mp4Recording implements Recording {
     private static final String CODEC = MediaFormat.MIMETYPE_VIDEO_AVC;
     private static final String AUDIO_CODEC = MediaFormat.MIMETYPE_AUDIO_AAC;
 
-    /** Sixteen flat colours at 320x240 need very little. */
-    private static final int BIT_RATE = 3_000_000;
+    /** Sixteen flat colours at 640x480 need very little. */
+    private static final int BIT_RATE = 6_000_000;
     private static final int FRAME_RATE = 50;
     private static final int KEYFRAME_SECONDS = 1;
+
+    /** Encode at twice the machine's resolution, replicating pixels. The
+        chroma plane then has exactly one sample per source pixel, so a
+        black letter on a yellow field gets its own chroma instead of
+        borrowing a neighbour's - the blue fringing a 320x240 capture shows
+        on devices whose encoder returns interleaved chroma. */
+    private static final int SCALE = 2;
 
     /** The machine's sound is square waves and a beeper; 128 kbps is ample. */
     private static final int AUDIO_BIT_RATE = 128_000;
@@ -47,6 +54,14 @@ public final class Mp4Recording implements Recording {
     private final byte[] luma = new byte[16];
     private final byte[] blue = new byte[16];
     private final byte[] red = new byte[16];
+
+    // Row buffers for fill(): one source row, expanded, copied in a single
+    // bulk write rather than a put() per pixel - at 640x480 that is the
+    // difference between keeping up and dropping frames.
+    private final byte[] rowLuma = new byte[640];
+    private final byte[] rowChroma = new byte[640];
+    private final byte[] rowBlue = new byte[320];
+    private final byte[] rowRed = new byte[320];
 
     private MediaCodec codec;
     private MediaCodec audioCodec;
@@ -113,20 +128,20 @@ public final class Mp4Recording implements Recording {
                       long timestampNanos) throws IOException {
 
         if (codec == null) {
-            width = frameWidth;
-            height = frameHeight;
+            width = frameWidth * SCALE;
+            height = frameHeight * SCALE;
             start();
         }
 
         // H.264 is fixed size for the life of a stream, so a resolution
         // change part way through - a Timex hi-res mode - is skipped.
-        if (frameWidth != width || frameHeight != height) return;
+        if (frameWidth * SCALE != width || frameHeight * SCALE != height) return;
 
         if (firstFrameAt < 0) firstFrameAt = timestampNanos;
 
         int index = codec.dequeueInputBuffer(DEQUEUE_TIMEOUT);
         if (index >= 0) {
-            fill(codec.getInputImage(index), pixels, stride);
+            fill(codec.getInputImage(index), pixels, frameWidth, frameHeight, stride);
             codec.queueInputBuffer(index, 0, width * height * 3 / 2,
                                    (timestampNanos - firstFrameAt) / 1000, 0);
             frames++;
@@ -218,46 +233,94 @@ public final class Mp4Recording implements Recording {
     }
 
     /**
-     * Writes one frame into the encoder's own buffers.
+     * Writes one frame into the encoder's own buffers, each source pixel
+     * becoming a 2x2 block.
      *
      * The planes are asked where they want their bytes rather than assumed:
      * chroma may be planar or interleaved depending on the device, and the
-     * rows are often wider than the picture.
+     * rows are often wider than the picture. Interleaved chroma keeps both
+     * halves in one buffer, pixelStride 2 apart, with planes[2] aliasing
+     * it - writing the two halves through separate plane buffers then
+     * overwrites U with V, which is the blue fringing on black letters.
      */
-    private void fill(Image image, byte[] pixels, int stride) {
+    private void fill(Image image, byte[] pixels, int sourceWidth,
+                      int sourceHeight, int stride) {
         Image.Plane[] planes = image.getPlanes();
 
         ByteBuffer y = planes[0].getBuffer();
         int yRow = planes[0].getRowStride();
         int yPixel = planes[0].getPixelStride();
 
-        for (int row = 0; row < height; row++) {
+        for (int row = 0; row < sourceHeight; row++) {
             int source = row * stride;
-            int target = row * yRow;
 
-            for (int column = 0; column < width; column++) {
-                y.put(target + column * yPixel, luma[pixels[source + column] & 0x0f]);
+            for (int column = 0; column < sourceWidth; column++) {
+                byte value = luma[pixels[source + column] & 0x0f];
+                rowLuma[column * SCALE] = value;
+                rowLuma[column * SCALE + 1] = value;
+            }
+
+            if (yPixel == 1) {
+                y.position(row * SCALE * yRow);
+                y.put(rowLuma, 0, sourceWidth * SCALE);
+                y.position(row * SCALE * yRow + yRow);
+                y.put(rowLuma, 0, sourceWidth * SCALE);
+            } else {
+                int target = row * SCALE * yRow;
+                for (int column = 0; column < sourceWidth; column++) {
+                    int at = target + column * SCALE * yPixel;
+                    y.put(at, rowLuma[column * SCALE]);
+                    y.put(at + yPixel, rowLuma[column * SCALE + 1]);
+                    y.put(at + yRow, rowLuma[column * SCALE]);
+                    y.put(at + yRow + yPixel, rowLuma[column * SCALE + 1]);
+                }
             }
         }
 
-        ByteBuffer u = planes[1].getBuffer();
-        ByteBuffer v = planes[2].getBuffer();
-        int uvRow = planes[1].getRowStride();
-        int uvPixel = planes[1].getPixelStride();
+        // One chroma sample per source pixel, since the picture is doubled.
+        if (planes[1].getPixelStride() == 2) {
+            ByteBuffer chroma = planes[1].getBuffer();
+            int uvRow = planes[1].getRowStride();
 
-        // Chroma is a quarter the size. The picture is sixteen flat colours
-        // with hard edges, so the top left of each block is taken as it is;
-        // averaging would only bleed one colour into its neighbour.
-        for (int row = 0; row < height / 2; row++) {
-            int source = row * 2 * stride;
-            int target = row * uvRow;
+            for (int row = 0; row < sourceHeight; row++) {
+                int source = row * stride;
 
-            for (int column = 0; column < width / 2; column++) {
-                int index = pixels[source + column * 2] & 0x0f;
-                int at = target + column * uvPixel;
+                for (int column = 0; column < sourceWidth; column++) {
+                    int index = pixels[source + column] & 0x0f;
+                    rowChroma[column * 2] = blue[index];
+                    rowChroma[column * 2 + 1] = red[index];
+                }
 
-                u.put(at, blue[index]);
-                v.put(at, red[index]);
+                chroma.position(row * uvRow);
+                chroma.put(rowChroma, 0, sourceWidth * 2);
+            }
+        } else {
+            ByteBuffer u = planes[1].getBuffer();
+            ByteBuffer v = planes[2].getBuffer();
+            int uvRow = planes[1].getRowStride();
+            int uvPixel = planes[1].getPixelStride();
+
+            for (int row = 0; row < sourceHeight; row++) {
+                int source = row * stride;
+
+                for (int column = 0; column < sourceWidth; column++) {
+                    int index = pixels[source + column] & 0x0f;
+                    rowBlue[column] = blue[index];
+                    rowRed[column] = red[index];
+                }
+
+                if (uvPixel == 1) {
+                    u.position(row * uvRow);
+                    u.put(rowBlue, 0, sourceWidth);
+                    v.position(row * uvRow);
+                    v.put(rowRed, 0, sourceWidth);
+                } else {
+                    int target = row * uvRow;
+                    for (int column = 0; column < sourceWidth; column++) {
+                        u.put(target + column * uvPixel, rowBlue[column]);
+                        v.put(target + column * uvPixel, rowRed[column]);
+                    }
+                }
             }
         }
     }

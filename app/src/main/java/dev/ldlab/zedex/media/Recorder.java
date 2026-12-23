@@ -36,8 +36,11 @@ public final class Recorder {
     private static final int SPARE_FRAMES = 8;
 
     /** Sound batches are smaller than a picture and arrive more often, so
-        they get a deeper pool of their own. */
-    private static final int SPARE_AUDIO = 16;
+        they get a deeper pool of their own. A dropped batch is a hole in
+        the sound, so this is deeper still than the picture pool: the encode
+        thread must fall about a sixth of a second behind before sound is
+        lost rather than merely late. */
+    private static final int SPARE_AUDIO = 32;
 
     /** What a recording is written as. */
     public enum Format {
@@ -110,8 +113,13 @@ public final class Recorder {
             new ArrayBlockingQueue<>(SPARE_FRAMES);
     private static final BlockingQueue<Frame> audioSpare =
             new ArrayBlockingQueue<>(SPARE_AUDIO);
-    private static final BlockingQueue<Frame> queued =
-            new ArrayBlockingQueue<>(SPARE_FRAMES + SPARE_AUDIO);
+    // Separate queues, not one shared FIFO: a backlog of pictures must not
+    // hold sound batches behind it. The encode loop drains every sound
+    // batch it can see before taking the next picture.
+    private static final BlockingQueue<Frame> videoQueued =
+            new ArrayBlockingQueue<>(SPARE_FRAMES);
+    private static final BlockingQueue<Frame> audioQueued =
+            new ArrayBlockingQueue<>(SPARE_AUDIO);
 
     private static Thread worker;
     private static File target;
@@ -132,6 +140,11 @@ public final class Recorder {
         // as the machine made them. A batch has no pixels.
         boolean audio;
         short[] samples;
+        // How many of `samples` this batch actually holds. The buffer is
+        // grown to the largest batch seen and reused, so its length is a
+        // capacity, not a count - encoding the whole array would splice a
+        // stale tail from an earlier batch into the sound.
+        int sampleCount;
         int sampleRate;
         int channels;
     }
@@ -158,7 +171,8 @@ public final class Recorder {
         sawAudio = false;
         minimumInterval = chosen.minimumIntervalNanos;
 
-        queued.clear();
+        videoQueued.clear();
+        audioQueued.clear();
         spare.clear();
         audioSpare.clear();
         for (int i = 0; i < SPARE_FRAMES; i++) spare.offer(new Frame());
@@ -194,7 +208,9 @@ public final class Recorder {
 
         // The queue is bounded and the encoder may be behind, so make room
         // rather than block the caller, which is the UI thread.
-        for (int i = 0; i <= SPARE_FRAMES && !queued.offer(end); i++) queued.poll();
+        for (int i = 0; i <= SPARE_FRAMES && !videoQueued.offer(end); i++) {
+            videoQueued.poll();
+        }
     }
 
     /**
@@ -239,7 +255,7 @@ public final class Recorder {
 
         read(frame, width, height, now);
 
-        if (!queued.offer(frame)) {
+        if (!videoQueued.offer(frame)) {
             dropped++;
             spare.offer(frame);
             return;
@@ -272,12 +288,13 @@ public final class Recorder {
         }
         System.arraycopy(samples, 0, batch.samples, 0, samples.length);
 
+        batch.sampleCount = samples.length;
         batch.audio = true;
         batch.sampleRate = sampleRate;
         batch.channels = channels;
         batch.at = System.nanoTime();
 
-        if (!queued.offer(batch)) {
+        if (!audioQueued.offer(batch)) {
             dropped++;
             audioSpare.offer(batch);
         }
@@ -368,33 +385,25 @@ public final class Recorder {
 
         try {
             while (true) {
-                Frame frame = queued.take();
+                // Sound first, whatever is waiting: a batch of sound is
+                // small, and letting pictures queue ahead of it is how a
+                // slow encode thread turns into holes in the sound.
+                Frame frame;
+                while ((frame = audioQueued.poll()) != null) {
+                    out = handle(out, file, frame);
+                }
+
+                frame = videoQueued.take();
                 if (frame.last) break;
 
-                try {
-                    // Built on the first batch of either kind, not only on
-                    // the first picture: sound batches are produced during
-                    // a frame, before the picture is handed over, and the
-                    // MP4's muxer must not start before the audio encoder
-                    // has had its chance to declare a track. The palette
-                    // table is a static lookup, unlike the pixel buffer
-                    // read() copies on the emulation thread.
-                    if (out == null) {
-                        out = open(file, frame.audio ? FuseNative.palette()
-                                                     : frame.palette);
-                    }
-                    if (frame.audio) {
-                        if (out != null) {
-                            out.audio(frame.sampleRate, frame.channels,
-                                      frame.samples, frame.at);
-                        }
-                    } else {
-                        out.frame(frame.pixels, frame.width, frame.height,
-                                  frame.stride, frame.at);
-                    }
-                } finally {
-                    (frame.audio ? audioSpare : spare).offer(frame);
-                }
+                out = handle(out, file, frame);
+            }
+
+            // The last picture is not the last sound: batches produced
+            // with the final frame are still queued behind it.
+            Frame frame;
+            while ((frame = audioQueued.poll()) != null) {
+                out = handle(out, file, frame);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -415,6 +424,35 @@ public final class Recorder {
         else if (dropped > 0) Log.i(TAG, dropped + " frames dropped while recording");
 
         report(whenDone, file, failure);
+    }
+
+    /** Hands one queued batch to the recording, opening it on the first. */
+    private static Recording handle(Recording out, File file, Frame frame)
+            throws Exception {
+        try {
+            // Built on the first batch of either kind, not only on the
+            // first picture: sound batches are produced during a frame,
+            // before the picture is handed over, and the MP4's muxer must
+            // not start before the audio encoder has had its chance to
+            // declare a track. The palette table is a static lookup,
+            // unlike the pixel buffer read() copies on the emulation thread.
+            if (out == null) {
+                out = open(file, frame.audio ? FuseNative.palette()
+                                             : frame.palette);
+            }
+            if (frame.audio) {
+                out.audio(frame.sampleRate, frame.channels,
+                          java.util.Arrays.copyOf(frame.samples,
+                                                  frame.sampleCount),
+                          frame.at);
+            } else {
+                out.frame(frame.pixels, frame.width, frame.height,
+                          frame.stride, frame.at);
+            }
+            return out;
+        } finally {
+            (frame.audio ? audioSpare : spare).offer(frame);
+        }
     }
 
     private static Recording open(File file, int[] palette) throws IOException {

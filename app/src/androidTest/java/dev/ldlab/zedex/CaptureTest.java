@@ -101,10 +101,12 @@ public class CaptureTest {
         try {
             media.setDataSource(mp4.getAbsolutePath());
 
-            assertEquals("width", String.valueOf(WIDTH),
-                    media.extractMetadata(
+            // Recorded at twice the machine's resolution, so the chroma
+            // plane has one sample per source pixel.
+            assertEquals("width", String.valueOf(WIDTH * 2),
+                            media.extractMetadata(
                             MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
-            assertEquals("height", String.valueOf(HEIGHT),
+            assertEquals("height", String.valueOf(HEIGHT * 2),
                     media.extractMetadata(
                             MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
 
