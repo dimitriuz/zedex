@@ -26,6 +26,7 @@
 
 #include <libspectrum.h>
 
+#include "../ui/android/android_internals.h"
 #include "settings.h"
 #include "sound.h"
 #include "ui/ui.h"
@@ -36,9 +37,18 @@
 #define sound_logw( ... ) \
   __android_log_print( ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__ )
 
-/* Roughly three Spectrum frames of slack: enough to ride out scheduling
-   jitter without adding audible latency. */
+/* Slack, measured in time rather than bursts: roughly three Spectrum
+   frames. Three bursts used to stand for that, and did - on a device whose
+   burst is a large share of a frame. On a low-latency phone a burst is
+   two to five milliseconds, so three bursts is six to fifteen milliseconds
+   of slack and the display expansion and GL present that run after every
+   audio write need only hiccup once for the queue to drain and the
+   device to underrun - heard as crackling. A desktop backend buffers
+   twenty-three to ninety-two milliseconds by default, which is why the
+   same samples sound clean there. The burst count is kept as a floor for
+   devices whose bursts are coarse. */
 #define BUFFER_BURSTS 3
+#define BUFFER_MS 60
 
 /* A device that takes its audio in lumps this long or longer cannot be the
    emulator's clock without the emulation moving in lumps as well: a blocking
@@ -65,6 +75,8 @@ static int lump;		/* what the device swallows at a time */
 static int coarse;		/* whether that is too big to be the clock */
 static int target_queue;	/* how much audio to keep queued ahead */
 static long long frame_due;	/* when the next emulated frame may end */
+static int frames_since_xrun_check;
+static int xruns_seen;
 
 int
 sound_lowlevel_init( const char *device, int *freqptr, int *stereoptr )
@@ -97,9 +109,6 @@ sound_lowlevel_init( const char *device, int *freqptr, int *stereoptr )
     return 1;
   }
 
-  AAudioStream_setBufferSizeInFrames(
-    stream, AAudioStream_getFramesPerBurst( stream ) * BUFFER_BURSTS );
-
   /* Tell Fuse what we actually got, which need not be what we asked for. */
   channels = AAudioStream_getChannelCount( stream );
   *freqptr = AAudioStream_getSampleRate( stream );
@@ -109,6 +118,23 @@ sound_lowlevel_init( const char *device, int *freqptr, int *stereoptr )
   lump = AAudioStream_getFramesPerBurst( stream );
   coarse = sample_rate > 0
            && (long long) lump * 1000 / sample_rate >= COARSE_LUMP_MS;
+
+  {
+    int wanted = lump * BUFFER_BURSTS;
+    int floor_frames = sample_rate * BUFFER_MS / 1000;
+    int actual;
+
+    if( floor_frames > wanted ) wanted = floor_frames;
+    /* A whole number of bursts, so the device is not asked for a size
+       it can only round. */
+    wanted = ( wanted + lump - 1 ) / lump * lump;
+
+    result = AAudioStream_setBufferSizeInFrames( stream, wanted );
+    actual = AAudioStream_getBufferSizeInFrames( stream );
+    sound_log( "audio buffer: asked %d frames (burst %d), got %d%s",
+               wanted, lump, actual,
+               result != AAUDIO_OK ? ", set refused" : "" );
+  }
 
   /* Half of what the device will hold before a write blocks: a lump of
      cushion against running dry, and a lump of room so the write does not
@@ -128,10 +154,11 @@ sound_lowlevel_init( const char *device, int *freqptr, int *stereoptr )
   }
 
   sound_log( "audio started: %d Hz, %d channel(s), %d frames a lump (%lldms)"
-             "%s, keeping %d queued",
+             "%s, keeping %d queued, %d xruns so far",
              sample_rate, channels, lump,
              (long long) lump * 1000 / ( sample_rate ? sample_rate : 1 ),
-             coarse ? ", too coarse to be the clock" : "", target_queue );
+             coarse ? ", too coarse to be the clock" : "", target_queue,
+             (int) AAudioStream_getXRunCount( stream ) );
 
   return 0;
 }
@@ -144,6 +171,8 @@ sound_lowlevel_end( void )
   AAudioStream_requestStop( stream );
   AAudioStream_close( stream );
   stream = NULL;
+  frames_since_xrun_check = 0;
+  xruns_seen = 0;
 }
 
 static long long
@@ -209,6 +238,24 @@ sound_lowlevel_frame( libspectrum_signed_word *data, int len )
 {
   /* Fuse counts samples across all channels; AAudio counts frames. */
   int frames = len / channels;
+
+  /* An underrun is the crackle a report describes, and nothing else in
+     the log says it happened. Checked rarely: the count is a HAL query,
+     and a frame is twenty milliseconds. */
+  if( stream && ++frames_since_xrun_check >= 50 ) {
+    int xruns = (int) AAudioStream_getXRunCount( stream );
+    frames_since_xrun_check = 0;
+    if( xruns != xruns_seen ) {
+      sound_logw( "audio underruns: %d xruns (was %d)", xruns, xruns_seen );
+      xruns_seen = xruns;
+    }
+  }
+
+  /* An MP4 recording takes the samples as Fuse produces them, before
+     AAudio plays them: the recording's clock is the emulation thread, and
+     the samples are only valid until the next batch overwrites them.
+     Does nothing unless an MP4 recording asked for sound. */
+  androidbridge_audio_ready( data, len, sample_rate, channels );
 
   if( !stream ) return;
 
