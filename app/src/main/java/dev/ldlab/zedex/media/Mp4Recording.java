@@ -57,11 +57,13 @@ public final class Mp4Recording implements Recording {
 
     // Row buffers for fill(): one source row, expanded, copied in a single
     // bulk write rather than a put() per pixel - at 640x480 that is the
-    // difference between keeping up and dropping frames.
-    private final byte[] rowLuma = new byte[640];
-    private final byte[] rowChroma = new byte[640];
-    private final byte[] rowBlue = new byte[320];
-    private final byte[] rowRed = new byte[320];
+    // difference between keeping up and dropping frames. Sized in start(),
+    // where the encoded width is known: a Timex hi-res frame is 640x480
+    // before scaling, so a fixed 320-wide buffer overflows on it.
+    private byte[] rowLuma;
+    private byte[] rowChroma;
+    private byte[] rowBlue;
+    private byte[] rowRed;
 
     private MediaCodec codec;
     private MediaCodec audioCodec;
@@ -220,6 +222,12 @@ public final class Mp4Recording implements Recording {
 
     private void start() throws IOException {
         if (muxerFailed != null) throw muxerFailed;
+
+        rowLuma = new byte[width];
+        rowChroma = new byte[width];
+        rowBlue = new byte[width / SCALE];
+        rowRed = new byte[width / SCALE];
+
         MediaFormat format = MediaFormat.createVideoFormat(CODEC, width, height);
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);

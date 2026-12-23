@@ -38,8 +38,8 @@ public final class Recorder {
     /** Sound batches are smaller than a picture and arrive more often, so
         they get a deeper pool of their own. A dropped batch is a hole in
         the sound, so this is deeper still than the picture pool: the encode
-        thread must fall about a sixth of a second behind before sound is
-        lost rather than merely late. */
+        thread must fall behind by more batches than this holds before
+        sound is lost rather than merely late. */
     private static final int SPARE_AUDIO = 32;
 
     /** What a recording is written as. */
@@ -114,8 +114,9 @@ public final class Recorder {
     private static final BlockingQueue<Frame> audioSpare =
             new ArrayBlockingQueue<>(SPARE_AUDIO);
     // Separate queues, not one shared FIFO: a backlog of pictures must not
-    // hold sound batches behind it. The encode loop drains every sound
-    // batch it can see before taking the next picture.
+    // hold sound batches behind it. The encode loop takes one sound batch
+    // whenever one is waiting, then a picture - so sound is preferred
+    // without ever letting it starve the pictures.
     private static final BlockingQueue<Frame> videoQueued =
             new ArrayBlockingQueue<>(SPARE_FRAMES);
     private static final BlockingQueue<Frame> audioQueued =
@@ -135,9 +136,8 @@ public final class Recorder {
         int stride;
         long at;
         boolean last;
-        // Audio batches travel through the same queue, in the order they
-        // were produced, so the encoder sees sound and picture interleaved
-        // as the machine made them. A batch has no pixels.
+        // Audio batches travel in their own queue, in the order they were
+        // produced. A batch has no pixels.
         boolean audio;
         short[] samples;
         // How many of `samples` this batch actually holds. The buffer is
@@ -385,20 +385,17 @@ public final class Recorder {
 
         try {
             while (true) {
-                // Sound first, whatever is waiting: a batch of sound is
-                // small, and letting pictures queue ahead of it is how a
-                // slow encode thread turns into holes in the sound. But
-                // only one batch at a time - draining every batch that is
-                // waiting before taking a picture starves the pictures
-                // entirely when sound arrives continuously, and then no
-                // picture is ever encoded and the file has no video track.
-                Frame frame = audioQueued.poll();
-                if (frame != null) {
-                    out = handle(out, file, frame);
-                    continue;
-                }
+                // Sound first, whenever one is waiting: a batch of sound
+                // is small, and letting pictures queue ahead of it is how
+                // a slow encode thread turns into holes in the sound.
+                // But exactly one batch, then a picture, every pass - the
+                // previous version drained every waiting batch first, and
+                // with sound arriving continuously the pictures were
+                // starved entirely and no picture was ever encoded.
+                Frame audio = audioQueued.poll();
+                if (audio != null) out = handle(out, file, audio);
 
-                frame = videoQueued.take();
+                Frame frame = videoQueued.take();
                 if (frame.last) break;
 
                 out = handle(out, file, frame);
