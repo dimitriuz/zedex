@@ -125,12 +125,40 @@ public class CaptureTest {
         try {
             extractor.setDataSource(mp4.getAbsolutePath());
             boolean hasAudio = false;
+            long videoMs = 0;
+            long audioMs = 0;
             for (int i = 0; i < extractor.getTrackCount(); i++) {
                 MediaFormat format = extractor.getTrackFormat(i);
-                if (MediaFormat.MIMETYPE_AUDIO_AAC.equals(format.getString(
-                        MediaFormat.KEY_MIME))) hasAudio = true;
+                boolean aac = MediaFormat.MIMETYPE_AUDIO_AAC.equals(
+                        format.getString(MediaFormat.KEY_MIME));
+
+                extractor.selectTrack(i);
+                extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC);
+                int samples = 0;
+                long last = 0;
+                while (extractor.getSampleTime() >= 0) {
+                    samples++;
+                    last = Math.max(last, extractor.getSampleTime());
+                    extractor.advance();
+                }
+                extractor.unselectTrack(i);
+
+                if (aac) {
+                    hasAudio = true;
+                    // Counted, not read off the timestamps: a track with
+                    // holes in it still ends when the picture does. An AAC
+                    // frame is always 1024 samples.
+                    audioMs = samples * 1024L * 1000
+                            / format.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                } else {
+                    videoMs = last / 1000;
+                }
             }
+            android.util.Log.i("Zedex", "recorded " + videoMs + "ms of picture, "
+                    + audioMs + "ms of sound");
             assertTrue("no AAC audio track in the recording", hasAudio);
+            assertTrue("holes in the sound: " + audioMs + "ms of it under "
+                       + videoMs + "ms of picture", audioMs > videoMs * 9 / 10);
         } finally {
             extractor.release();
         }

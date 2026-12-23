@@ -114,9 +114,8 @@ public final class Recorder {
     private static final BlockingQueue<Frame> audioSpare =
             new ArrayBlockingQueue<>(SPARE_AUDIO);
     // Separate queues, not one shared FIFO: a backlog of pictures must not
-    // hold sound batches behind it. The encode loop takes one sound batch
-    // whenever one is waiting, then a picture - so sound is preferred
-    // without ever letting it starve the pictures.
+    // hold sound batches behind it. The encode loop takes the sound that is
+    // waiting, then one picture, so neither can starve the other.
     private static final BlockingQueue<Frame> videoQueued =
             new ArrayBlockingQueue<>(SPARE_FRAMES);
     private static final BlockingQueue<Frame> audioQueued =
@@ -385,15 +384,14 @@ public final class Recorder {
 
         try {
             while (true) {
-                // Sound first, whenever one is waiting: a batch of sound
-                // is small, and letting pictures queue ahead of it is how
-                // a slow encode thread turns into holes in the sound.
-                // But exactly one batch, then a picture, every pass - the
-                // previous version drained every waiting batch first, and
-                // with sound arriving continuously the pictures were
-                // starved entirely and no picture was ever encoded.
-                Frame audio = audioQueued.poll();
-                if (audio != null) out = handle(out, file, audio);
+                // Sound first: Fuse hands over several batches to a
+                // picture, so taking one each time round loses the rest.
+                // But only what is waiting now, counted once - going on
+                // until the queue is empty never reaches the pictures if
+                // sound arrives as fast as it is encoded.
+                for (int waiting = audioQueued.size(); waiting > 0; waiting--) {
+                    out = handle(out, file, audioQueued.take());
+                }
 
                 Frame frame = videoQueued.take();
                 if (frame.last) break;
@@ -411,7 +409,9 @@ public final class Recorder {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
             Log.w(TAG, "recording " + file, e);
-            failure = e.getMessage();
+            // Not getMessage alone: a BufferOverflowException has none, and
+            // null here reads as no failure at all.
+            failure = reason(e);
         }
 
         try {
@@ -419,13 +419,17 @@ public final class Recorder {
             else if (failure == null) failure = "nothing was recorded";
         } catch (Exception e) {
             Log.w(TAG, "finishing " + file, e);
-            if (failure == null) failure = e.getMessage();
+            if (failure == null) failure = reason(e);
         }
 
         if (failure != null) file.delete();
         else if (dropped > 0) Log.i(TAG, dropped + " frames dropped while recording");
 
         report(whenDone, file, failure);
+    }
+
+    private static String reason(Exception e) {
+        return e.getMessage() != null ? e.getMessage() : e.toString();
     }
 
     /** Hands one queued batch to the recording, opening it on the first. */

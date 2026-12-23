@@ -38,12 +38,7 @@ public final class Mp4Recording implements Recording {
     private static final int FRAME_RATE = 50;
     private static final int KEYFRAME_SECONDS = 1;
 
-    /** Encode at twice the machine's resolution, replicating pixels. The
-        chroma plane then has exactly one sample per source pixel, so a
-        black letter on a yellow field gets its own chroma instead of
-        borrowing a neighbour's - the blue fringing a 320x240 capture shows
-        on devices whose encoder returns interleaved chroma. */
-    private static final int SCALE = 2;
+    private static final int SCALE = YuvFrame.SCALE;
 
     /** The machine's sound is square waves and a beeper; 128 kbps is ample. */
     private static final int AUDIO_BIT_RATE = 128_000;
@@ -51,19 +46,7 @@ public final class Mp4Recording implements Recording {
     private static final long DEQUEUE_TIMEOUT = 10_000;       // microseconds
 
     private final File file;
-    private final byte[] luma = new byte[16];
-    private final byte[] blue = new byte[16];
-    private final byte[] red = new byte[16];
-
-    // Row buffers for fill(): one source row, expanded, copied in a single
-    // bulk write rather than a put() per pixel - at 640x480 that is the
-    // difference between keeping up and dropping frames. Sized in start(),
-    // where the encoded width is known: a Timex hi-res frame is 640x480
-    // before scaling, so a fixed 320-wide buffer overflows on it.
-    private byte[] rowLuma;
-    private byte[] rowChroma;
-    private byte[] rowBlue;
-    private byte[] rowRed;
+    private final YuvFrame yuv;
 
     private MediaCodec codec;
     private MediaCodec audioCodec;
@@ -85,6 +68,7 @@ public final class Mp4Recording implements Recording {
     Mp4Recording(File file, int[] palette, boolean audioExpected) {
         this.file = file;
         this.audioExpected = audioExpected;
+        yuv = new YuvFrame(palette);
 
         // Created here, not in start(): the audio encoder can declare its
         // format before the first picture arrives, and drain() adds tracks
@@ -97,22 +81,6 @@ public final class Mp4Recording implements Recording {
             // constructor's signature and let it surface there.
             muxerFailed = e;
         }
-
-        for (int i = 0; i < 16; i++) {
-            int colour = palette[i];                          // 0xAABBGGRR
-            int r = colour & 0xff;
-            int g = (colour >> 8) & 0xff;
-            int b = (colour >> 16) & 0xff;
-
-            // BT.601, which is what an encoder assumes at this size.
-            luma[i] = clamp(((66 * r + 129 * g + 25 * b + 128) >> 8) + 16);
-            blue[i] = clamp(((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128);
-            red[i] = clamp(((112 * r - 94 * g - 18 * b + 128) >> 8) + 128);
-        }
-    }
-
-    private static byte clamp(int value) {
-        return (byte) Math.max(0, Math.min(255, value));
     }
 
     @Override
@@ -143,7 +111,12 @@ public final class Mp4Recording implements Recording {
 
         int index = codec.dequeueInputBuffer(DEQUEUE_TIMEOUT);
         if (index >= 0) {
-            fill(codec.getInputImage(index), pixels, frameWidth, frameHeight, stride);
+            Image.Plane[] planes = codec.getInputImage(index).getPlanes();
+            yuv.fill(planes[0].getBuffer(), planes[0].getRowStride(),
+                     planes[0].getPixelStride(),
+                     planes[1].getBuffer(), planes[2].getBuffer(),
+                     planes[1].getRowStride(), planes[1].getPixelStride(),
+                     pixels, frameWidth, frameHeight, stride);
             codec.queueInputBuffer(index, 0, width * height * 3 / 2,
                                    (timestampNanos - firstFrameAt) / 1000, 0);
             frames++;
@@ -223,11 +196,6 @@ public final class Mp4Recording implements Recording {
     private void start() throws IOException {
         if (muxerFailed != null) throw muxerFailed;
 
-        rowLuma = new byte[width];
-        rowChroma = new byte[width];
-        rowBlue = new byte[width / SCALE];
-        rowRed = new byte[width / SCALE];
-
         MediaFormat format = MediaFormat.createVideoFormat(CODEC, width, height);
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
@@ -238,99 +206,6 @@ public final class Mp4Recording implements Recording {
         codec = MediaCodec.createEncoderByType(CODEC);
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
         codec.start();
-    }
-
-    /**
-     * Writes one frame into the encoder's own buffers, each source pixel
-     * becoming a 2x2 block.
-     *
-     * The planes are asked where they want their bytes rather than assumed:
-     * chroma may be planar or interleaved depending on the device, and the
-     * rows are often wider than the picture. Interleaved chroma keeps both
-     * halves in one buffer, pixelStride 2 apart, with planes[2] aliasing
-     * it - writing the two halves through separate plane buffers then
-     * overwrites U with V, which is the blue fringing on black letters.
-     */
-    private void fill(Image image, byte[] pixels, int sourceWidth,
-                      int sourceHeight, int stride) {
-        Image.Plane[] planes = image.getPlanes();
-
-        ByteBuffer y = planes[0].getBuffer();
-        int yRow = planes[0].getRowStride();
-        int yPixel = planes[0].getPixelStride();
-
-        for (int row = 0; row < sourceHeight; row++) {
-            int source = row * stride;
-
-            for (int column = 0; column < sourceWidth; column++) {
-                byte value = luma[pixels[source + column] & 0x0f];
-                rowLuma[column * SCALE] = value;
-                rowLuma[column * SCALE + 1] = value;
-            }
-
-            if (yPixel == 1) {
-                y.position(row * SCALE * yRow);
-                y.put(rowLuma, 0, sourceWidth * SCALE);
-                y.position(row * SCALE * yRow + yRow);
-                y.put(rowLuma, 0, sourceWidth * SCALE);
-            } else {
-                int target = row * SCALE * yRow;
-                for (int column = 0; column < sourceWidth; column++) {
-                    int at = target + column * SCALE * yPixel;
-                    y.put(at, rowLuma[column * SCALE]);
-                    y.put(at + yPixel, rowLuma[column * SCALE + 1]);
-                    y.put(at + yRow, rowLuma[column * SCALE]);
-                    y.put(at + yRow + yPixel, rowLuma[column * SCALE + 1]);
-                }
-            }
-        }
-
-        // One chroma sample per source pixel, since the picture is doubled.
-        if (planes[1].getPixelStride() == 2) {
-            ByteBuffer chroma = planes[1].getBuffer();
-            int uvRow = planes[1].getRowStride();
-
-            for (int row = 0; row < sourceHeight; row++) {
-                int source = row * stride;
-
-                for (int column = 0; column < sourceWidth; column++) {
-                    int index = pixels[source + column] & 0x0f;
-                    rowChroma[column * 2] = blue[index];
-                    rowChroma[column * 2 + 1] = red[index];
-                }
-
-                chroma.position(row * uvRow);
-                chroma.put(rowChroma, 0, sourceWidth * 2);
-            }
-        } else {
-            ByteBuffer u = planes[1].getBuffer();
-            ByteBuffer v = planes[2].getBuffer();
-            int uvRow = planes[1].getRowStride();
-            int uvPixel = planes[1].getPixelStride();
-
-            for (int row = 0; row < sourceHeight; row++) {
-                int source = row * stride;
-
-                for (int column = 0; column < sourceWidth; column++) {
-                    int index = pixels[source + column] & 0x0f;
-                    rowBlue[column] = blue[index];
-                    rowRed[column] = red[index];
-                }
-
-                if (uvPixel == 1) {
-                    u.position(row * uvRow);
-                    u.put(rowBlue, 0, sourceWidth);
-                    v.position(row * uvRow);
-                    v.put(rowRed, 0, sourceWidth);
-                } else {
-                    int target = row * uvRow;
-                    for (int column = 0; column < sourceWidth; column++) {
-                        u.put(target + column * uvPixel, rowBlue[column]);
-                        v.put(target + column * uvPixel, rowRed[column]);
-                    }
-                }
-            }
-        }
     }
 
     private void drain(MediaCodec codec, boolean finishing, boolean audio)
