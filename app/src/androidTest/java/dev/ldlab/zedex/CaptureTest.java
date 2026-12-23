@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeFalse;
 
 import android.graphics.BitmapFactory;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
 import android.media.MediaMetadataRetriever;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -113,6 +115,22 @@ public class CaptureTest {
                        Long.parseLong(duration) > 500);
         } finally {
             media.release();
+        }
+
+        // Issue #61: the MP4 used to be picture only. It must carry an AAC
+        // track alongside the video.
+        MediaExtractor extractor = new MediaExtractor();
+        try {
+            extractor.setDataSource(mp4.getAbsolutePath());
+            boolean hasAudio = false;
+            for (int i = 0; i < extractor.getTrackCount(); i++) {
+                MediaFormat format = extractor.getTrackFormat(i);
+                if (MediaFormat.MIMETYPE_AUDIO_AAC.equals(format.getString(
+                        MediaFormat.KEY_MIME))) hasAudio = true;
+            }
+            assertTrue("no AAC audio track in the recording", hasAudio);
+        } finally {
+            extractor.release();
         }
     }
 

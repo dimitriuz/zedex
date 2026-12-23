@@ -143,6 +143,14 @@ int androidbridge_confirm_save( const char *message );
    uidisplay_frame_end() on the emulation thread. */
 void androidbridge_frame_ready( int width, int height );
 
+/* Offers one batch of sound samples to whatever is recording an MP4.
+   Does nothing, cheaply, when no MP4 recording wants sound. Called from
+   sound_lowlevel_frame() on the emulation thread, once per batch Fuse
+   produces - which is more than once per emulated frame when the sound
+   scheduler cuts a frame into subframes. */
+void androidbridge_audio_ready( const libspectrum_signed_word *data, int len,
+                                int sample_rate, int channels );
+
 /* Drain queued UI commands - keys, machine changes - onto the emulation
    thread, and refresh the state the UI thread reads back. Called from
    ui_event(). */

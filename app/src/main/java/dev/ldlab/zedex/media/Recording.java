@@ -23,6 +23,23 @@ public interface Recording {
     void frame(byte[] pixels, int width, int height, int stride, long timestampNanos)
             throws IOException;
 
+    /**
+     * One batch of sound samples, interleaved by channel.
+     *
+     * Only an MP4 recording has a track for sound; other formats ignore
+     * this. The encoder is built from the first batch, because that is when
+     * the device's sample rate and channel count are known.
+     *
+     * @param samples       signed 16-bit samples, channel-interleaved
+     * @param sampleRate    frames a second the samples were produced at
+     * @param channels      channels in each frame of {@code samples}
+     * @param timestampNanos when the batch was produced, on the same clock
+     *                      as {@link #frame}'s, so the two tracks stay in sync
+     */
+    default void audio(int sampleRate, int channels, short[] samples,
+                       long timestampNanos) throws IOException {
+    }
+
     /** Frames closer together than this are dropped, or 0 to take them all. */
     long minimumIntervalNanos();
 

@@ -35,6 +35,10 @@ public final class Recorder {
     /** Deep enough to ride out a slow write, shallow enough to stay current. */
     private static final int SPARE_FRAMES = 8;
 
+    /** Sound batches are smaller than a picture and arrive more often, so
+        they get a deeper pool of their own. */
+    private static final int SPARE_AUDIO = 16;
+
     /** What a recording is written as. */
     public enum Format {
         GIF("gif", GifRecording.INTERVAL),
@@ -69,6 +73,10 @@ public final class Recorder {
     private static volatile boolean recording;
     private static long lastFrameAt;
     private static long minimumInterval;
+    /** Set on the emulation thread when a sound batch arrives, before it
+        is queued - so the encoder thread knows sound is coming even if
+        every batch up to then was dropped for want of a spare buffer. */
+    private static volatile boolean sawAudio;
 
     /**
      * Where the next screenshot goes and who to tell, as one thing.
@@ -100,8 +108,10 @@ public final class Recorder {
 
     private static final BlockingQueue<Frame> spare =
             new ArrayBlockingQueue<>(SPARE_FRAMES);
+    private static final BlockingQueue<Frame> audioSpare =
+            new ArrayBlockingQueue<>(SPARE_AUDIO);
     private static final BlockingQueue<Frame> queued =
-            new ArrayBlockingQueue<>(SPARE_FRAMES);
+            new ArrayBlockingQueue<>(SPARE_FRAMES + SPARE_AUDIO);
 
     private static Thread worker;
     private static File target;
@@ -117,6 +127,13 @@ public final class Recorder {
         int stride;
         long at;
         boolean last;
+        // Audio batches travel through the same queue, in the order they
+        // were produced, so the encoder sees sound and picture interleaved
+        // as the machine made them. A batch has no pixels.
+        boolean audio;
+        short[] samples;
+        int sampleRate;
+        int channels;
     }
 
     // --- starting and stopping -------------------------------------------
@@ -138,11 +155,14 @@ public final class Recorder {
         listener = whenDone;
         dropped = 0;
         lastFrameAt = 0;
+        sawAudio = false;
         minimumInterval = chosen.minimumIntervalNanos;
 
         queued.clear();
         spare.clear();
+        audioSpare.clear();
         for (int i = 0; i < SPARE_FRAMES; i++) spare.offer(new Frame());
+        for (int i = 0; i < SPARE_AUDIO; i++) audioSpare.offer(new Frame());
 
         // Its own thread rather than dev.ldlab.zedex.work.Work: this one
         // runs for the whole length of a recording, draining a queue until it
@@ -154,6 +174,9 @@ public final class Recorder {
 
         recording = true;
         FuseNative.setRecording(true);
+        // Only an MP4 has a track for sound; asking for it for a GIF would
+        // only fill the queue with batches nobody reads.
+        FuseNative.setAudioRecording(chosen == Format.MP4);
 
         return true;
     }
@@ -164,6 +187,7 @@ public final class Recorder {
 
         recording = false;
         FuseNative.setRecording(false);
+        FuseNative.setAudioRecording(false);
 
         Frame end = new Frame();
         end.last = true;
@@ -222,6 +246,41 @@ public final class Recorder {
         }
 
         lastFrameAt = now;
+    }
+
+    /**
+     * One batch of sound, straight from {@code sound_lowlevel_frame}.
+     *
+     * As with {@link #frame}: copy into a spare buffer and hand over, or
+     * drop it when none is spare. A recording with a gap in the sound is
+     * better than a machine that hesitates.
+     */
+    public static void audio(short[] samples, int sampleRate, int channels) {
+        if (!recording || format != Format.MP4 || samples == null
+                || samples.length == 0 || sampleRate <= 0 || channels <= 0) return;
+
+        sawAudio = true;
+
+        Frame batch = audioSpare.poll();
+        if (batch == null) {
+            dropped++;
+            return;
+        }
+
+        if (batch.samples == null || batch.samples.length < samples.length) {
+            batch.samples = new short[samples.length];
+        }
+        System.arraycopy(samples, 0, batch.samples, 0, samples.length);
+
+        batch.audio = true;
+        batch.sampleRate = sampleRate;
+        batch.channels = channels;
+        batch.at = System.nanoTime();
+
+        if (!queued.offer(batch)) {
+            dropped++;
+            audioSpare.offer(batch);
+        }
     }
 
     /** The frame a screenshot was asked for. */
@@ -313,11 +372,28 @@ public final class Recorder {
                 if (frame.last) break;
 
                 try {
-                    if (out == null) out = open(file, frame.palette);
-                    out.frame(frame.pixels, frame.width, frame.height,
-                              frame.stride, frame.at);
+                    // Built on the first batch of either kind, not only on
+                    // the first picture: sound batches are produced during
+                    // a frame, before the picture is handed over, and the
+                    // MP4's muxer must not start before the audio encoder
+                    // has had its chance to declare a track. The palette
+                    // table is a static lookup, unlike the pixel buffer
+                    // read() copies on the emulation thread.
+                    if (out == null) {
+                        out = open(file, frame.audio ? FuseNative.palette()
+                                                     : frame.palette);
+                    }
+                    if (frame.audio) {
+                        if (out != null) {
+                            out.audio(frame.sampleRate, frame.channels,
+                                      frame.samples, frame.at);
+                        }
+                    } else {
+                        out.frame(frame.pixels, frame.width, frame.height,
+                                  frame.stride, frame.at);
+                    }
                 } finally {
-                    spare.offer(frame);
+                    (frame.audio ? audioSpare : spare).offer(frame);
                 }
             }
         } catch (InterruptedException e) {
@@ -343,7 +419,7 @@ public final class Recorder {
 
     private static Recording open(File file, int[] palette) throws IOException {
         return format == Format.GIF ? new GifRecording(file, palette)
-                                    : new Mp4Recording(file, palette);
+                                    : new Mp4Recording(file, palette, sawAudio);
     }
 
     private static void writePng(Frame frame, File file, Listener whenDone) {

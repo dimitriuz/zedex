@@ -1100,10 +1100,13 @@ static jmethodID on_error_method;
 static jmethodID on_frame_method;
 static jmethodID on_screenshot_method;
 static jmethodID on_confirm_save_method;
+static jmethodID on_audio_method;
 
 /* Read every frame by the emulation thread, written by the UI thread. */
 static volatile int recording;
 static volatile int screenshot_wanted;
+/* Audio is wanted only for an MP4 recording; a GIF has no track for it. */
+static volatile int audio_recording;
 
 /* Log an exception the Java side left behind, and clear it.
 
@@ -1168,6 +1171,8 @@ JNI_OnLoad( JavaVM *vm, void *reserved )
                                                       "onScreenshot", "(II)V" );
     on_confirm_save_method = (*env)->GetStaticMethodID(
         env, native_class, "onConfirmSave", "(Ljava/lang/String;)I" );
+    on_audio_method = (*env)->GetStaticMethodID( env, native_class, "onAudio",
+                                                 "(II[S)V" );
     (*env)->DeleteLocalRef( env, local );
   }
 
@@ -1290,6 +1295,33 @@ androidbridge_frame_ready( int width, int height )
                                   (jint) width, (jint) height );
     clear_pending( env );
   }
+}
+
+/* Hands one batch of sound samples to Java, for an MP4 recording's audio
+   track. As with frame_ready: the Java side copies what it wants out of the
+   array before this returns, and the emulation thread must not be kept
+   waiting, so the copy happens there and nothing blocks here. */
+void
+androidbridge_audio_ready( const libspectrum_signed_word *data, int len,
+                           int sample_rate, int channels )
+{
+  JNIEnv *env;
+  jshortArray samples;
+
+  if( !audio_recording || !native_class || !on_audio_method ) return;
+  if( !data || len <= 0 || sample_rate <= 0 || channels <= 0 ) return;
+
+  env = attached_env();
+  if( !env ) return;
+
+  samples = (*env)->NewShortArray( env, len );
+  if( !samples ) { clear_pending( env ); return; }
+
+  (*env)->SetShortArrayRegion( env, samples, 0, len, data );
+  (*env)->CallStaticVoidMethod( env, native_class, on_audio_method,
+                                (jint) sample_rate, (jint) channels, samples );
+  clear_pending( env );
+  (*env)->DeleteLocalRef( env, samples );
 }
 
 /* --- emulation thread ------------------------------------------------- */
@@ -1930,6 +1962,13 @@ Java_dev_ldlab_zedex_FuseNative_setRecording( JNIEnv *env, jclass class,
                                              jboolean on )
 {
   recording = on ? 1 : 0;
+}
+
+JNIEXPORT void JNICALL
+Java_dev_ldlab_zedex_FuseNative_setAudioRecording( JNIEnv *env, jclass class,
+                                                   jboolean on )
+{
+  audio_recording = on ? 1 : 0;
 }
 
 JNIEXPORT void JNICALL

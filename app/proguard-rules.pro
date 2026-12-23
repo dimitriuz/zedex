@@ -44,6 +44,7 @@
     static void onError(int, java.lang.String);
     static void onFrame(int, int);
     static void onScreenshot(int, int);
+    static void onAudio(int, int, short[]);
     static int onConfirmSave(java.lang.String);
 }
 

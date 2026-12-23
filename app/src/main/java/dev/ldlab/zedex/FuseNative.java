@@ -711,6 +711,9 @@ public final class FuseNative {
     /** Whether {@link #onFrame} is called for every frame drawn. */
     public static native void setRecording(boolean on);
 
+    /** Whether {@link #onAudio} is called for every batch of sound samples. */
+    public static native void setAudioRecording(boolean on);
+
     /** Asks for {@link #onScreenshot} on the next frame. */
     public static native void captureScreenshot();
 
@@ -722,6 +725,12 @@ public final class FuseNative {
     /** The frame a screenshot was asked for, on the emulation thread. */
     static void onScreenshot(int width, int height) {
         Recorder.screenshot(width, height);
+    }
+
+    /** One batch of sound samples, interleaved, on the emulation thread.
+        Must return promptly; {@link Recorder} copies what it keeps. */
+    static void onAudio(int sampleRate, int channels, short[] samples) {
+        Recorder.audio(samples, sampleRate, channels);
     }
 
     /**
